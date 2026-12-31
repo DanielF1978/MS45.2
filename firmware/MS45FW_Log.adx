@@ -1,0 +1,1939 @@
+<ADXFORMAT version="1.01">
+  <ADXHEADER>
+    <guid>4d533435-4657-4c4f-4700-000000000001</guid>
+    <flags>0x10000</flags>
+    <objectcount>174</objectcount>
+    <userversion>1.0</userversion>
+    <author>DanielF1978.</author>
+    <desc>MS45.1 eigene Firmware, Live-Werte, K-Line 38400 8E1. Nicht fuer die BMW-Serie. Nicht am Geraet getestet.</desc>
+    <baud>38400</baud>
+    <parity>2</parity>
+    <DEFAULTS datasizeinbits="8" sigdigits="2" outputtype="3" baud="0" signed="0" lsbfirst="0" float="0" />
+    <connectcmd>CONNECT</connectcmd>
+    <monitorcmd>MONITORMACRO</monitorcmd>
+  </ADXHEADER>
+  <ADXVALUE id="RPM" idhash="0xCD0CD1DB" title="Drehzahl">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>1/min</units>
+    <packetoffset>0x0</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="MAP" idhash="0xCD7B53DB" title="Saugrohrdruck">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>kPa</units>
+    <packetoffset>0x2</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="TPS" idhash="0xCD44515B" title="Drosselklappe">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x4</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CLT" idhash="0xCD6D5A5B" title="Kuehlmitteltemperatur">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad C</units>
+    <packetoffset>0x5</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="IAT" idhash="0xCD66CE5B" title="Ansauglufttemperatur">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad C</units>
+    <packetoffset>0x7</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="VBAT" idhash="0xAA42E339" title="Batteriespannung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>V</units>
+    <packetoffset>0x9</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>2</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.001">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="ADV" idhash="0xCD12135B" title="Zuendwinkel">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad v.OT</units>
+    <packetoffset>0xB</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="PW" idhash="0xDE699F10" title="Einspritzzeit">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>ms</units>
+    <packetoffset>0xD</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>2</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.001">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="DWELL" idhash="0xEBF4DED5" title="Ladezeit">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>ms</units>
+    <packetoffset>0xF</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>2</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.001">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="DUTY" idhash="0xAF71DE19" title="Duesen-Tastgrad">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x11</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="SYNC" idhash="0xAF0A5DB9" title="Synchron (2 = voll)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x12</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="SYNC_LOSS" idhash="0x93D2FBFA" title="Sync-Verluste">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Anzahl</units>
+    <packetoffset>0x13</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="NOISE" idhash="0x9E3A1874" title="Verworfene Impulse">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Anzahl</units>
+    <packetoffset>0x15</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LATE" idhash="0xAA79D439" title="Verpasste Pulse">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Anzahl</units>
+    <packetoffset>0x22</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="BOOST_DUTY" idhash="0x0E48947F" title="Ladedruckventil">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x1A</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="BOOST_TARGET" idhash="0x4B401C66" title="Ladedruck Soll">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>kPa</units>
+    <packetoffset>0x1C</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="PEDAL" idhash="0xCC05CAD4" title="Fahrpedal">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x24</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="ETC_SOLL" idhash="0x52478628" title="Klappe Soll">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x26</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="ETC_IST" idhash="0x428EB1FE" title="Klappe Ist">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x28</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="ETC_DUTY" idhash="0x52162AA8" title="E-Gas Tastgrad">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x2A</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RAW_TPS1" idhash="0x15EDFEDD" title="Klappe Poti 1 roh">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x2E</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RAW_TPS2" idhash="0x15EDE47D" title="Klappe Poti 2 roh">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x30</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RAW_PPS1" idhash="0x1B2DFEDD" title="Pedal Geber 1 roh">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x32</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RAW_PPS2" idhash="0x1B2DE47D" title="Pedal Geber 2 roh">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x34</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LAMBDA1" idhash="0x1E31705C" title="Lambda Bank 1">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x36</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>3</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.001">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RI1" idhash="0xCD0E777B" title="Sondenwiderstand 1">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Ohm</units>
+    <packetoffset>0x3A</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LAMKORR1" idhash="0x367066E2" title="Gemischkorrektur 1">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x42</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="HEAT_ST1" idhash="0x3CB61D56" title="Heizphase 1">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x3E</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LAMBDA2" idhash="0x1E316AFC" title="Lambda Bank 2">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x38</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>3</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.001">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RI2" idhash="0xCD0E6DDB" title="Sondenwiderstand 2">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Ohm</units>
+    <packetoffset>0x3C</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LAMKORR2" idhash="0x36707C42" title="Gemischkorrektur 2">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x44</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="HEAT_ST2" idhash="0x3CB607F6" title="Heizphase 2">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x3F</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="KLOPF_R1" idhash="0x6EC0CAFB" title="Ruecknahme Zyl 1">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x46</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="KLOPF_R2" idhash="0x6EC0D05B" title="Ruecknahme Zyl 2">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x47</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="KLOPF_R3" idhash="0x6EC0CF5B" title="Ruecknahme Zyl 3">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x48</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="KLOPF_R4" idhash="0x6EC0CD5B" title="Ruecknahme Zyl 4">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x49</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="KLOPF_R5" idhash="0x6EC0DA3B" title="Ruecknahme Zyl 5">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x4A</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="KLOPF_R6" idhash="0x6EC0D99B" title="Ruecknahme Zyl 6">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x4B</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="KLOPFPEGEL" idhash="0xBBDA085B" title="Klopfpegel">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x4C</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="KLOPF_ANT" idhash="0xD806672D" title="Klopfereignisse">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x4D</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="SEQUENT" idhash="0x3A63C3D1" title="Sequentiell aktiv">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x50</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CAM_ANGLE" idhash="0xEF7DF30B" title="Nockenflanke bei">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x51</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CAM_COUNT" idhash="0x1094C40A" title="Nockenflanken">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x53</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="VVT1_POS" idhash="0x6EFE41DC" title="VANOS Einlass Ist">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x54</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="VVT1_SOLL" idhash="0xD689626D" title="VANOS Einlass Soll">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x56</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="VVT1_PWM" idhash="0x6EFEAD5C" title="VANOS Einlass Tastgrad">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x58</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="VVT2_POS" idhash="0xC4FE41DD" title="VANOS Auslass Ist">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x5B</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="VVT2_SOLL" idhash="0x96896258" title="VANOS Auslass Soll">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0x5D</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="VVT2_PWM" idhash="0xC4FEAD5D" title="VANOS Auslass Tastgrad">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x5F</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LAST" idhash="0xAA782339" title="Last (Achse der Kennfelder)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x68</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="HFM_RAW" idhash="0x12E6E08A" title="HFM Rohwert">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0x62</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="HFM_KGH" idhash="0x12EDF6EA" title="HFM Luftmasse">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>kg/h</units>
+    <packetoffset>0x64</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="HFM_MG" idhash="0x50948B67" title="Luftmasse je Zylinder">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>mg</units>
+    <packetoffset>0x66</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LIM" idhash="0xCD507DDB" title="Begrenzer aktiv (1 Drehzahl 2 Launch 4 Flatshift 8 Pit 16 TC)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x92</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="SCUT" idhash="0xAF54A339" title="Zuendschnitt">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x93</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="SW" idhash="0xDE6BCF10" title="Schalter (1 Launch 2 Pit 4 Flatshift 8 Kennfeld 16 TC aus 32 Anti-Lag)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x91</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="THERMO" idhash="0xD8C481A2" title="Thermostatheizung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0xA0</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="AUX" idhash="0xCD1098BB" title="Freie Ausgaenge (1, 2, 4)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xA1</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="WANDFILM" idhash="0x8AB9306D" title="Wandfilm-Korrektur">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0xA2</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="SPEICHER" idhash="0xBC9102F2" title="Speicher (1 geladen, 2 laeuft, 3 ok, 4+ Fehler)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xA4</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="PROT" idhash="0xA677AB39" title="Motorschutz (1 mager, 2 Oeldruck, 4 Oeltemperatur)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xA5</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="FEHLER" idhash="0x8E3994C6" title="Anliegende Fehler (Bits)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xA6</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="BARO" idhash="0xAF1B9079" title="Umgebungsdruck">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>kPa</units>
+    <packetoffset>0xAA</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="REQ" idhash="0xCD0D933B" title="Einspritzzeit bei 100 % (berechnet)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>ms</units>
+    <packetoffset>0xAB</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>2</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X/1000">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="TQ_NM" idhash="0x1153F4F5" title="Moment (Schaetzung)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Nm</units>
+    <packetoffset>0xAD</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="TQ_PCT" idhash="0x2A6AB6E2" title="Moment (Schaetzung)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0xAF</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="TQ_RET" idhash="0x2A5786E2" title="Momentenreduzierung Zuendung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0xB0</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X/10">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="NK1" idhash="0xCD277F7B" title="Nachkatsonde 1">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>mV</units>
+    <packetoffset>0xB2</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="NK2" idhash="0xCD2765DB" title="Nachkatsonde 2">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>mV</units>
+    <packetoffset>0xB4</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="NK1_ST" idhash="0xBFC486D3" title="Nachkat 1 Status">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xB6</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="NK2_ST" idhash="0xB29486D3" title="Nachkat 2 Status">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xB7</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="NK1_TRIM" idhash="0x15D3DD3F" title="Nachkat-Trim 1">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>0,001</units>
+    <packetoffset>0xB8</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="NK2_TRIM" idhash="0x55D3DD0A" title="Nachkat-Trim 2">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>0,001</units>
+    <packetoffset>0xB9</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="FEHLER2" idhash="0xC7328F11" title="Anliegende Fehler, zweites Wort (Bits)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xC3</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="SW2" idhash="0xCD79F5DB" title="Schalter ab Klima (1 Start 2 Freigabe 4 GRA+ 8 GRA- 16 Wieder 32 Haupt)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xC2</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="TEV" idhash="0xCD450B5B" title="Tankentlueftung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0xC7</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="FKT" idhash="0xCD4DFA5B" title="Serienfunktionen aktiv (Bits, siehe tune.py)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xC9</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="GRA" idhash="0xCD333F5B" title="Tempomat Soll">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>km/h</units>
+    <packetoffset>0xCA</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LL_PLUS" idhash="0xCD693A5C" title="Leerlaufanhebung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>1/min</units>
+    <packetoffset>0xCB</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X*10">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="TEG" idhash="0xCD4513FB" title="Abgastemperatur (Modell)">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad C</units>
+    <packetoffset>0xCC</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="UNRUHE" idhash="0x7473B9D4" title="Laufunruhe">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>0,1 %</units>
+    <packetoffset>0xCE</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="MISFIRE" idhash="0xD09D04CF" title="Erkannte Aussetzer">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Anzahl</units>
+    <packetoffset>0xD0</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="KAT_MV" idhash="0xE75493C3" title="Kat-Diagnose: Schwankung hinten">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>mV</units>
+    <packetoffset>0xD2</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LA_MUL1" idhash="0x8410645D" title="Gemischadaption Teillast Bank 1">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0xD4</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>2</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.01">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LA_MUL2" idhash="0x84107EFD" title="Gemischadaption Teillast Bank 2">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0xD6</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>2</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.01">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LA_ADD1" idhash="0x8902285D" title="Gemischadaption Leerlauf Bank 1">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>us</units>
+    <packetoffset>0xD8</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LA_ADD2" idhash="0x890232FD" title="Gemischadaption Leerlauf Bank 2">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>us</units>
+    <packetoffset>0xDA</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LL_LERN" idhash="0xC13289FC" title="Leerlaufluft gelernt">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0xDC</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>2</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.01">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="FREQ" idhash="0xA9B7BE59" title="Frequenzeingang">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Hz</units>
+    <packetoffset>0xDE</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="MF_SOLL" idhash="0x8461667B" title="Wunschmoment">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0xE0</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="BEREIT" idhash="0x4E40FAFC" title="Gelaufene Pruefungen (Bits)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xE1</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="SF_ADV" idhash="0xDC481BFD" title="Zuendung durch Serienfunktionen">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Grad</units>
+    <packetoffset>0xE3</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.5">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="BUS" idhash="0xCD79015B" title="Leitungen (1 Lichtmaschine 2 Lenkrad 4/8/16 LiMa-Fehler 32 Endstufen 64 MPIO14 128 MPWMSM1)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xE4</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="GEN_LAST" idhash="0x171F876C" title="Lichtmaschine Auslastung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0xE5</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X*3.226">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="TASTEN" idhash="0xA08F1E42" title="Lenkradtasten (1 ein/aus 2 + 4 - 8 Wieder)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xE6</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="OEL_MS" idhash="0x058499CC" title="Oelstandsgeber Impulsdauer (laenger = weniger Oel)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>ms</units>
+    <packetoffset>0xE7</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RAW_KAUS" idhash="0x1D9D74FD" title="Kuehleraustritt roh">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0xE9</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X/8">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RAW_ECU" idhash="0xE8F19B9D" title="Steuergeraetetemperatur roh">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0xEB</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X/8">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RAW_BARO" idhash="0x127C48BD" title="Umgebungsdruck roh">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0xED</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X/8">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="ENDST" idhash="0x63D68F74" title="Gestoerte Endstufen (Bit = BMW-Kanal)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0xEF</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="GANG" idhash="0xA67ACA99" title="Gang (0 unbekannt)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x97</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RATIO" idhash="0x37396434" title="Drehzahl je km/h (zum Einlernen)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x98</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="ETHANOL" idhash="0xCF5CBC5F" title="Ethanolanteil Menge">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x9A</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="ETH_GEW" idhash="0xCED8A1DF" title="Ethanolanteil Zuendung und Ladedruck">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x9B</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="LD_FAKTOR" idhash="0xAB06DA6B" title="Ueberdruck Faktor">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x9C</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="TC_SCHL" idhash="0x8414998A" title="Schlupf">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x9D</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="MODUS" idhash="0xEC240075" title="Modus (1 Kennfeld 2, 2 Anti-Lag)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x9F</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CAN_VSS" idhash="0x60B939B5" title="CAN Geschwindigkeit">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x71</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CAN_GEAR" idhash="0x1B146CCC" title="CAN Gang">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x7B</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CAN_EGT" idhash="0x60F362B5" title="CAN Abgastemperatur">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x7D</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CAN_OILT" idhash="0x1E19EAEC" title="CAN Oeltemperatur">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x7F</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CAN_OILP" idhash="0x1E19F76C" title="CAN Oeldruck">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x81</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CAN_ETH" idhash="0x60F0C4F5" title="CAN Ethanolanteil">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x83</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="CAN_SWITCH" idhash="0x6D0BF249" title="CAN Schalter">
+    <flags>0x00000001</flags>
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units></units>
+    <packetoffset>0x85</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="IDLE_DUTY" idhash="0x96D579A1" title="Leerlaufsteller">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x1E</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="FAN_DUTY" idhash="0x121687CC" title="Luefter Tastgrad">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>%</units>
+    <packetoffset>0x20</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>3</outputtype>
+    <MATH equation="X*0.1">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RM_TARGET" idhash="0xAA27C24F" title="Rev-Match Zieldrehzahl">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>1/min</units>
+    <packetoffset>0xFA</packetoffset>
+    <sizeinbits>16</sizeinbits>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RM_ST" idhash="0x3A210F74" title="Rev-Match Zustand (Bits, siehe tune.py)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0xF8</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RM_GANG" idhash="0x8D3BD908" title="Rev-Match Gang (Bit 0-3)">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>-</units>
+    <packetoffset>0xF9</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXVALUE id="RM_NM" idhash="0x3A23F4F4" title="Rev-Match Zuschlag">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <units>Nm</units>
+    <packetoffset>0xFC</packetoffset>
+    <digcount>1</digcount>
+    <outputtype>2</outputtype>
+    <MATH equation="X">
+      <VAR varID="X" type="native" />
+    </MATH>
+  </ADXVALUE>
+  <ADXBITMASK id="ERR_L1_SPI" idhash="0x71E27CFD" title="Lambda 1: Baustein antwortet nicht">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x40</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_L1_DIAG" idhash="0x3C79B64E" title="Lambda 1: Leitungsfehler">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x40</packetoffset>
+    <operand>0x00000002</operand>
+    <bitop>AND</bitop>
+    <result>0x00000002</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_L1_HEAT" idhash="0x32C62BEE" title="Lambda 1: Heizung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x40</packetoffset>
+    <operand>0x00000004</operand>
+    <bitop>AND</bitop>
+    <result>0x00000004</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_L1_OFS" idhash="0x71808B1D" title="Lambda 1: Offset">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x40</packetoffset>
+    <operand>0x00000008</operand>
+    <bitop>AND</bitop>
+    <result>0x00000008</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_L1_IDENT" idhash="0xFEAE6187" title="Lambda 1: anderer Baustein als gewaehlt">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x40</packetoffset>
+    <operand>0x00000010</operand>
+    <bitop>AND</bitop>
+    <result>0x00000010</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_L2_SPI" idhash="0xDBE27CFC" title="Lambda 2: Baustein antwortet nicht">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x41</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_L2_DIAG" idhash="0x7C79B67B" title="Lambda 2: Leitungsfehler">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x41</packetoffset>
+    <operand>0x00000002</operand>
+    <bitop>AND</bitop>
+    <result>0x00000002</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_L2_HEAT" idhash="0x72C62BDB" title="Lambda 2: Heizung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x41</packetoffset>
+    <operand>0x00000004</operand>
+    <bitop>AND</bitop>
+    <result>0x00000004</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_L2_OFS" idhash="0xDB808B1C" title="Lambda 2: Offset">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x41</packetoffset>
+    <operand>0x00000008</operand>
+    <bitop>AND</bitop>
+    <result>0x00000008</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_L2_IDENT" idhash="0xFEAE672F" title="Lambda 2: anderer Baustein als gewaehlt">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x41</packetoffset>
+    <operand>0x00000010</operand>
+    <bitop>AND</bitop>
+    <result>0x00000010</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_KNK" idhash="0x88ED557B" title="Klopfsensor">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x4F</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_PEDAL" idhash="0x60FBCBC3" title="E-Gas: Pedalgeber">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x2C</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_ETPS" idhash="0x1E198C31" title="E-Gas: Klappenpotis">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x2C</packetoffset>
+    <operand>0x00000002</operand>
+    <bitop>AND</bitop>
+    <result>0x00000002</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_TRACK" idhash="0xBA032EC2" title="E-Gas: Klappe folgt nicht">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x2C</packetoffset>
+    <operand>0x00000004</operand>
+    <bitop>AND</bitop>
+    <result>0x00000004</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_ECFG" idhash="0x1E306E91" title="E-Gas: Einstellungen">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x2C</packetoffset>
+    <operand>0x00000008</operand>
+    <bitop>AND</bitop>
+    <result>0x00000008</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_BRAKE" idhash="0x88DCF4B0" title="Bremse">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x2D</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_ETC" idhash="0xFC41EC7D" title="E-Gas-Endstufe frei">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x2D</packetoffset>
+    <operand>0x00000002</operand>
+    <bitop>AND</bitop>
+    <result>0x00000002</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_V1_SIG" idhash="0x31E0C5BC" title="VANOS Einlass: Signal fehlt">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x5A</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_V1_RNG" idhash="0x31964DBC" title="VANOS Einlass: Bereich">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x5A</packetoffset>
+    <operand>0x00000002</operand>
+    <bitop>AND</bitop>
+    <result>0x00000002</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_V1_TRK" idhash="0x31DF90BC" title="VANOS Einlass: folgt nicht">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x5A</packetoffset>
+    <operand>0x00000004</operand>
+    <bitop>AND</bitop>
+    <result>0x00000004</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_V1_REF" idhash="0xAA049C44" title="VANOS Einlass: Ruhelage bekannt">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x5A</packetoffset>
+    <operand>0x00000080</operand>
+    <bitop>AND</bitop>
+    <result>0x00000080</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_V2_SIG" idhash="0x9BE0C5BD" title="VANOS Auslass: Signal fehlt">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x61</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_V2_RNG" idhash="0x9B964DBD" title="VANOS Auslass: Bereich">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x61</packetoffset>
+    <operand>0x00000002</operand>
+    <bitop>AND</bitop>
+    <result>0x00000002</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_V2_TRK" idhash="0x9BDF90BD" title="VANOS Auslass: folgt nicht">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x61</packetoffset>
+    <operand>0x00000004</operand>
+    <bitop>AND</bitop>
+    <result>0x00000004</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_V2_REF" idhash="0x00049C45" title="VANOS Auslass: Ruhelage bekannt">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x61</packetoffset>
+    <operand>0x00000080</operand>
+    <bitop>AND</bitop>
+    <result>0x00000080</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_HFM" idhash="0x88E59E5B" title="HFM-Fehler, Ersatzlast aktiv">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x6A</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_ON" idhash="0xEFE21FD5" title="Zuendung ein">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x18</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_PUMP" idhash="0x8D113A7F" title="Pumpe an">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x18</packetoffset>
+    <operand>0x00000002</operand>
+    <bitop>AND</bitop>
+    <result>0x00000002</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_LIMIT" idhash="0x29D5EBB0" title="Drehzahlbegrenzer">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x18</packetoffset>
+    <operand>0x00000004</operand>
+    <bitop>AND</bitop>
+    <result>0x00000004</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_DFCO" idhash="0x845590BF" title="Schubabschaltung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x18</packetoffset>
+    <operand>0x00000008</operand>
+    <bitop>AND</bitop>
+    <result>0x00000008</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_OCUT" idhash="0x8835B7FF" title="Ueberdruck-Abschaltung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x18</packetoffset>
+    <operand>0x00000010</operand>
+    <bitop>AND</bitop>
+    <result>0x00000010</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ST_INHIBIT" idhash="0x0B935F96" title="MU verlangt Abschaltung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x18</packetoffset>
+    <operand>0x00000020</operand>
+    <bitop>AND</bitop>
+    <result>0x00000020</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_CLT" idhash="0x888665DB" title="Fehler Kuehlmittelfuehler">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x17</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_IAT" idhash="0x888DF1DB" title="Fehler Ansaugluftfuehler">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x17</packetoffset>
+    <operand>0x00000002</operand>
+    <bitop>AND</bitop>
+    <result>0x00000002</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_TPS" idhash="0x88AF6EDB" title="Fehler Drosselklappe">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x17</packetoffset>
+    <operand>0x00000004</operand>
+    <bitop>AND</bitop>
+    <result>0x00000004</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_MAP" idhash="0x88906C5B" title="Fehler MAP">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x17</packetoffset>
+    <operand>0x00000008</operand>
+    <bitop>AND</bitop>
+    <result>0x00000008</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="ERR_VBAT" idhash="0x17251331" title="Fehler Batteriemessung">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x17</packetoffset>
+    <operand>0x00000010</operand>
+    <bitop>AND</bitop>
+    <result>0x00000010</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="CFG_PUMP" idhash="0x1B3736A6" title="Zuordnung Pumpe ungueltig">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x19</packetoffset>
+    <operand>0x00000001</operand>
+    <bitop>AND</bitop>
+    <result>0x00000001</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="CFG_BOOST" idhash="0x4EA78C82" title="Zuordnung Ladedruck ungueltig">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x19</packetoffset>
+    <operand>0x00000002</operand>
+    <bitop>AND</bitop>
+    <result>0x00000002</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="CFG_FAN" idhash="0x30A66E3B" title="Zuordnung Luefter ungueltig">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x19</packetoffset>
+    <operand>0x00000004</operand>
+    <bitop>AND</bitop>
+    <result>0x00000004</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="CFG_SHIFT" idhash="0x4A58AC82" title="Zuordnung Schaltlampe ungueltig">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x19</packetoffset>
+    <operand>0x00000008</operand>
+    <bitop>AND</bitop>
+    <result>0x00000008</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="CFG_IDLE" idhash="0x11D57826" title="Zuordnung Leerlauf ungueltig">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x19</packetoffset>
+    <operand>0x00000010</operand>
+    <bitop>AND</bitop>
+    <result>0x00000010</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="CFG_AUX" idhash="0x30FBA07B" title="Zuordnung Thermostat/Schaltausgang ungueltig">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x19</packetoffset>
+    <operand>0x00000040</operand>
+    <bitop>AND</bitop>
+    <result>0x00000040</result>
+  </ADXBITMASK>
+  <ADXBITMASK id="CFG_ENGINE" idhash="0xEF9D1B39" title="Motorausgaenge gesperrt">
+    <parentcmdidhash>0x364EC654</parentcmdidhash>
+    <truestring>JA</truestring>
+    <falsestring>nein</falsestring>
+    <packetoffset>0x19</packetoffset>
+    <operand>0x00000080</operand>
+    <bitop>AND</bitop>
+    <result>0x00000080</result>
+  </ADXBITMASK>
+  <ADXMACRO id="CONNECT" idhash="0xE7B186B1" title="Connect" repeatcount="1">
+    <NODE commandID="IDENT" repeatcount="1" />
+    <NODE commandID="IDREPLY" repeatcount="1" />
+    <NODE commandID="pause" repeatcount="1" />
+  </ADXMACRO>
+  <ADXMACRO id="MONITORMACRO" idhash="0xD177CF5B" title="Monitor" basecmdflags="0x01" repeatcount="1">
+    <NODE commandID="REQUEST" repeatcount="1" />
+    <NODE commandID="REPLY" repeatcount="1" />
+    <NODE commandID="pause" repeatcount="1" />
+  </ADXMACRO>
+  <ADXCLISTENSILENCE id="pause" idhash="0x72154795" title="Listen for Silence">
+    <silencelen>5</silencelen>
+    <totaltimeout>0</totaltimeout>
+  </ADXCLISTENSILENCE>
+  <ADXCSENDCOMMAND id="IDENT" idhash="0x96077B75" title="Kennung lesen">
+    <bytestring size="0x7">B812F1021A80C3</bytestring>
+  </ADXCSENDCOMMAND>
+  <ADXCLISTENPACKET id="IDREPLY" idhash="0x484A7F38" title="Antwort Kennung" flags="0x00000004">
+    <listentimeout>500</listentimeout>
+    <packetbodylength>25</packetbodylength>
+    <packetoffsetinbody>0</packetoffsetinbody>
+    <packetsize>25</packetsize>
+  </ADXCLISTENPACKET>
+  <ADXCSENDCOMMAND id="REQUEST" idhash="0x3A613099" title="Messwerte anfordern">
+    <bytestring size="0x7">B812F10221F088</bytestring>
+  </ADXCSENDCOMMAND>
+  <ADXCLISTENPACKET id="REPLY" idhash="0x364EC654" title="Messwerte" flags="0x00000001">
+    <listentimeout>500</listentimeout>
+    <packetbodylength>260</packetbodylength>
+    <packetoffsetinbody>6</packetoffsetinbody>
+    <packetsize>254</packetsize>
+    <headerstring size="7">B812F10221F088</headerstring>
+  </ADXCLISTENPACKET>
+  <ADXLISTVIEW id="MAINLIST" idhash="0x7F6896CC" title="Alle Werte">
+    <entrycount>164</entrycount>
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD0CD1DB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD7B53DB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD44515B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD6D5A5B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD66CE5B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAA42E339" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD12135B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xDE699F10" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xEBF4DED5" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAF71DE19" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAF0A5DB9" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x93D2FBFA" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x9E3A1874" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAA79D439" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x0E48947F" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x4B401C66" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCC05CAD4" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x52478628" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x428EB1FE" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x52162AA8" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x15EDFEDD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x15EDE47D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1B2DFEDD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1B2DE47D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1E31705C" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD0E777B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x367066E2" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x3CB61D56" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1E316AFC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD0E6DDB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x36707C42" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x3CB607F6" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x6EC0CAFB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x6EC0D05B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x6EC0CF5B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x6EC0CD5B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x6EC0DA3B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x6EC0D99B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xBBDA085B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xD806672D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x3A63C3D1" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xEF7DF30B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1094C40A" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x6EFE41DC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xD689626D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x6EFEAD5C" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xC4FE41DD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x96896258" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xC4FEAD5D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAA782339" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x12E6E08A" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x12EDF6EA" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x50948B67" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD507DDB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAF54A339" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xDE6BCF10" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xD8C481A2" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD1098BB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x8AB9306D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xBC9102F2" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xA677AB39" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x8E3994C6" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAF1B9079" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD0D933B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1153F4F5" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x2A6AB6E2" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x2A5786E2" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD277F7B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD2765DB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xBFC486D3" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xB29486D3" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x15D3DD3F" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x55D3DD0A" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xC7328F11" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD79F5DB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD450B5B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD4DFA5B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD333F5B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD693A5C" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD4513FB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x7473B9D4" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xD09D04CF" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xE75493C3" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x8410645D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x84107EFD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x8902285D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x890232FD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xC13289FC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xA9B7BE59" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x8461667B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x4E40FAFC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xDC481BFD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCD79015B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x171F876C" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xA08F1E42" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x058499CC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1D9D74FD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xE8F19B9D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x127C48BD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x63D68F74" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xA67ACA99" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x37396434" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCF5CBC5F" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xCED8A1DF" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAB06DA6B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x8414998A" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xEC240075" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x60B939B5" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1B146CCC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x60F362B5" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1E19EAEC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1E19F76C" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x60F0C4F5" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x6D0BF249" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x96D579A1" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x121687CC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAA27C24F" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x3A210F74" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x8D3BD908" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x3A23F4F4" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x71E27CFD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x3C79B64E" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x32C62BEE" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x71808B1D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xFEAE6187" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xDBE27CFC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x7C79B67B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x72C62BDB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xDB808B1C" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xFEAE672F" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x88ED557B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x60FBCBC3" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1E198C31" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xBA032EC2" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1E306E91" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x88DCF4B0" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xFC41EC7D" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x31E0C5BC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x31964DBC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x31DF90BC" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xAA049C44" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x9BE0C5BD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x9B964DBD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x9BDF90BD" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x00049C45" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x88E59E5B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xEFE21FD5" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x8D113A7F" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x29D5EBB0" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x845590BF" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x8835B7FF" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x0B935F96" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x888665DB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x888DF1DB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x88AF6EDB" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x88906C5B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x17251331" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x1B3736A6" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x4EA78C82" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x30A66E3B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x4A58AC82" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x11D57826" />
+    <ADXLVENTRY entrytype="0" itemidhash="0x30FBA07B" />
+    <ADXLVENTRY entrytype="0" itemidhash="0xEF9D1B39" />
+  </ADXLISTVIEW>
+  <ADXDASHBOARD id="MAINDASH" idhash="0x7A2F048C" title="Instrumente">
+    <entrycount>9</entrycount>
+    <ADXDGENTRY gaugetype="0" itemidhash="0xCD0CD1DB" left="0" top="0" right="33" bottom="50" arcmax="300" />
+    <ADXDGENTRY gaugetype="0" itemidhash="0xCD7B53DB" left="33" top="0" right="66" bottom="50" arcmax="300" />
+    <ADXDGENTRY gaugetype="0" itemidhash="0xCD12135B" left="66" top="0" right="100" bottom="50" arcmax="300" />
+    <ADXDGENTRY gaugetype="1" itemidhash="0xCD44515B" left="0" top="50" right="33" bottom="75" />
+    <ADXDGENTRY gaugetype="1" itemidhash="0xCD6D5A5B" left="33" top="50" right="66" bottom="75" />
+    <ADXDGENTRY gaugetype="1" itemidhash="0xCD66CE5B" left="66" top="50" right="100" bottom="75" />
+    <ADXDGENTRY gaugetype="1" itemidhash="0xDE699F10" left="0" top="75" right="33" bottom="100" />
+    <ADXDGENTRY gaugetype="1" itemidhash="0xAF71DE19" left="33" top="75" right="66" bottom="100" />
+    <ADXDGENTRY gaugetype="1" itemidhash="0xAA42E339" left="66" top="75" right="100" bottom="100" />
+  </ADXDASHBOARD>
+  <ADXMONITOR id="MONITOR1" idhash="0xF9C5B75D" title="Verlauf">
+    <mainbkgcolor>0x00FFFFFF</mainbkgcolor>
+    <plotbkgcolor>0x00F0F0F0</plotbkgcolor>
+    <plotoutlinecolor>0x00000000</plotoutlinecolor>
+    <titlecolor>0x00000000</titlecolor>
+    <timeaxiscolor>0x00000000</timeaxiscolor>
+    <entrycount>6</entrycount>
+    <ADXMONSERIES linecolor="0x0000FF" axiscolor="0x0000FF" itemidhash="0xCD0CD1DB" />
+    <ADXMONSERIES linecolor="0x009600" axiscolor="0x009600" itemidhash="0xCD7B53DB" />
+    <ADXMONSERIES linecolor="0xFF0000" axiscolor="0xFF0000" itemidhash="0xCD44515B" />
+    <ADXMONSERIES linecolor="0xFF8080" axiscolor="0xFF8080" itemidhash="0xCD12135B" />
+    <ADXMONSERIES linecolor="0xC8C800" axiscolor="0xC8C800" itemidhash="0xDE699F10" />
+    <ADXMONSERIES linecolor="0x800080" axiscolor="0x800080" itemidhash="0x93D2FBFA" />
+  </ADXMONITOR>
+</ADXFORMAT>

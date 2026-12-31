@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>MS45.2 Tuner</title>
+<!-- Oberflaeche zu tuner.py. Author: DanielF1978 -->
+<style>
+:root{--bg:#1b1b1c;--panel:#242426;--head:#3a3b40;--line:#111;--txt:#ddd;--dim:#8b8d92;--blue:#0b78c9;--yellow:#f2c300;--green:#76d04b;--orange:#ff8a1f;--lw:360px;--rw:280px;--gh:210px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:13px "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;user-select:none}
+button,select,input{font:inherit;color:var(--txt);background:#2f3034;border:1px solid #4a4b50;border-radius:2px;padding:2px 7px;outline:0}
+button{cursor:pointer}button:hover{background:#45464c}button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+input:focus,select:focus{border-color:var(--blue)}
+::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-thumb{background:#55565c}::-webkit-scrollbar-track{background:#222}
+#menu{position:relative;display:flex;gap:2px;padding:3px 6px;background:#202022}
+#brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:800;letter-spacing:3px;color:#4fc3ff;text-shadow:0 0 8px rgba(79,195,255,.65);white-space:nowrap;pointer-events:none}
+.m{position:relative}.m>span{display:block;padding:2px 10px;cursor:default}.m:hover>span{background:#3a3b40}
+.m ul{display:none;position:absolute;left:0;top:100%;margin:0;padding:3px 0;list-style:none;background:#2b2c30;border:1px solid #555;z-index:50;min-width:270px}
+.m:hover ul{display:block}.m li{padding:4px 14px;display:flex;justify-content:space-between;gap:18px;cursor:pointer}.m li:hover{background:var(--blue)}.m li small{color:#aaa}
+#tool{display:flex;align-items:center;gap:4px;padding:3px 6px;background:#202022;border-bottom:1px solid var(--line)}
+#tool .sep{width:1px;align-self:stretch;background:#47484d;margin:0 5px}
+#level{display:flex;margin-left:auto;align-items:center}#level span{color:var(--dim);margin-right:8px}
+#level button{border-radius:0;min-width:86px}
+@media(max-width:1750px){#level>span{display:none}#level button{min-width:70px}}
+@media(max-width:1560px){#level button{min-width:0}#level .dex{margin-left:6px}#tool .sep{margin:0 2px}#tool button{padding:2px 5px;white-space:nowrap}}#tool button{white-space:nowrap}
+@media(max-width:1400px){#tool{gap:2px;padding:3px}#tool button{padding:2px 3px;font-size:12px}#tool .sep{margin:0 1px}}
+#level .dex,.lvl .dex{display:inline-flex;align-items:center;gap:6px;min-width:0;margin:0 4px 0 14px;padding:2px 4px!important;background:none;border-color:transparent;vertical-align:middle}.dex b{font-weight:600;color:#fff}.dex:not(.en) b:last-child,.dex.en b:first-child{color:var(--dim);font-weight:400}
+.dex i{flex:none;position:relative;width:32px;height:16px;border-radius:9px;background:var(--blue)}.dex i::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}.dex.en i::after{left:18px}.lvl .dex{margin:0 14px 0 0}
+#tabs{display:flex;background:#2a2b2f;overflow-x:auto;flex:none}
+#tabs div{flex:1 0 auto;text-align:center;padding:4px 10px;cursor:pointer;border-right:1px solid #3c3d42;text-transform:uppercase;font-size:12px;letter-spacing:.3px}
+#tabs div:hover{background:#3a3b40}#tabs div.on{background:var(--blue);color:#fff}
+#main{flex:1;display:grid;grid-template-columns:var(--lw) 4px minmax(0,1fr) 4px var(--rw);grid-template-rows:minmax(0,1fr);min-height:0}
+.col{display:flex;flex-direction:column;min-height:0;min-width:0}
+.vs{cursor:col-resize;background:var(--line)}.hs{cursor:row-resize;background:var(--line);height:4px;flex:none}
+.ph{display:flex;align-items:center;gap:6px;background:var(--head);padding:2px 8px;flex:none;white-space:nowrap;overflow:hidden}
+.ph.blue{background:var(--blue);color:#fff}.ph b{font-weight:600}.ph .r{margin-left:auto;display:flex;gap:3px;align-items:center}
+.pb{flex:1;overflow:auto;min-height:0;background:var(--panel)}
+#filter{width:100%;border:0;border-bottom:1px solid #444;border-radius:0;background:#151516;padding:4px 8px}
+.tg,.ts,.ti{display:flex;align-items:center;gap:6px;padding:1px 6px;cursor:pointer;min-height:21px;white-space:nowrap}
+.tg{font-weight:600;background:#2d2e32;border-top:1px solid #222}.ts{padding-left:20px;color:#bfc1c6}.ti{padding-left:34px}
+.tg:hover,.ts:hover,.ti:hover{background:#3b3c42}.ti.on{background:#0d4f82}
+.ti .n{flex:1;overflow:hidden;text-overflow:ellipsis}.ti .u{color:var(--dim);width:44px;overflow:hidden;font-size:11px}
+.ti input,.ti select{width:82px;height:19px;padding:0 4px;text-align:right;background:#111;border-color:#222}
+.tag{font-size:10px;border:1px solid;border-radius:3px;padding:0 4px;margin-right:48px;width:34px;text-align:center}
+.k-map{color:var(--green)}.k-curve,.k-curve1{color:var(--yellow)}.k-struct,.k-array{color:#7fc4ff}
+.lv{font-size:9px;padding:0 3px;border-radius:2px;background:#444;color:#bbb}
+#work{flex:1;display:flex;min-height:0;gap:4px;background:var(--line)}
+.win{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel)}
+.win .pb{padding:6px}
+.win button{padding:0 7px}
+.grid{border-collapse:collapse;margin:0 auto}
+.grid td,.grid th{border:1px solid #2a2a2a;min-width:44px;height:21px;text-align:center;padding:0 3px;font-weight:400;cursor:cell}
+.grid th{background:#3a3b40;color:#eee}.grid td{color:#0b0b0b}
+.grid td.sel{box-shadow:inset 0 0 0 2px #0a3cff;filter:brightness(.82)}
+.grid td.live{outline:3px solid #fff;outline-offset:-3px}
+.grid input{width:100%;height:19px;text-align:center;padding:0;background:#fff;color:#000;border:0}
+.axl{color:var(--orange);font-size:12px;text-align:center;padding:3px}
+canvas{display:block;width:100%}
+.form{border-collapse:collapse;min-width:420px}.form td{padding:2px 8px;border-bottom:1px solid #333}.form tr.on{background:#0d4f82}.form tr.on td.ht{color:#cfe0ee}
+.form input,.form select{width:150px;text-align:right}.form td.ht{color:var(--dim);font-size:12px;width:460px;min-width:260px}
+.rec{border-collapse:collapse}.rec th,.rec td{border:1px solid #333;padding:1px 3px}.rec th{background:#3a3b40;font-weight:400;position:sticky;top:-6px}
+.rec input{width:58px;text-align:right}.rec select{max-width:130px}
+.log{width:100%;border-collapse:collapse}.log td{padding:1px 8px;white-space:nowrap}.log td:nth-child(2){text-align:right;white-space:normal;font-variant-numeric:tabular-nums}.log td:nth-child(3){color:var(--dim)}
+.log tr{color:var(--green)}.log tr.y{color:var(--yellow)}.log tr.o{color:var(--orange)}
+#help{padding:6px 12px}#help h2{margin:4px 0 8px;font-size:20px}#help a{color:#6cb6ff;cursor:pointer;text-decoration:underline}#help code{color:var(--dim)}#help p{margin:6px 0;line-height:1.45}
+#gwrap{height:var(--gh);display:flex;flex-direction:column;flex:none}
+#graph{flex:1;min-height:0;background:#161617}
+#status{display:flex;background:#2a2b2f;border-top:1px solid var(--line);font-size:12px;flex:none}
+#status div{padding:2px 12px;border-right:1px solid #444;white-space:nowrap}
+#st0{font-weight:700;min-width:100px;text-align:center}
+#msg{flex:1;color:#ffb347;overflow:hidden;text-overflow:ellipsis}
+dialog{background:#2b2c30;color:var(--txt);border:1px solid #666;max-width:560px}
+dialog td{padding:2px 10px}
+dialog::backdrop{background:#0009}dialog h3{margin:0 0 10px;font-size:18px}dialog p{line-height:1.45;margin:8px 0}dialog.wide{max-width:760px;width:760px}dialog.wide:has(.schritte){max-width:850px;width:850px}
+dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}dialog button{padding:5px 14px}dialog label{display:flex;gap:8px;align-items:center;margin:8px 0}
+dialog a,.note a{color:#6cb6ff;cursor:pointer;text-decoration:underline}
+.prim{background:var(--blue);border-color:var(--blue);color:#fff}
+.box{padding:8px 12px;border-left:4px solid var(--blue);background:#1f2a33;margin:8px 0;line-height:1.45}.box.warn{border-color:var(--orange);background:#33281c}.box.err{border-color:#e04848;background:#3a2020}.box.ok{border-color:var(--green);background:#20301b}
+.cards{display:flex;gap:10px;margin:10px 0}.cards button{flex:1;padding:12px;text-align:left;line-height:1.5}.cards b{font-size:16px;display:block}
+.h{width:8px;height:8px;border-radius:50%;flex:none;border:1px solid transparent}
+.h-code{background:#76d04b}.h-xdf{border-color:#76d04b}.h-rech{background:#f2c300}.h-vor{background:#ff8a1f}.h-mess{background:#e04848}.h-proj{background:#777}.h-neu{background:#4fa8ff}
+#find{display:flex;border-bottom:1px solid #444;background:#151516}#find #filter{border:0;flex:1;min-width:0}#find select{border:0;max-width:122px;background:#222}
+.note{padding:6px 10px;margin:0 0 6px;border-left:4px solid var(--blue);background:#1f2a33;line-height:1.45;user-select:text}.note.off{border-color:var(--orange);background:#33281c}
+.pend{color:#ffb347}.ti.pend .n::after{content:' ⟳'}#pend{background:#8a4b00;border-color:#c26a00;color:#fff}
+.chk{max-height:62vh;overflow:auto;padding-right:6px}.chk h4{margin:14px 0 4px;color:#4fc3ff}.chk .it{display:flex;gap:10px;padding:6px 4px;border-top:1px solid #3a3b40;line-height:1.4}.chk .it.done{opacity:.55}.chk .it input{margin-top:3px;flex:none;width:16px;height:16px}.chk small{color:var(--dim)}
+.gaenge .it{align-items:center}.gaenge input{width:80px!important;height:auto!important;margin:0!important;text-align:right}.eig{max-height:190px}.eig .it{padding:4px}.schritte~.chk{min-height:400px}.schritte{display:flex;gap:3px;margin:0 0 10px}.schritte div{flex:1 1 auto;padding:4px 6px;background:#1f2022;color:var(--dim);font-size:12px;text-align:center;border-bottom:2px solid #444}.schritte .on{color:#fff;border-color:var(--blue);background:#0d4f82}.schritte .done{color:#ccc;border-color:var(--green);cursor:pointer}
+.fr{display:grid;grid-template-columns:180px 300px 1fr;gap:10px;align-items:center;padding:6px 4px;border-top:1px solid #3a3b40}.fr label{margin:0!important}.fr select{width:100%}.fr input{width:130px;text-align:right}.fr .ein{margin-left:6px;color:var(--dim)}.fr .fh{color:#a9abb0;font-size:12px;line-height:1.35}.fr .fe{color:#ff8080;margin-top:2px}.falsch{border-color:#e04848!important}
+.cards.zwei{flex-wrap:wrap}.cards.zwei button{flex:1 1 40%}.cards button.on{border-color:#fff}.lvl{float:right;font-size:12px;font-weight:400}.lvl button{padding:2px 8px!important;border-radius:0}.dim{color:#a9abb0}.merk{display:flex;gap:8px;align-items:center;margin-top:10px}.rechn td{font-size:12px;vertical-align:top}
+.warte{padding:18px 4px}.warte p{margin:0 0 8px}.warte .bar{height:14px;background:#151516;border:1px solid #555;overflow:hidden}.warte .bar i{display:block;height:100%;width:0;transition:width .2s;background:repeating-linear-gradient(-45deg,var(--blue) 0 12px,#3a96e0 12px 24px);background-size:34px 100%;animation:lauf .8s linear infinite}@keyframes lauf{to{background-position:34px 0}}.warte small{display:block;margin-top:6px;color:var(--dim)}
+.leg{display:grid;grid-template-columns:14px 1fr;gap:4px 8px;align-items:center;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="menu"><div id="brand">MS45.2 Tuner</div></div>
+<div id="tool"></div>
+<div id="tabs"></div>
+<div id="main">
+  <div class="col">
+    <div class="ph blue"><b id="treetitle">Einstellungen</b></div>
+    <div id="find"><input id="filter" placeholder="Suchen … (Name oder Feld)" autocomplete="off"><select id="hfilter" title="Nach Herkunft der Werte filtern"></select></div>
+    <div class="pb" id="tree"></div>
+  </div>
+  <div class="vs" data-v="--lw" data-d="1"></div>
+  <div class="col">
+    <div id="work"></div>
+    <div class="hs" id="gsplit"></div>
+    <div id="gwrap">
+      <div class="ph"><b>Graph-Log</b><span class="r">
+        <button id="gpause">Pause</button><button id="gin" title="Zeitfenster kleiner">+</button><button id="gout" title="Zeitfenster größer">−</button>
+        <span id="gsec"></span><button id="gcsv">CSV</button><button id="gclr">Leeren</button></span></div>
+      <canvas id="graph"></canvas>
+    </div>
+  </div>
+  <div class="vs" data-v="--rw" data-d="-1"></div>
+  <div class="col">
+    <div class="ph"><b>Messwerte</b></div>
+    <div class="pb" style="flex:3"><table class="log" id="log"></table></div>
+    <div class="ph"><b>Hilfe</b></div>
+    <div class="pb" style="flex:2" id="help"></div>
+  </div>
+</div>
+<div id="status"><div id="st0">OFFLINE</div><div id="st1"></div><div id="st2"></div><div id="st3"></div><div id="msg"></div><div id="st4"></div></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" accept=".json" hidden><input type="file" id="kfile" accept=".json,.bin" hidden>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+/* ---------- Sprache ----------
+   Im Programm steht nur Deutsch. Der deutsche Text ist der Schluessel in englisch.json, fehlt er dort, bleibt er deutsch.
+   U uebersetzt einen fertigen Text, L einen Text mit Luecken {0}, {1} ..., LS merkt ihn unuebersetzt (fuer gespeicherte Listen).
+   E(), msg() und confirm-Texte laufen durch U, deshalb bleiben Konstanten und Gruppennamen im Programm deutsch. */
+let SPR='de',DICT={};
+const U=s=>typeof s!=='string'?s:s[0]==='\u0001'?L(...JSON.parse(s.slice(1))):SPR==='en'&&Object.hasOwn(DICT,s)?DICT[s]:s;
+const L=(t,...a)=>U(t).replace(/\{(\d)\}/g,(_,i)=>U(a[i]));
+const LS=(...a)=>'\u0001'+JSON.stringify(a);
+const STAT=[];{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(n.parentNode.tagName!=='SCRIPT'&&/[A-Za-zÄÖÜäöü]{2}/.test(n.data))STAT.push([n,'data',n.data])}
+  for(const e of document.querySelectorAll('[title],[placeholder]'))for(const k of['title','placeholder'])if(e.hasAttribute(k))STAT.push([e,k,e[k]])}
+async function sprachLaden(neu){try{const r=await(neu?post('sprache',{sprache:neu}):get('/sprache'));if(r){SPR=r.sprache;DICT=r.woerter||DICT}}catch(e){}
+  document.documentElement.lang=SPR;for(const[n,k,t]of STAT)n[k]=U(t);menue();herWahl()}
+/* Umschalten ohne Neuladen: Vormerkungen, Rueckgaengig-Liste, Graph-Log und die Antworten im Assistenten bleiben stehen */
+async function sprachWechsel(){const zu=SPR==='de'?'en':'de';await sprachLaden(zu);if(SPR!==zu)return;msg('');if(P.length){titel();render();logTable();status()}
+  if(as&&$('dlg').open&&document.querySelector('#dlg .schritte')){if(as.s===6)asEnde();else{as.fehl=Object.fromEntries(schrittFehler(as.s).filter(x=>x[0]in as.fehl));asZeig()}}}
+const schieber=()=>E('button',{class:'dex'+(SPR==='en'?' en':''),role:'switch','aria-checked':String(SPR==='en'),title:SPR==='de'?'Switch to English':'Auf Deutsch umschalten',onclick:sprachWechsel},E('b',{},'DE'),E('i'),E('b',{},'EN'));
+const titel=()=>{$('st1').textContent=INFO.name+' · Version '+INFO.version};
+const E=(tag,attr={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attr)){if(k.startsWith('on'))e[k]=v;else if(k==='class')e.className=v;else e.setAttribute(k,k==='title'||k==='placeholder'||k==='label'?U(v):v)}e.append(...kids.filter(x=>x!==null&&x!==undefined).map(U));return e};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ms45x.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('ms45x.'+k,JSON.stringify(v))}catch(e){}}};
+const HER={code:'Serie, im BMW-Programm nachvollzogen',xdf:'Serie, aus der Kennfeldbeschreibung',rech:'Umgerechnet, geschätzt oder gesetzt',vor:'Vorschlagswert, keine Seriendaten',mess:'Vor dem ersten Start messen',proj:'Anschluss oder Ausstattung, legst du fest',neu:'Weicht vom Auslieferungsstand ab'};
+const LEVELS=['Anfänger','Pro','Experte'];
+let P=[],BY={},V={},INFO={},live={},atOn=false,atCount=0,online=false;
+let level=store.get('level',1),tab='Alle',open=store.get('open',{}),wins=[null],active=0,swap=store.get('achsen',false),view=store.get('view','tab'),rot={a:-0.65,b:0.55};
+let undo=[],redo=[],HFM=[];
+const msg=t=>{$('msg').textContent=U(t||'')};
+
+/* ---------- Server ---------- */
+async function get(u,ms){const r=await fetch(u,ms?{signal:AbortSignal.timeout(ms)}:{});const j=await r.json();if(!r.ok)throw Error(j.fehler);return j}
+async function post(w,d){try{const r=await fetch('/'+w,{method:'POST',headers:{'X-Tuner':'1','Content-Type':'application/json'},body:JSON.stringify(d)});
+  const j=await r.json();if(!r.ok){msg(j.fehler);return false}msg('');return j}catch(e){msg(e.message);return false}}
+/* Ladebalken: fragt den Fortschritt selbst ab, solange er zu sehen ist. Bleiben die Antworten des Steuergeraets aus, sagt er das. */
+function warte(text){const i=E('i'),t=E('p',{},text),k=E('small'),box=E('div',{class:'warte'},t,E('div',{class:'bar'},i),k);let nr=-1,seit=Date.now(),da=0,demo=0,grund='';
+  const lauf=async()=>{if(box.isConnected)da=1;else if(da)return;let aus=0;try{const f=await get('/fort',2500);demo=f.demo;grund=f.fehler;if(f.nr!==nr){nr=f.nr;seit=Date.now()}if(f.anteil!==null){const p=Math.round(f.anteil*100);i.style.width=Math.max(4,p)+'%';k.textContent=p+' %, '+U(f.text)}}catch(e){aus=1}
+    const s=Math.round((Date.now()-seit)/1000);let h=box.querySelector('.box');
+    if(aus||s>=6){const x=aus?'Der Tuner antwortet nicht mehr. Ist das schwarze Fenster noch offen? Wenn nicht, den Tuner neu starten.':demo?L('Seit {0} Sekunden antwortet die Demo nicht{1}. Das ist ein Fehler im Programm, an deinem Fahrzeug liegt es nicht. Bitte das schwarze Fenster schließen und die Demo neu starten. Bleibt es dabei, hilft der Text aus dem schwarzen Fenster bei der Suche.',s,(grund?' ('+grund+')':'')):L('Seit {0} Sekunden kommt vom Steuergerät keine Antwort. Ist die Zündung an und das Kabel fest? Sobald es antwortet, geht es weiter.',s);if(!h)box.append(h=B('warn',''));h.textContent=U(x)}else if(h)h.remove();
+    setTimeout(lauf,150)};lauf();return box}
+/* dasselbe in der Statuszeile, wenn kein Fenster offen ist */
+async function balken(p,text){let fertig=0;msg('');const mein=()=>{const m=$('msg').textContent;return!m||m.startsWith(U(text))};(async()=>{while(!fertig){try{const f=await get('/fort');if(!fertig&&mein())msg(U(text)+' … '+(f.anteil===null?'':Math.round(f.anteil*100)+' %'))}catch(e){}await new Promise(r=>setTimeout(r,150))}})();try{return await p}finally{fertig=1;if(mein())msg('')}}
+const keineAntwort=t=>/fetch|abort/i.test(t)?'Der Tuner antwortet nicht mehr. Ist das schwarze Fenster noch offen? Es wurde nichts geändert.':/keine Antwort|no answer/i.test(t)?INFO.demo?'Die Demo hat nicht geantwortet. Bitte noch einmal versuchen. Es wurde nichts geändert.':'Das Steuergerät hat nicht geantwortet. Zündung an? Kabel fest? Es wurde nichts geändert.':t;
+async function reload(){try{V=(await balken(get('/all'),'Lese Steuergerät')).values;pendRe();render()}catch(e){msg(e.message)}}
+
+/* ---------- Werte ---------- */
+const rd=path=>path.reduce((o,k)=>o[k],V);
+function wr(path,v){const o=path.slice(0,-1).reduce((o,k)=>o[k],V);o[path[path.length-1]]=v}
+async function apply(writes,hist=true){
+  writes=writes.filter(w=>rd(w.p)!==w.v);if(!writes.length)return true;
+  const old=writes.map(w=>({p:w.p,v:rd(w.p)}));
+  for(const w of writes){const p=BY[w.p[0]],s=w.p[1];if(p.lim&&(w.p.length===1||s==='y'||s==='v'||typeof s==='number')&&(w.v<p.lim[0]||w.v>p.lim[1])){msg(L('{0}: {1} ist nicht erlaubt, {2}',p.label,cv(p).show(w.v),limText(p)));return false}}
+  const spaeter=writes.filter(w=>BY[w.p[0]].start);writes=writes.filter(w=>!BY[w.p[0]].start);
+  if(writes.length&&!await post('write',{writes})){const m=$('msg').textContent;await reload();msg(m);return false}
+  writes.forEach(w=>wr(w.p,w.v));
+  for(const w of spaeter){const k=w.p.join('.');if(!pend[k])pend[k]={p:w.p,alt:rd(w.p)};pend[k].v=w.v;wr(w.p,w.v);if(pend[k].alt===w.v)delete pend[k]}
+  if(spaeter.length){toolbar();msg(pendN()?'Vorgemerkt. Gilt erst nach „Startwerte übernehmen“ und einem Neustart des Steuergeräts.':'')}
+  if(hist){undo.push(old);if(undo.length>200)undo.shift();redo=[]}
+  return true}
+/* Getriebe am CAN: Vorlage aus candef.py, gerechnet im Tuner. Geladen wird immer die ganze Konfiguration, damit nie eine halbe Belegung sendet */
+let getrW={k:'',bus:0,ein:true};
+function getrInfo(e,k){const g=INFO.getriebe.find(g=>g.k===k),box=E('div',{});
+  box.append(E('p',{},g.text),E('table',{class:'rechn'},E('tr',{},...['Zwischengas beim Runterschalten','Weniger Moment beim Schalten'].map(t=>E('td',{},t))),E('tr',{},...[e.blip,e.nimmt].map(x=>E('td',{},E('b',{},x?'ja':'nein'))))));
+  if(e.blip&&!V.etc_on)box.append(B('warn','Zwischengas braucht E-Gas, und das ist noch aus. Deshalb gibt es kein Zwischengas. Erst das E-Gas einrichten, danach diese Vorlage noch einmal übernehmen.'));
+  if(e.blip&&!e.modell)box.append(B('warn',e.drehzahl?'Zwischengas braucht hier das Saugrohrmodell und die Momentenschätzung „Modell aus Luftmasse“. Ohne beides bleibt das Gas aus.':'Ohne Saugrohrmodell und Momentenschätzung „Modell aus Luftmasse“ gibt es nur ungefähr so viel Gas, wie das Getriebe anfordert.'));
+  box.append(B('warn','Kein Getriebe ist mit dieser Firmware bisher am Fahrzeug geprüft. Zuerst im Stand prüfen, ob Gang und Wählhebel richtig ankommen, bevor das Auto rollt.'));
+  if(!e.leer)box.append(B('warn','Die Vorlage ersetzt alle CAN-Botschaften, die jetzt eingerichtet sind.'));
+  return box}
+function getrDlg(){zu();if(!INFO.getriebe?.length||!V.canf){msg('Noch keine Daten vom Steuergerät');return}if(!getrW.k)getrW.k=INFO.getriebe[0].k;
+  const s=E('select',{'data-k':'getriebe'},...INFO.getriebe.map(g=>E('option',{value:g.k},g.name))),b=E('select',{'data-k':'bus'},E('option',{value:0},'CAN A (Bus 0)'),E('option',{value:1},'CAN B (Bus 1)')),c=E('input',{type:'checkbox','data-k':'ein'}),info=E('div',{}),[sc,sl]=sichern();
+  s.value=getrW.k;b.value=getrW.bus;c.checked=getrW.ein;let erg=null,lauf=0;
+  const neu=async()=>{const n=++lauf;erg=null;Object.assign(getrW,{k:s.value,bus:+b.value,ein:c.checked});const e=await post('getriebe',{version:INFO.version,name:getrW.k,bus:getrW.bus,values:V});if(n!==lauf)return;info.textContent='';if(!e){info.append(B('err',$('msg').textContent));return}
+    erg=e;info.append(getrInfo(e,getrW.k),E('h4',{},'CAN-Botschaften'),E('table',{class:'rechn'},...e.botschaften.map(x=>E('tr',{},E('td',{},E('b',{},x.id)),E('td',{},x.rx?'empfangen':'senden'),E('td',{},'CAN '+'AB'[x.bus]),E('td',{},x.rx?'':x.ms+' ms'),E('td',{class:'dim'},x.inhalt.join(', '))))))};
+  s.onchange=b.onchange=c.onchange=neu;
+  const z=(t,x,h)=>E('div',{class:'fr'},E('label',{},t),E('div',{},x),E('div',{class:'fh'},h));
+  dlg('Getriebe am CAN',[E('div',{class:'chk'},z('Getriebe',s,'Die Steuerung des Getriebes entscheidet, nicht nur das Getriebe selbst.'),z('Getriebe hängt an',b,'Ab Werk sind beide Busse auf 500 kBit/s eingestellt.'),z('CAN einschalten',c,'Schaltet die benutzten Busse ein. Ohne Haken wird nur die Belegung eingetragen.'),
+      z('Bezugsmoment',E('b',{},V.tq_max_nm+' Nm'),E('span',{},'Größtes Moment deines Motors. Daraus rechnet die Vorlage. ',E('a',{onclick:()=>{zu();if(level<3)setLevel(3);openItem('tq_max_nm')}},'Ändern'))),info),E('p',{},E('b',{},'Zündung an, Motor aus.')),sl],
+    [['Abbrechen'],['Übernehmen',()=>{if(!erg)return;const w={...structuredClone(V),...erg.werte};if(c.checked)w.can_on=w.can_on.map((x,i)=>erg.busse.includes(i)?1:x);
+      ladeKonfig({format:'ms45x-tune',version:INFO.version,values:w},sc.checked,'Die Getriebevorlage ist geladen und dauerhaft gespeichert.')},1]],1);neu()}
+/* Startwerte (Anschluesse, Geberrad, Polung ...) nimmt das Steuergeraet nur mit einer ganzen Konfiguration und Neustart an */
+let pend={},REF=[];
+const pendN=()=>Object.keys(pend).length,pendHat=n=>Object.values(pend).some(w=>w.p[0]===n);
+function pendRe(){for(const[k,w]of Object.entries(pend)){w.alt=rd(w.p);if(w.alt===w.v)delete pend[k];else wr(w.p,w.v)}}
+const limText=p=>p.lim?L('erlaubt {0}',(p.enum?'ist die Auswahl':L('{0} bis {1}{2}',cv(p).show(p.lim[0]),cv(p).show(p.lim[1]),(p.unit?L(' {0}',p.unit):'')))):'';
+async function doUndo(from,to){const s=from.pop();if(!s)return;const back=s.map(w=>({p:w.p,v:rd(w.p)}));if(await apply(s,false)){to.push(back);render()}}
+const digits=f=>f>=1?0:f===0.25?2:f<0.001?3:Math.min(3,Math.ceil(-Math.log10(f)-0.01));
+const conv=(f,off=0)=>({f,off,show:r=>(r*f+off).toFixed(digits(f)),num:r=>r*f+off,raw:x=>Math.round((x-off)/f)});
+const cv=p=>conv(p.f,p.off);
+const xc=p=>conv(p.xf||1,p.xoff||0);
+/* Komma und Punkt gelten in beiden Sprachen als Dezimalzeichen; nur englisch ist 6,500 eine Tausendertrennung */
+const parse=s=>{s=String(s).trim();const x=parseFloat(SPR==='en'&&/^-?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)?s.replaceAll(',',''):s.replace(',','.'));return Number.isFinite(x)?x:null};
+const color=(x,lo,hi)=>{const t=hi>lo?(x-lo)/(hi-lo):0;return `hsl(${125-125*t},68%,${64-4*t}%)`};
+
+/* ---------- Herkunft der Werte ---------- */
+const ref=()=>REF.find(r=>r.values&&r.values.disp_ccm===V.disp_ccm&&r.values.air_ref_mg===V.air_ref_mg)||null;
+const gleich=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const her=p=>{const r=ref();return !r?(p.her==='proj'||p.her==='mess'?p.her:'vor'):gleich(r.values[p.name],V[p.name])?p.her:'neu'};
+
+/* ---------- Welches Fuellungskennfeld gilt gerade? Gleiche Rechnung wie lage() in saugrohr.c ---------- */
+const smFuehrt=()=>V.load_mode===2&&V.sm_on===2;
+function interp2(m,x,y){const ax=(a,v)=>{if(v<=a[0])return[0,0,0];for(let i=1;i<a.length;i++)if(v<=a[i])return[i-1,i,(v-a[i-1])/((a[i]-a[i-1])||1)];return[a.length-1,a.length-1,0]};
+  const[a,b,f]=ax(m.rpm,x),[c,d,g]=ax(m.load,y),q=(i,j)=>m.v[i][j];return(q(c,a)*(1-f)+q(c,b)*f)*(1-g)+(q(d,a)*(1-f)+q(d,b)*f)*g}
+function anteil(){ // Anteil der Sollstellung 0..1,3
+  if(!V.sm_ruhe)return 1;let ist=0;if(online)for(const i of[1,2]){const s=live['vvt'+i+'_state'],x=live['vvt'+i+'_pos_01'];if(s&128&&!(s&3)&&x>0)ist+=x}
+  if(ist<5)return 0;const p=live.map_kpa,last=interp2(V.ve,live.rpm,p)*p/100,soll=Math.max(20,(interp2(V.vvt_map_in,live.rpm,last)+interp2(V.vvt_map_ex,live.rpm,last))*10);return Math.min(1.3,ist/soll)}
+function fuellInfo(name){
+  if(V.load_mode!==2)return name==='ve'?[L('Lastquelle {0}: es gilt allein dieses Kennfeld.',BY.load_mode.enum[V.load_mode]),true]:['Dieses Kennfeld wirkt nur mit Luftmassenmesser und Saugrohrmodell. Es gilt allein „VE Sollstellung“.',false];
+  if(V.sm_on!==2)return['Das Saugrohrmodell führt nicht. Die Menge kommt direkt vom Luftmassenmesser, die Füllungskennfelder wirken nicht auf die Einspritzung.',false];
+  const w=anteil(),s=Math.round(Math.min(1,w)*100),mein=name==='ve'?s:100-s;
+  const grund=!V.sm_ruhe?'Das Kennfeld „VE Ruhelage“ ist ausgeschaltet.':!V.vvt_out[0]&&!V.vvt_out[1]?'Die VANOS hat noch keinen Ausgang, die Nockenwellen stehen in Ruhelage.':!w?'Es ist keine Verstellung gemessen (Motor steht, kalt, Nockengeber fehlt oder VANOS-Fehler).':'Überblendet nach der gemessenen Nockenstellung.';
+  return[L('Gilt gerade zu {0} %. {1}{2}',mein,grund,(mein<50?L(' Änderungen hier wirken jetzt {0}.',(mein?'nur teilweise':'nicht')):'')),mein>=50]}
+const aktivVe=()=>smFuehrt()&&V.sm_ruhe&&anteil()<.5?'ve_ruhe':'ve';
+function fuellNote(name){const[t,an]=fuellInfo(name),o=name==='ve'?'ve_ruhe':'ve';
+  return E('div',{class:'note'+(an?'':' off'),'data-fuell':name},U(t)+' ',an||V.load_mode===2&&V.sm_on!==2?null:E('a',{onclick:()=>openItem(o)},'Zum geltenden Kennfeld'))}
+
+/* ---------- Gruppen und Level ---------- */
+const visible=()=>P.filter(p=>p.level<=level);
+const groups=()=>[...new Set(visible().map(p=>p.group))];
+function defaultItem(g){const l=visible().filter(p=>p.group===g);return (g==='Kraftstoff'?BY[aktivVe()]:l.find(p=>p.kind==='map')||l.find(p=>p.kind.startsWith('curve'))||l[0]||{}).name||null}
+function setTab(t){tab=t;wins=[t==='Alle'?wins[0]:defaultItem(t)];active=0;
+  if(t==='Kraftstoff'&&level>=1&&innerWidth>1700)wins=[aktivVe(),'lam_map'];
+  render()}
+function setLevel(l){level=l;store.set('level',l);if(!groups().includes(tab))tab='Alle';
+  wins=wins.filter(n=>n&&BY[n].level<=level);if(!wins.length)wins=[tab==='Alle'?aktivVe():defaultItem(tab)];active=0;render()}
+function openItem(name,second){const p=BY[name];if(!p)return;if(p.level>level){setLevel(p.level);msg(L('Auf Nutzerlevel {0} umgeschaltet, dort gehört diese Einstellung hin.',LEVELS[p.level-1]))}
+  if(second){wins=[wins[0],name];active=1}else{wins[active]=name}
+  if(tab!=='Alle'&&tab!==p.group)tab=p.group;
+  open[p.group]=true;open[p.group+'/'+p.sub]=true;store.set('open',open);render()}
+
+/* ---------- Menue und Werkzeugleiste ---------- */
+const MENU={
+ Datei:[['Abstimmung als Datei speichern','Strg+S',()=>exportTune()],['Abstimmung als Speicherbild (.bin) speichern','',()=>exportBin()],['Motor merken (als Vorlage) …','',()=>merkDlg()],['Motor einrichten (Assistent) …','F4',()=>assiDlg()],['Motorkonfiguration laden (M54B25, M54B30, Datei) …','Strg+O',()=>motorDlg()],['Nur abweichende Werte aus Datei übernehmen …','',()=>$('file').click()],['Messwerte als CSV exportieren','',()=>exportCsv()]],
+ Bearbeiten:[['Rückgängig','Strg+Z',()=>doUndo(undo,redo)],['Wiederholen','Strg+Y',()=>doUndo(redo,undo)],['Interpolieren','I',()=>interpolate()],['Glätten','S',()=>smooth()]],
+ Ansicht:[['Kennfeld als Tabelle','',()=>setView('tab')],['Kennfeld in 3D','',()=>setView('3d')],['Tabelle und 3D','',()=>setView('both')],['Kennfeld-Achsen tauschen','',()=>{swap=!swap;store.set('achsen',swap);render()}],['Graph-Log ein/aus','F6',()=>toggleGraph()]],
+ 'Gerät':[['Übersetzung je Gang messen …','',()=>gangDlg()],['Getriebe am CAN …','',()=>getrDlg()],['Neu aus dem Steuergerät lesen','F5',()=>reload()],['Ins Steuergerät speichern','F2',()=>save()],['Gespeichertes verwerfen','',()=>discard()],['Autotune ein/aus','',()=>autotune()],['Startwerte übernehmen …','',()=>startDlg()],['Fehlerspeicher …','',()=>fehlerDlg()],['Klopfwerte …','',()=>klopfDlg()],['Gelernte Werte löschen …','',()=>lernDlg()],['Programmiermodus starten (Rückweg zu BMW) …','',()=>progmodus()]],
+ Hilfe:[['Vor dem ersten Start (Checkliste)','F3',()=>checkDlg()],['Woher kommen die Werte?','',()=>herDlg()],['Neu seit Version 20','',()=>neuDlg()],['Tasten und Bedienung','F1',()=>keys()]]};
+function menue(){document.querySelectorAll('#menu .m').forEach(e=>e.remove());for(const[n,items]of Object.entries(MENU))$('menu').append(E('div',{class:'m'},E('span',{},n),E('ul',{},...items.map(([t,k,f])=>E('li',{onclick:f},t,E('small',{},k))))))}
+function toolbar(){const t=$('tool');t.textContent='';
+  const b=(txt,title,f,on)=>E('button',{title,onclick:f,class:on?'on':''},txt);
+  t.append(b('📂 Motor laden','Motorkonfiguration M54B25, M54B30 oder eigene Datei (Strg+O)',()=>motorDlg()),b('🧭 Assistent','Motor Schritt für Schritt einrichten (F4)',()=>assiDlg()),b('💾 Datei','Abstimmung als Datei (Strg+S)',exportTune),b('⏏ Ins Steuergerät','dauerhaft speichern (F2)',save),
+   E('div',{class:'sep'}),b('↶','Rückgängig (Strg+Z)',()=>doUndo(undo,redo)),b('↷','Wiederholen (Strg+Y)',()=>doUndo(redo,undo)),b('⟳','neu lesen (F5)',reload),
+   E('div',{class:'sep'}),b('Tabelle','',()=>setView('tab'),view==='tab'),b('3D','',()=>setView('3d'),view==='3d'),b('Beide','',()=>setView('both'),view==='both'),
+   E('div',{class:'sep'}),b(atOn?'■ Autotune stoppen':'▶ Autotune','Füllung nach Lambda-Soll nachziehen',autotune,atOn),
+   E('div',{class:'sep'}),b(L('☑ Vor dem Start {0}',checkN()),'Checkliste vor dem ersten Start (F3)',()=>checkDlg()),
+   pendN()?E('button',{id:'pend',title:'Vorgemerkte Startwerte ins Steuergerät laden',onclick:()=>startDlg()},L('⟳ Startwerte übernehmen ({0})',pendN())):'',
+   E('div',{id:'level'},E('span',{},'Nutzerlevel'),...LEVELS.map((n,i)=>E('button',{class:level===i+1?'on':'',title:L('{0} Einträge',P.filter(p=>p.level<=i+1).length),onclick:()=>setLevel(i+1)},n)),schieber()))}
+function setView(v){view=v;store.set('view',v);render()}
+function tabsbar(){const t=$('tabs');t.textContent='';for(const g of ['Alle',...groups()])t.append(E('div',{class:g===tab?'on':'',onclick:()=>setTab(g)},g))}
+
+/* ---------- Baum ---------- */
+function editor(p,path,c,opts){
+  const v=rd(path);
+  if(opts){const s=E('select',{});const o=Array.isArray(opts)?opts.map((t,i)=>[i,t]):Object.entries(opts).map(([k,t])=>[+k,t]);
+    if(!o.some(x=>x[0]===v))o.push([v,String(v)]);for(const[i,t]of o)s.append(E('option',{value:i},t==='off'?'aus':t==='none'?'–':t));s.value=v;
+    s.onchange=async()=>{await apply([{p:path,v:+s.value}]);refresh()};return s}
+  const i=E('input',{value:c.show(v)});
+  i.onchange=async()=>{const x=parse(i.value);if(x===null){i.value=c.show(rd(path));return}await apply([{p:path,v:c.raw(x)}]);refresh()};
+  i.onkeydown=e=>{if(e.key==='Enter')i.blur();if(e.key==='Escape'){i.value=c.show(rd(path));i.blur()}};
+  return i}
+function tree(){
+  const box=$('tree'),q=$('filter').value.trim().toLowerCase(),pos=box.scrollTop;box.textContent='';
+  $('treetitle').textContent=L('{0} · {1}',(tab==='Alle'?'Alle Einstellungen':tab),LEVELS[level-1]);
+  const hf=$('hfilter').value,list=visible().filter(p=>(!hf||her(p)===hf)&&(q||hf||tab==='Alle'||p.group===tab)&&(!q||[p.name,p.label,p.group,p.sub,...[p.label,p.group,p.sub].map(U)].join(' ').toLowerCase().includes(q)));
+  let g,s;
+  for(const p of list){
+    const gk=p.group,sk=p.group+'/'+p.sub,go=q||hf||tab!=='Alle'||open[gk],so=q||hf||open[sk]!==false;
+    if(p.group!==g){g=p.group;s=null;if(tab==='Alle'||q||hf)box.append(E('div',{class:'tg',onclick:()=>{open[gk]=!open[gk];store.set('open',open);tree()}},(go?'▾ ':'▸ ')+U(g)))}
+    if(!go)continue;
+    if(p.sub!==s){s=p.sub;if(s)box.append(E('div',{class:'ts',onclick:()=>{open[sk]=open[sk]===false;store.set('open',open);tree()}},(so?'▾ ':'▸ ')+U(s)))}
+    if(!so)continue;
+    const hk=her(p),row=E('div',{class:'ti'+(wins.includes(p.name)?' on':'')+(pendHat(p.name)?' pend':''),title:L('{0}  [{1}]\n{2}',p.label,p.name,HER[hk])},E('span',{class:'h h-'+hk}),E('span',{class:'n k-'+p.kind},p.label));
+    row.onclick=e=>{if(!['INPUT','SELECT','OPTION'].includes(e.target.tagName))openItem(p.name,e.ctrlKey)};
+    if(p.kind==='scalar')row.append(editor(p,[p.name],cv(p),p.enum),E('span',{class:'u'},p.enum?'':p.unit));
+    else if(p.kind==='text')row.append(textEd(p),E('span',{class:'u'}));
+    else row.append(E('span',{class:'tag k-'+p.kind},p.kind==='map'?'3D':p.kind.startsWith('curve')?'2D':p.kind==='array'?'1D':'Liste'));
+    box.append(row)}
+  if(!list.length)box.append(E('div',{class:'ts'},L('Nichts gefunden auf Nutzerlevel {0}',LEVELS[level-1])));
+  box.scrollTop=pos}
+function herWahl(){const h=$('hfilter'),v=h.value;h.textContent='';h.append(E('option',{value:''},'Herkunft: alle'),...Object.entries(HER).map(([k,t])=>E('option',{value:k,title:t},{code:'Serie (Code)',xdf:'Serie (Tabelle)',rech:'Umgerechnet',vor:'Vorschlagswert',mess:'Messen!',proj:'Anschluss',neu:'Geändert'}[k])));h.value=v}
+$('hfilter').onchange=()=>tree();
+/* Fahrgestellnummer: feste Laenge, ohne I, O, Q */
+const textVon=p=>V[p.name].map(c=>c?String.fromCharCode(c):'').join('');
+function textEd(p){const n=V[p.name].length,i=E('input',{value:textVon(p),maxlength:n,spellcheck:'false',placeholder:'leer'});i.style.width='160px';i.style.textAlign='left';
+  i.onchange=async()=>{const t=i.value.trim().toUpperCase();
+    if(t&&!(t.length===n&&/^[A-HJ-NPR-Z0-9]+$/.test(t))){msg(L('Eine Fahrgestellnummer hat {0} Zeichen, nur Buchstaben und Ziffern, ohne I, O und Q. Eingegeben: {1} Zeichen.',n,t.length));i.value=textVon(p);return}
+    await apply([...Array(n)].map((_,k)=>({p:[p.name,k],v:t?t.charCodeAt(k):0})));const m=$('msg').textContent;refresh();msg(m||(t?L('Fahrgestellnummer eingetragen{0}',(V.obd_on?'':'. Sie wird erst mit eingeschalteten OBD-Diensten abgefragt')):''))};
+  i.onkeydown=e=>{if(e.key==='Enter')i.blur()};return i}
+$('filter').oninput=tree;
+
+/* ---------- Kennfelder ---------- */
+let sel=null;   // {w, r0,c0,r1,c1}
+/* Achsname mit Einheit. Die Drehzahl liegt immer waagerecht (swap dreht die Anzeige, gespeichert wird immer [Last][Drehzahl]) */
+const ACHSE={'1/min':'Drehzahl 1/min','°C':'Kühlwasser °C',kPa:'Saugrohrdruck kPa',V:'Batteriespannung V',ADC:'Rohwert ADC','% TPS':'Drosselklappe %','% DK':'Drosselklappe %','% Pedal':'Fahrpedal %',
+  '% Moment':'Moment %','% Last':'Last % / kPa','% Abw.':'Abweichung %','% Ethanol':'Ethanol %','° zurück':'Zündrücknahme °','λ':'Lambda λ'},ANDERS={iat_adv:'Ansaugluft °C',bsd_ug:'Ansaugluft °C',led_kalt:'Öltemperatur °C'};
+const achsName=p=>ANDERS[p.name]||ACHSE[p.xunit]||p.xunit||(p.kind==='map'?'Last % / kPa':'x');
+function model(p){ // Anzeigeraster -> Pfade
+  if(p.kind==='map'){const m=V[p.name],nl=m.load.length,nr=m.rpm.length;
+    const yl=p.name==='ve'&&smFuehrt()?'Saugrohrdruck kPa':achsName(p),ohneN=!!p.cunit,sw=ohneN?!swap:swap;   // ohneN: Kennfeld ohne Drehzahl, die Last bleibt senkrecht
+    const rpm={key:'rpm',n:nr,c:conv(1),label:p.cunit||'Drehzahl 1/min'},load={key:'load',n:nl,c:xc(p),label:yl};
+    const down=sw?rpm:load,right=sw?load:rpm;
+    return {rows:down.n,cols:right.n,down,right,rowPath:i=>[p.name,down.key,down.n-1-i],colPath:j=>[p.name,right.key,j],
+      path:(i,j)=>{const d=down.n-1-i;return sw?[p.name,'v',j,d]:[p.name,'v',d,j]},zelle:(r,l)=>sw?[nr-1-r,l]:[nl-1-l,r],c:cv(p),two:true}}
+  if(p.kind==='curve')return {rows:1,cols:V[p.name].x.length,right:{c:xc(p),label:achsName(p)},colPath:j=>[p.name,'x',j],path:(i,j)=>[p.name,'y',j],c:cv(p)};
+  if(p.kind==='curve1'){const n=V[p.name].length,cols=16;return {rows:Math.ceil(n/cols),cols,rowHead:i=>i*cols,colHead:j=>'+'+j,path:(i,j)=>[p.name,i*cols+j],c:cv(p)}}
+  return {rows:1,cols:V[p.name].length,colHead:j=>p.name.startsWith('boost_gear')||p.name==='rev_gang'?(j?L('Gang {0}',j):'?'):String(j+1),path:(i,j)=>[p.name,j],c:cv(p)}}
+
+function gridTable(w,p){
+  const m=model(p),all=[];for(let i=0;i<m.rows;i++)for(let j=0;j<m.cols;j++)all.push(rd(m.path(i,j)));
+  const lo=Math.min(...all),hi=Math.max(...all),t=E('table',{class:'grid'});
+  const axis=(path,c)=>{const th=E('th',{title:'Doppelklick: Stützstelle ändern'},c.show(rd(path)));
+    th.ondblclick=()=>{const i=E('input',{value:c.show(rd(path))});th.textContent='';th.append(i);i.focus();i.select();
+      let done=false;const fin=async ok=>{if(done)return;done=true;const x=parse(i.value);if(ok&&x!==null)await apply([{p:path,v:c.raw(x)}]);render()};
+      i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};i.onblur=()=>fin(true)};return th};
+  const head=()=>{const tr=t.insertRow();if(m.rowPath||m.rowHead)tr.append(E('th'));
+    for(let j=0;j<m.cols;j++)tr.append(m.colPath?axis(m.colPath(j),m.right.c):E('th',{},String(m.colHead(j))));return tr};
+  if(!m.two)head();
+  for(let i=0;i<m.rows;i++){const tr=t.insertRow();
+    if(m.rowPath)tr.append(axis(m.rowPath(i),m.down.c));else if(m.rowHead)tr.append(E('th',{},String(m.rowHead(i))));
+    for(let j=0;j<m.cols;j++){const raw=rd(m.path(i,j)),td=E('td',{},m.c.show(raw));td.style.background=color(raw,lo,hi);td.dataset.i=i;td.dataset.j=j;
+      td.onmousedown=e=>{e.preventDefault();if(document.activeElement)document.activeElement.blur();
+        if(e.shiftKey&&sel&&sel.w===w){sel.r1=i;sel.c1=j}else sel={w,r0:i,c0:j,r1:i,c1:j};active=w;mark()};
+      td.onmouseenter=e=>{if(e.buttons===1&&sel&&sel.w===w){sel.r1=i;sel.c1=j;mark()}};
+      td.ondblclick=()=>typeIn('',true);
+      tr.append(td)}}
+  if(m.two)head();
+  return t}
+function mark(){document.querySelectorAll('.grid td').forEach(td=>{const w=+td.closest('.win').dataset.w;
+  td.classList.toggle('sel',!!sel&&sel.w===w&&+td.dataset.i>=Math.min(sel.r0,sel.r1)&&+td.dataset.i<=Math.max(sel.r0,sel.r1)&&+td.dataset.j>=Math.min(sel.c0,sel.c1)&&+td.dataset.j<=Math.max(sel.c0,sel.c1))})}
+function selCtx(){if(!sel||!wins[sel.w])return null;const p=BY[wins[sel.w]];if(!['map','curve','curve1','array'].includes(p.kind))return null;
+  const m=model(p),r0=Math.min(sel.r0,sel.r1),r1=Math.max(sel.r0,sel.r1),c0=Math.min(sel.c0,sel.c1),c1=Math.max(sel.c0,sel.c1);
+  if(r1>=m.rows||c1>=m.cols)return null;
+  const cells=[];for(let i=r0;i<=r1;i++)for(let j=c0;j<=c1;j++)cells.push({i,j,p:m.path(i,j)});
+  return {p,m,r0,r1,c0,c1,cells}}
+async function change(fn){const s=selCtx();if(!s)return;await apply(s.cells.map(c=>({p:c.p,v:fn(rd(c.p),c,s)})));refresh()}
+const step=n=>change(v=>v+n);
+function interpolate(){const s=selCtx();if(!s)return;const g=(i,j)=>rd(s.m.path(i,j));
+  const q=[g(s.r0,s.c0),g(s.r0,s.c1),g(s.r1,s.c0),g(s.r1,s.c1)];
+  change((v,c)=>{const a=s.r1>s.r0?(c.i-s.r0)/(s.r1-s.r0):0,b=s.c1>s.c0?(c.j-s.c0)/(s.c1-s.c0):0;
+    return Math.round((q[0]*(1-b)+q[1]*b)*(1-a)+(q[2]*(1-b)+q[3]*b)*a)})}
+function smooth(){const s=selCtx();if(!s)return;const src={};
+  for(let i=0;i<s.m.rows;i++)for(let j=0;j<s.m.cols;j++)src[i+','+j]=rd(s.m.path(i,j));
+  change((v,c)=>{let sum=4*v,w=4;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=src[(c.i+di)+','+(c.j+dj)];if(x!==undefined){sum+=x;w++}}return Math.round(sum/w)})}
+function typeIn(first,keep){const s=selCtx();if(!s)return;
+  const td=document.querySelector(`.win[data-w="${sel.w}"] td[data-i="${sel.r0}"][data-j="${sel.c0}"]`);if(!td)return;
+  const i=E('input',{value:keep?td.textContent:first});td.textContent='';td.append(i);i.focus();if(keep)i.select();else i.setSelectionRange(i.value.length,i.value.length);
+  let done=false;const fin=async ok=>{if(done)return;done=true;const t=i.value.trim(),mul=t.startsWith('*'),x=parse(mul?t.slice(1):t);
+    if(ok&&x!==null)await change(v=>mul?Math.round(s.m.c.raw(s.m.c.num(v)*x)):s.m.c.raw(x));else refresh()};
+  i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};i.onmousedown=e=>e.stopPropagation();i.onblur=()=>fin(true)}
+function copy(){const s=selCtx();if(!s)return;let out=[];for(let i=s.r0;i<=s.r1;i++){let r=[];for(let j=s.c0;j<=s.c1;j++)r.push(s.m.c.show(rd(s.m.path(i,j))));out.push(r.join('\t'))}
+  navigator.clipboard.writeText(out.join('\n')).catch(()=>msg('Zwischenablage gesperrt'))}
+document.addEventListener('paste',async e=>{const s=selCtx();if(!s||['INPUT','SELECT'].includes(e.target.tagName))return;
+  const rows=e.clipboardData.getData('text').replace(/\s+$/,'').split(/\r?\n/).map(r=>r.split('\t'));const w=[];
+  rows.forEach((r,di)=>r.forEach((t,dj)=>{const i=s.r0+di,j=s.c0+dj,x=parse(t);if(x!==null&&i<s.m.rows&&j<s.m.cols)w.push({p:s.m.path(i,j),v:s.m.c.raw(x)})}));
+  e.preventDefault();await apply(w);refresh()});
+
+/* ---------- 3D und Kennlinie ---------- */
+function fit(cvs,h){const d=devicePixelRatio||1,w=cvs.clientWidth||600;cvs.width=w*d;cvs.height=h*d;cvs.style.height=h+'px';const x=cvs.getContext('2d');x.scale(d,d);return[x,w,h]}
+function draw3d(cvs){
+  const p=BY[cvs.dataset.name],m=model(p),[g,W,H]=fit(cvs,+cvs.dataset.h);
+  const z=[];for(let i=0;i<m.rows;i++){z.push([]);for(let j=0;j<m.cols;j++)z[i].push(rd(m.path(i,j)))}
+  const flat=z.flat(),lo=Math.min(...flat),hi=Math.max(...flat);
+  const roh=(u,v,h)=>{const x=u-.5,y=v-.5,ca=Math.cos(rot.a),sa=Math.sin(rot.a),X=x*ca-y*sa,Y=x*sa+y*ca,cb=Math.cos(rot.b),sb=Math.sin(rot.b);
+    return[X*1.25,Y*sb-(h-.25)*cb,Y*cb+(h-.25)*sb]};
+  // so groß wie möglich, mit Rand für die Achsbeschriftung
+  const ec=[];for(const u of[0,1])for(const v of[0,1])for(const h of[0,.55])ec.push(roh(u,v,h));
+  const xs=ec.map(e=>e[0]),ys=ec.map(e=>e[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const S=Math.max(20,Math.min((W-130)/(x1-x0),(H-76)/(y1-y0),W*.62)),pr=(u,v,h)=>{const q=roh(u,v,h);return[W/2+(q[0]-(x0+x1)/2)*S,(H-20)/2+(q[1]-(y0+y1)/2)*S,q[2]]};
+  const hz=r=>hi>lo?(r-lo)/(hi-lo)*0.55:0.05;
+  const P3=(i,j)=>pr(j/(m.cols-1),i/(m.rows-1),hz(z[i][j]));
+  g.strokeStyle='#666';g.beginPath();[[0,0],[1,0],[1,1],[0,1],[0,0]].forEach(([u,v],k)=>{const q=pr(u,v,0);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();
+  const quads=[];for(let i=0;i<m.rows-1;i++)for(let j=0;j<m.cols-1;j++){const q=[P3(i,j),P3(i,j+1),P3(i+1,j+1),P3(i+1,j)];
+    quads.push({q,d:q.reduce((a,b)=>a+b[2],0),r:(z[i][j]+z[i+1][j]+z[i][j+1]+z[i+1][j+1])/4})}
+  quads.sort((a,b)=>a.d-b.d);
+  for(const{q,r}of quads){g.beginPath();q.forEach((a,k)=>k?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1]));g.closePath();g.fillStyle=color(r,lo,hi);g.fill();g.strokeStyle='#0006';g.stroke()}
+  g.font='12px Segoe UI';g.fillStyle='#ff8a1f';g.textAlign='center';
+  // Zahlen und Namen an den beiden vorderen Kanten, nach außen versetzt
+  const kante=(name,n,pkt,rein,zahl)=>{const m0=pkt(.5),dx=m0[0]-rein[0],dy=m0[1]-rein[1],l=Math.hypot(dx,dy)||1,ex=dx/l,ey=dy/l,a=pkt(0),b=pkt(1),lang=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const schritt=Math.max(1,Math.ceil(n/Math.max(1,lang/38)));g.fillStyle='#bbb';g.font='11px Segoe UI';g.textAlign='center';
+    for(let k=0;k<n;k+=schritt){const kk=k+schritt>n-1&&k!==n-1&&n-1-k<=schritt/2?n-1:k,q=pkt(kk/(n-1)),t=zahl(kk),d=8+Math.abs(ex)*g.measureText(t).width/2;g.fillText(t,q[0]+ex*d,q[1]+ey*d+4)}
+    g.font='12px Segoe UI';g.fillStyle='#ff8a1f';const t=U(name),w=g.measureText(t).width,d=26+Math.abs(ex)*(w/2+10);g.fillText(t,Math.max(w/2+4,Math.min(W-w/2-4,m0[0]+ex*d)),Math.min(H-4,m0[1]+ey*d+4))};
+  const mitte=pr(.5,.5,0);
+  kante(L('{0} →',U(m.right.label)),m.cols,t=>pr(t,1,0),mitte,j=>m.right.c.show(rd(m.colPath(j))));
+  kante(m.down.label,m.rows,t=>pr(0,t,0),mitte,i=>m.down.c.show(rd(m.rowPath(i))));
+  g.fillStyle='#aaa';g.textAlign='left';g.fillText(L('Wert {0} … {1} {2}   (ziehen zum Drehen)',m.c.show(lo),m.c.show(hi),p.unit),8,16);
+  const lc=liveCell(p,m);if(lc){const a=P3(lc[0],lc[1]);g.fillStyle='#fff';g.beginPath();g.arc(a[0],a[1],5,0,7);g.fill()}
+  cvs.onpointerdown=e=>{const x0=e.clientX,y0=e.clientY,a=rot.a,b=rot.b;cvs.setPointerCapture(e.pointerId);
+    cvs.onpointermove=ev=>{rot.a=a+(ev.clientX-x0)/200;rot.b=Math.max(.05,Math.min(1.5,b+(ev.clientY-y0)/200));draw3d(cvs)};
+    cvs.onpointerup=()=>{cvs.onpointermove=null}}}
+function liveX(p){const u=p.xunit;if(!online)return null;
+  if(u==='°C')return p.name==='iat_adv'||p.name==='bsd_ug'?live.iat_c:p.name==='led_kalt'?live.oilt??null:live.clt_c;
+  if(u==='1/min')return live.rpm;if(u==='V')return live.vbat_mv/1000;if(u==='kPa')return live.map_kpa;if(u==='% Last')return live.load;return null}
+function drawCurve(cvs){
+  const p=BY[cvs.dataset.name],[g,W,H]=fit(cvs,+cvs.dataset.h),c=cv(p),one=p.kind==='curve1';
+  const xs=one?V[p.name].map((_,i)=>i):V[p.name].x.map(r=>xc(p).num(r)),ys=(one?V[p.name]:V[p.name].y).map(r=>c.num(r));
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(0,...ys),y1=Math.max(...ys);if(x1===x0)x1++;if(y1===y0)y1++;y1+=(y1-y0)*.08;
+  const X=x=>52+(x-x0)/(x1-x0)*(W-70),Y=y=>H-28-(y-y0)/(y1-y0)*(H-42);
+  g.font='11px Segoe UI';g.lineWidth=1;g.fillStyle='#999';g.strokeStyle='#3a3b40';
+  for(let k=0;k<=5;k++){const y=y0+(y1-y0)*k/5,x=x0+(x1-x0)*k/5;g.beginPath();g.moveTo(52,Y(y));g.lineTo(W-18,Y(y));g.stroke();g.textAlign='right';g.fillText(y.toFixed(digits(p.f)),46,Y(y)+4);
+    g.beginPath();g.moveTo(X(x),14);g.lineTo(X(x),H-28);g.stroke();g.textAlign='center';g.fillText(+x.toFixed(1),X(x),H-14)}
+  g.fillStyle='#ff8a1f';g.textAlign='right';g.fillText(L('{0} →',(one?'Stützstelle':U(achsName(p)))),W-18,H-2);g.textAlign='left';g.fillText(U(p.unit),4,11);
+  g.strokeStyle='#76d04b';g.lineWidth=2;g.beginPath();xs.forEach((x,i)=>i?g.lineTo(X(x),Y(ys[i])):g.moveTo(X(x),Y(ys[i])));g.stroke();
+  if(!one){g.fillStyle='#f2c300';xs.forEach((x,i)=>{g.beginPath();g.arc(X(x),Y(ys[i]),4.5,0,7);g.fill()})}
+  const lx=one?null:liveX(p);if(lx!==null&&lx>=x0&&lx<=x1){g.strokeStyle='#fff8';g.lineWidth=1;g.beginPath();g.moveTo(X(lx),14);g.lineTo(X(lx),H-28);g.stroke()}
+  if(one)return;
+  cvs.onpointerdown=e=>{const r=cvs.getBoundingClientRect();let k=-1,d=12;xs.forEach((x,i)=>{const q=Math.hypot(X(x)-(e.clientX-r.left),Y(ys[i])-(e.clientY-r.top));if(q<d){d=q;k=i}});if(k<0)return;
+    const path=[p.name,'y',k];let raw=V[p.name].y[k];const orig=raw;cvs.setPointerCapture(e.pointerId);
+    cvs.onpointermove=ev=>{const y=y0+(H-28-(ev.clientY-r.top))/(H-42)*(y1-y0);raw=c.raw(y);const k2=g.getTransform();g.clearRect(0,0,W,12);g.fillStyle='#fff';g.fillText(L('{0} {1}',c.show(raw),p.unit),W/2,11)};
+    cvs.onpointerup=async()=>{cvs.onpointermove=cvs.onpointerup=null;if(raw!==orig)await apply([{p:path,v:raw}]);refresh()}}}
+
+/* ---------- Fenster in der Mitte ---------- */
+function formView(p){const t=E('table',{class:'form'});
+  for(const q of visible().filter(q=>q.group===p.group&&q.sub===p.sub&&(q.kind==='scalar'||q.kind==='text')))
+    t.append(E('tr',{class:q.name===p.name?'on':'',onmouseenter:()=>help(q.name)},E('td',{},q.label),E('td',{},q.kind==='text'?textEd(q):editor(q,[q.name],cv(q),q.enum)),E('td',{},q.enum?'':q.unit),E('td',{class:'ht'},q.help)));
+  return t}
+function structView(p){const data=V[p.name],arr=Array.isArray(data),rows=arr?data:[data],keys=Object.keys(rows[0]),t=E('table',{class:'rec'});
+  t.append(E('tr',{},E('th',{},'Nr.'),...keys.map(k=>E('th',{},k))));
+  rows.forEach((r,i)=>{const tr=E('tr',{},E('td',{},String(i)));
+    for(const k of keys){const path=arr?[p.name,i,k]:[p.name,k],td=E('td');
+      if(Array.isArray(r[k]))r[k].forEach((_,j)=>td.append(editor(p,[...path,j],conv(1))));else td.append(editor(p,path,conv(1),INFO.enums[k]));
+      tr.append(td)}
+    t.append(tr)});
+  return t}
+function windowFor(w,name){
+  const p=BY[name],el=E('div',{class:'win','data-w':w});el.onmousedown=()=>{if(active!==w){active=w;help(name)}};
+  const bar=E('span',{class:'r'});
+  const body=E('div',{class:'pb'});
+  el.append(E('div',{class:'ph'+(w===active&&wins.length>1?' blue':'')},E('b',{},p.label),E('span',{},p.unit&&!p.enum?L('[{0}]',p.unit):''),bar),body);
+  if(['map','curve','curve1','array'].includes(p.kind)){
+    const val=E('input',{size:5,placeholder:'Wert'});val.style.width='62px';
+    const use=fn=>{const x=parse(val.value),s=selCtx();if(x===null||!s){msg('Erst Zellen markieren und einen Wert eingeben');return}change(v=>fn(s.m.c,v,x))};
+    const pre=()=>{if(!sel||sel.w!==w){const m=model(p);sel={w,r0:0,c0:0,r1:m.rows-1,c1:m.cols-1};mark()}};
+    const b=(t,title,f)=>E('button',{title,onmousedown:e=>{e.preventDefault();pre()},onclick:f},t);
+    bar.append(val,b('=','auf Wert setzen',()=>use((c,v,x)=>c.raw(x))),b('+','um Wert erhöhen',()=>val.value?use((c,v,x)=>c.raw(c.num(v)+x)):step(1)),
+      b('−','um Wert verringern',()=>val.value?use((c,v,x)=>c.raw(c.num(v)-x)):step(-1)),b('%','um Wert Prozent ändern',()=>use((c,v,x)=>c.raw(c.num(v)*(1+x/100)))),
+      b('Interpol.','zwischen den Ecken (I)',interpolate),b('Glätten','(S)',smooth))}
+  if(w===1)bar.append(E('button',{title:'Fenster schließen',onclick:()=>{wins=[wins[0]];active=0;render()}},'✕'));
+  return [el,body,p]}
+function fillWindow(body,p,w){
+  if(p.name==='ve'||p.name==='ve_ruhe')body.append(fuellNote(p.name));
+  if(p.start)body.append(E('div',{class:'note'+(pendHat(p.name)?' off':'')},'Startwert: Änderungen werden vorgemerkt und gelten erst nach ',E('a',{onclick:()=>startDlg()},'„Startwerte übernehmen“'),' und einem Neustart des Steuergeräts.'));
+  if(p.kind==='scalar'||p.kind==='text'){body.append(formView(p));return}
+  if(p.kind==='struct'){body.append(structView(p));return}
+  const H=Math.max(230,body.clientHeight-20-[...body.children].reduce((a,e)=>a+e.offsetHeight+6,0));
+  const canvas=(h,draw)=>{const c=E('canvas',{'data-name':p.name,'data-h':h});body.append(c);draw(c)};
+  if(p.kind==='map'){const m=model(p);
+    if(view!=='3d'){body.append(E('div',{class:'axl'},L('↑ {0}',U(m.down.label))),gridTable(w,p),E('div',{class:'axl'},L('{0} →',U(m.right.label))))}
+    if(view!=='tab')canvas(view==='3d'?H:Math.max(220,H-m.rows*23-62),draw3d)}
+  else if(p.kind.startsWith('curve')){canvas(Math.max(200,Math.min(420,H-110)),drawCurve);
+    body.append(E('div',{class:'axl'},p.kind==='curve'?L('oben {0} (Doppelklick ändert) · unten {1}',U(achsName(p)),p.label):'Rohwert/4 = Zeile + Spalte'),gridTable(w,p))}
+  else body.append(gridTable(w,p))}
+function work(){
+  const box=$('work'),scroll=[...box.querySelectorAll('.pb')].map(e=>[e.scrollLeft,e.scrollTop]);box.textContent='';
+  if(!wins[0])wins=[defaultItem(tab==='Alle'?groups()[0]:tab)];
+  const made=wins.map((n,w)=>windowFor(w,n));box.append(...made.map(m=>m[0]));
+  made.forEach(([,body,p],w)=>{fillWindow(body,p,w);if(scroll[w]){body.scrollLeft=scroll[w][0];body.scrollTop=scroll[w][1]}});
+  mark();markLive();help(wins[active]||wins[0])}
+
+/* ---------- Hilfe ---------- */
+const linkFeld=(n,f)=>{const q=BY[n],v=q.kind==='scalar'?(q.enum?(q.enum[V[n]]==='-'||q.enum[V[n]]==='none'?'–':q.enum[V[n]]??V[n]):L('{0} {1}',cv(q).show(V[n]),q.unit)):'';return E('span',{},E('a',{onclick:()=>{if(f)f();openItem(n)}},q.label),v?': '+U(v):'')};
+function help(name){const h=$('help'),p=BY[name];h.textContent='';if(!p)return;
+  const k=her(p),r=ref(),alt=k==='neu'?r.values[name]:null;
+  h.append(E('h2',{},p.label),E('p',{},p.help||''));if(name.startsWith('rm_')&&BY.rm_on)h.append(rmNote());if(name==='gear_rpm'||name==='gear_tol')h.append(E('p',{},E('a',{onclick:()=>gangDlg()},'Übersetzung je Gang messen')));
+  if(V.zyl_paar&&['ncyl','cyl_tdc','ch_inj','ch_ign','knk_sensor','knk_zyl','zyl_ti','zyl_zw','lam_bank2'].includes(name))h.append(E('p',{},E('b',{},'8 und 12 Zylinder: '),'Hier zählen die Ausgänge, an jedem hängen zwei Zylinder.'));
+  if(p.lim&&!p.enum&&p.kind!=='text')h.append(E('p',{},U('Erlaubt:')+limText(p).slice(L('erlaubt {0}','').length-1)));
+  h.append(E('div',{class:'leg'},E('span',{class:'h h-'+k}),E('span',{},U(HER[k])+(k==='code'&&V.disp_ccm===2979?U('. Rechenweg am M54B25 geprüft, Zahlen aus dem M54B30'):'')+(k!=='neu'&&p.wie?L(' ({0})',p.wie):''))));
+  if(!r)h.append(E('p',{},'Es ist keine der mitgelieferten Motorkonfigurationen geladen, deshalb gelten alle Werte als Vorschlag.'));
+  if(k==='neu'){const l=[];leaves(alt,[name],l);const d=l.filter(w=>rd(w.p)!==w.v);
+    h.append(E('p',{},L('{0}. ',(p.kind==='scalar'?L('Geliefert für {0}: {1}',r.motor,(p.enum?p.enum[alt]:L('{0} {1}',cv(p).show(alt),p.unit))):p.kind==='text'?'Von dir eingetragen':L('{0} Werte anders als geliefert für {1}',d.length,r.motor))),E('a',{onclick:async()=>{await apply(d);const m=$('msg').textContent;render();msg(m)}},'Zurücksetzen')))}
+  h.append(E('p',{},E('code',{},L('{0}  ·  {1}{2}  ·  ab Level {3}',p.name,p.group,(p.sub?L(' / {0}',p.sub):''),LEVELS[p.level-1]))),E('p',{},E('a',{onclick:()=>checkDlg()},L('Vor dem ersten Start prüfen: {0}',checkN()))))}
+
+/* ---------- Dialoge ---------- */
+function dlg(titel,inhalt,knoepfe,breit){const d=$('dlg');d.className=breit?'wide':'';d.textContent='';
+  d.append(E('h3',{},titel),...inhalt.filter(x=>x),E('div',{class:'btns'},...knoepfe.map(([t,f,prim])=>E('button',{class:prim?'prim':'',onclick:()=>{if(f)f();else d.close()}},t))));
+  if(!d.open)d.showModal();return d}
+const zu=()=>$('dlg').close(),B=(art,...t)=>E('div',{class:'box '+art},...t);
+const sichern=()=>{const c=E('input',{type:'checkbox'});c.checked=true;return[c,E('label',{},c,'Vorher den jetzigen Stand als Datei sichern')]};
+
+/* Checkliste */
+const PRUEF=[['Vor dem Aufspielen eines Programms',[
+  ['bdm','Vollständige Sicherung per BDM gemacht: externer Flash, MPC-Flash und EEPROM.'],
+  ['exp','Konfiguration als Datei gespeichert. Jedes neue Programm löscht die im Steuergerät gespeicherte Konfiguration.',[],()=>exportTune(),'Jetzt speichern']]],
+ ['Bevor Zündspulen und Einspritzventile angeschlossen werden',[
+  ['mot','Richtige Motorkonfiguration geladen.',['disp_ccm','air_ref_mg'],()=>assiDlg(),'Assistent öffnen'],
+  ['ign','Pegel aller sechs Zündausgänge am Oszilloskop gemessen. KEINE Zündspulen anschließen, bevor das bestätigt ist: Falsch gepolt stehen sie dauernd unter Strom und brennen durch.',['ign_invert','dwell_vbat']],
+  ['inj','Pegel der Einspritzausgänge am Oszilloskop gemessen. Falsch gepolt bleiben die Ventile offen.',['inj_invert']],
+  ['fuehl','Messwerte bei kaltem Motor plausibel: Wasser und Ansaugluft wie die Umgebung, Batteriespannung wie am Multimeter, Klappenpoti bewegt sich mit.',['clt_ntc','tps_adc0']]]],
+ ['Beim ersten Anlassen',[
+  ['kw','Beim Durchdrehen mit dem Anlasser steht unten „Trigger synchron“ und die Sync-Verluste bleiben bei 0. Sonst die Kurbelflanke umstellen.',['crank_rising','teeth','missing']],
+  ['fp','Kraftstoffpumpe läuft nach Zündung ein kurz an.',['fp_out','fp_prime_ms']],
+  ['blitz','Festen Zündwinkel eingeschaltet und mit der Zündlichtpistole verglichen. Danach wieder ausgeschaltet.',['fix_on','fix_adv','tooth0_btdc']]]],
+ ['Noch aus, einzeln am Gerät einrichten',[
+  ['ll','Leerlaufsteller: Pinfolge am Stecker klären, erst dann den Ausgang wählen.',['idle_out','idle_out2']],
+  ['etc','E-Gas: Motorrichtung, Bremssignal und Endwerte prüfen, erst dann einschalten. Der M54 hat keinen Gaszug.',['etc_on','etc_dir_inv','etc_brake_inv']],
+  ['luft','Lüfterausgang gewählt oder Lüfter anders versorgt. Ohne Ausgang schaltet das Steuergerät keinen Lüfter ein.',['fan_out']],
+  ['cam','Nockengeber, danach VANOS. Bis dahin wird bei jeder Umdrehung gezündet, und mit Luftmassenmesser gilt nur das Kennfeld „VE Ruhelage“.',['cam_on','vvt_out'],null,'',2],
+  ['knk','Klopfregelung und Lambdaregelung nach Prüfung der Sensoren eingeschaltet. Bis dahin nicht unter Volllast fahren.',['knk_on','lam_on','lam_ctl'],null,'',2]]]];
+let haken=store.get('check',{});
+const pruefGr=()=>{const l=store.get('offen',[]);return l.length?[...PRUEF,['Aus dem Assistenten',l.map(([t,f],i)=>['as'+i,t,f])]]:PRUEF};
+const pruefAlle=()=>pruefGr().flatMap(g=>g[1]);
+const checkN=()=>pruefAlle().filter(i=>haken[i[0]]).length+'/'+pruefAlle().length;
+function checkDlg(){const box=E('div',{class:'chk'});
+  for(const[g,items]of pruefGr()){box.append(E('h4',{},g));
+    for(const[id,text,felder=[],tat,tatText,lv]of items){const c=E('input',{type:'checkbox'});c.checked=!!haken[id];
+      const it=E('div',{class:'it'+(c.checked?' done':'')},c,E('div',{},text,felder.length?E('div',{},E('small',{},...felder.filter(n=>BY[n]).flatMap((n,i)=>[i?'  ·  ':'',linkFeld(n,zu)]),lv?L('  (Level {0})',LEVELS[lv-1]):'')):null,tat?E('div',{},E('a',{onclick:()=>{zu();tat()}},tatText)):null));
+      c.onchange=()=>{haken[id]=c.checked;store.set('check',haken);it.classList.toggle('done',c.checked);toolbar();help(wins[active]||wins[0])};box.append(it)}}
+  dlg('Vor dem ersten Start',[B('warn','Diese Firmware ist nur im Modell und im Emulator geprüft, noch nie auf einem Steuergerät. Die Haken merkt sich dieser Browser, geprüft wird davon nichts automatisch.'),box],[['Alle Haken löschen',()=>{haken={};store.set('check',haken);toolbar();checkDlg()}],['Schließen',null,1]],1)}
+
+function herDlg(){const n={};for(const p of P){const k=her(p);n[k]=(n[k]||0)+1}const r=ref();
+  dlg('Woher kommen die Werte?',[E('p',{},r?L('Verglichen mit der gelieferten Konfiguration {0}.',r.motor):'Es ist keine der mitgelieferten Motorkonfigurationen geladen. Alle Werte gelten deshalb als Vorschlag.'),
+    E('div',{class:'leg'},...Object.entries(HER).flatMap(([k,t])=>[E('span',{class:'h h-'+k}),E('span',{},U(t)+': '+(n[k]||0))])),
+    E('p',{},'Der Punkt steht links vor jeder Einstellung. Über „Herkunft“ neben der Suche lässt sich der Baum darauf eingrenzen.'),
+    B('','„Im BMW-Programm nachvollzogen“ heißt: Adresse, Einheit und Rechenweg sind am Programmcode bestätigt. „Aus der Kennfeldbeschreibung“ heißt: gelesen und im Modell geprüft, aber nicht bis in die Routine verfolgt. Geprüft am Motor ist nichts davon.')],[['Schließen',null,1]],1)}
+const NEU=[['Zwischengas beim Runterschalten (Rev-Match), nur mit E-Gas',['rm_on','rm_trig','gear_rpm']],['Assistent: Motor Schritt für Schritt einrichten',[],'assi'],['Zwei Füllungskennfelder, mit Anzeige, welches gerade gilt',['ve_ruhe','ve','sm_ruhe']],['Saugrohrmodell: richtige Luftmenge auch bei Gasstößen',['sm_on','sm_vol']],
+ ['Ganze Motorkonfigurationen M54B25 und M54B30 laden und speichern',[],'motor'],['Startwerte wie Polung, Anschlüsse, CAN und VANOS direkt im Tuner ändern',['ign_invert','cam_on','vvt_out','can_on']],
+ ['Anfahrhilfe',['ll_cs_n10','ll_cs_s','ll_cs_vss']],['Schlechtwegerkennung',['swe_on','swe_n']],['Keine Aussetzerfehler bei leerem Tank',['aus_tank_ch','aus_tank_min']],
+ ['Fahrgestellnummer für OBD-Lesegeräte',['obd_on','vin']],['Klopfregelung wie in der Serie, mit vorbeugender Rücknahme beim Gasstoß',['knk_gp','knk_thr_kf','knk_win','gst_on','kal_on']],['Oktanfaktor, zurücksetzbar beim Tanken, per Schalter oder unter „Klopfwerte“',['ron_on','ron_start','ron_tank_l','sw_ron']],['Erkennung vertauschter Lambdasonden',['lt_on','lt_amp','lt_ds']],['Tankentlüftung erst ab Ansauglufttemperatur',['tev_iat']]];
+function neuDlg(){dlg('Neu seit Version 20',[E('div',{class:'chk'},...NEU.filter(n=>!n[1].length||n[1].some(f=>BY[f])).map(([t,f,m])=>E('div',{class:'it'},E('div',{},E('b',{},t),E('div',{},E('small',{},...(m?[E('a',{onclick:()=>m==='assi'?assiDlg():motorDlg()},'Öffnen')]:f.filter(n=>BY[n]).flatMap((n,i)=>[i?'  ·  ':'',linkFeld(n,zu),L(' ({0})',LEVELS[BY[n].level-1])]))))))))],[['Schließen',null,1]],1)}
+
+function render(){toolbar();tabsbar();tree();work();drawGraph()}
+function refresh(){tree();work()}
+
+/* ---------- Messwerte, Graph-Log ---------- */
+const CH={rpm:['Drehzahl','1/min',1,'y'],load:['Last','%',1,'o'],map_kpa:['Saugrohrdruck','kPa',1],tps_pct:['Drosselklappe','%',1],pedal_pm:['Fahrpedal','%',.1],
+ clt_c:['Wassertemperatur','°C',1],iat_c:['Ansaugluft','°C',1],oilt:['Öltemperatur','°C',1],oilp:['Öldruck','kPa',1],vbat_mv:['Batterie','V',.001],baro_kpa:['Umgebungsdruck','kPa',1],
+ adv_01:['Zündwinkel','° v.OT',.1,'y'],dwell_us:['Ladezeit','ms',.001],pw_us:['Einspritzzeit','ms',.001,'y'],duty_pct:['Düsenauslastung','%',1],
+ lambda1_pm:['Lambda 1','λ',.001],lambda2_pm:['Lambda 2','λ',.001],lam1_corr_pm:['Lambdaregler 1','%',.1],lam2_corr_pm:['Lambdaregler 2','%',.1],
+ wandfilm_pct:['Wandfilm','%',1],maf_kgh_01:['Luftmasse','kg/h',.1],maf_mg:['Luft je Zylinder','mg',1],hfm_raw:['HFM Rohwert','ADC',1],
+ sync:['Synchronisation','',1],sync_losses:['Sync-Verluste','',1],noise:['Störimpulse','',1],fault:['Fehlerbits','',1],flags:['Zustand','',1],lim:['Begrenzer','',1],
+ idle_pm:['Leerlaufsteller','%',.1],fan_pm:['Lüfter','%',.1],etc_target_pm:['Klappe Soll','%',.1],etc_pos_pm:['Klappe Ist','%',.1],etc_duty_pm:['Klappenmotor','%',.1],
+ tps1_raw:['Klappenpoti 1','ADC',1],tps2_raw:['Klappenpoti 2','ADC',1],pps1_raw:['Pedalgeber 1','ADC',1],pps2_raw:['Pedalgeber 2','ADC',1],
+ boost_kpa:['Ladedruck Soll','kPa',1],boost_pm:['Taktventil','%',.1],knk_level:['Klopfpegel','',1],knk_count:['Klopfer','',1],
+ kr1:['Rücknahme Zyl 1','°',.1],kr2:['Rücknahme Zyl 2','°',.1],kr3:['Rücknahme Zyl 3','°',.1],kr4:['Rücknahme Zyl 4','°',.1],kr5:['Rücknahme Zyl 5','°',.1],kr6:['Rücknahme Zyl 6','°',.1],
+ vvt1_pos_01:['VANOS Einlass Ist','°',.1],vvt1_soll_01:['VANOS Einlass Soll','°',.1],vvt2_pos_01:['VANOS Auslass Ist','°',.1],vvt2_soll_01:['VANOS Auslass Soll','°',.1],
+ rm_z:['Rev-Match','',1],rm_block:['Rev-Match: Stand','',1],rm_g:['Erkannter Gang','',1],rm_ziel:['Zieldrehzahl','1/min',1],rm_dnm:['Zuschlag','Nm',1],rm_kup:['Kupplung','',1],rm_br:['Bremse','',1],gang:['Gang','',1],vss:['Geschwindigkeit','km/h',1],ethanol_pct:['Ethanol','%',1],tc_schlupf_pct:['Schlupf','%',1],moment_nm:['Moment','Nm',1],lt_st:['Sondentest','',1],lt_d1:['Test: Sonde 1','λ',.001],lt_d2:['Test: Sonde 2','λ',.001],aussetzer:['Aussetzer','',1],unruhe_pm:['Laufunruhe','‰',1],tev_pm:['Tankentlüftung','%',.1],
+ can_rx:['CAN empfangen','',1],can_txfail:['CAN Sendefehler','',1],cam_count:['Nockenflanken','',1],seq:['Sequentiell','',1]};
+const BASE=['rpm','load','map_kpa','tps_pct','clt_c','iat_c','vbat_mv','lambda1_pm','adv_01','pw_us'];
+const SETS={Alle:[...BASE,'sync','fault'],Motor:BASE,Trigger:['rpm','sync','sync_losses','noise','cam_count','seq','adv_01'],
+ Sensoren:['clt_c','iat_c','tps_pct','map_kpa','hfm_raw','maf_kgh_01','vbat_mv','baro_kpa','oilt','oilp'],
+ Kraftstoff:['rpm','load','pw_us','duty_pct','lambda1_pm','lambda2_pm','lam1_corr_pm','wandfilm_pct','clt_c','tps_pct'],
+ 'Zündung':['rpm','load','adv_01','dwell_us','kr1','knk_count','iat_c','clt_c','lim'],Leerlauf:['rpm','idle_pm','clt_c','tps_pct','vbat_mv','adv_01'],
+ Grenzen:['rpm','lim','vss','clt_c'],Nebenaggregate:['clt_c','fan_pm','vbat_mv','rpm','map_kpa'],
+ 'E-Gas':['pedal_pm','etc_target_pm','etc_pos_pm','etc_duty_pm','tps1_raw','tps2_raw','pps1_raw','pps2_raw','rm_z','rm_block','rm_g','rm_ziel','rm_dnm','rm_kup','rm_br','vss'],
+ Lambda:['lambda1_pm','lambda2_pm','lam1_corr_pm','lam2_corr_pm','load','rpm'],Klopfen:['rpm','load','knk_level','knk_count','kr1','kr2','kr3','kr4','kr5','kr6','adv_01'],
+ VANOS:['rpm','load','vvt1_soll_01','vvt1_pos_01','vvt2_soll_01','vvt2_pos_01'],Ladedruck:['rpm','map_kpa','boost_kpa','boost_pm','tps_pct','gang','lambda1_pm'],
+ Sport:['rpm','tps_pct','lim','gang','vss','tc_schlupf_pct','adv_01'],'Flex Fuel':['ethanol_pct','pw_us','adv_01','clt_c'],
+ Motorschutz:['oilp','oilt','lambda1_pm','load','lim'],Moment:['moment_nm','rpm','load','adv_01','pedal_pm'],Diagnose:['rpm','aussetzer','unruhe_pm','lambda1_pm','lambda2_pm','lt_st','lt_d1','lt_d2'],
+ CAN:['can_rx','can_txfail','rpm','vss','gang']};
+const names=()=>(SETS[tab]||BASE).filter(k=>CH[k]&&(!k.startsWith('lt_')||live[k]!==undefined)&&(!k.startsWith('rm_')&&k!=='vss'||tab!=='E-Gas'||V.rm_on));
+const RMS=['bereit','ausgeschaltet','gesperrt: Fehler oder Eingriff','Kupplung nicht getreten','zu lange gekuppelt','Drehzahl, Tempo oder Motor kalt','Launch, Flatshift oder Anti-Lag aktiv','Gang unbekannt oder gesperrt','Ziel zu nah','wartet auf Bremse oder Gastippen','abgebrochen: Drehzahl steigt nicht','erledigt','E-Gas aus oder gestört','keine Tempo-Impulse','Momentenschätzung oder Saugrohrmodell aus','Automatikgetriebe'];
+const rmTeile=s=>{if(s.rm_st!==undefined){s.rm_z=s.rm_st&3;s.rm_block=s.rm_st>>2&15;s.rm_kup=s.rm_st>>6&1;s.rm_br=s.rm_st>>7&1;s.rm_g=s.rm_gang&15}return s};
+/* Stand und fehlende Voraussetzungen von Rev-Match im Hilfefeld */
+function rmNote(){const f=[];if(!V.etc_on)f.push('E-Gas einschalten');if(V.tq_on!==2)f.push('Momentenschätzung auf „Modell aus Luftmasse“');if(!V.sm_on)f.push('Saugrohrmodell einschalten');if(V.fq_use!==2)f.push('Geschwindigkeit am Frequenzeingang');if(!V.gear_rpm[1])f.push('Übersetzung je Gang messen');
+  const w=RMS[live.rm_block]||'',t=!V.rm_on?'Rev-Match ist aus.':!online||live.rm_st===undefined?'Keine Messwerte.':L('{0}. Gang {1}{2}.',(live.rm_z===1?V.rm_on===3?'Gasstoß erkannt, wird nur mitgelesen':'Gasstoß läuft':live.rm_z===2?'Nachlauf':w),(live.rm_g||'unbekannt'),(live.rm_ziel?L(', Ziel {0} 1/min',live.rm_ziel):''));
+  return E('div',{class:'box '+(V.rm_on&&f.length?'warn':''),'data-rm':1},E('b',{},t),V.rm_on===3?E('div',{},'Nur mitlesen: Es wird kein Gas gegeben.'):null,f.length?E('div',{},L('Für den Gasstoß fehlt noch: {0}.',f.map(U).join(', '))):null)}
+const WORT={rm_z:['bereit','Gasstoß','Nachlauf'],rm_block:RMS,rm_kup:['los','getreten'],rm_br:['los','getreten'],lt_st:['wartet','läuft','in Ordnung','VERTAUSCHT','nicht eindeutig'],sync:['nein','ja','ja, mit Nocke']};
+const lv=(s,k)=>k.startsWith('lambda')&&!s[k]?null:s[k]===undefined?null:s[k]*CH[k][2];
+const fmt=(x,k)=>x===null?'keine Daten':x.toFixed(digits(CH[k][2]));
+function logTable(){const t=$('log');t.textContent='';
+  for(const k of names())t.append(E('tr',{class:CH[k][3]||''},E('td',{},CH[k][0]),E('td',{},online&&WORT[k]?.[live[k]]||fmt(online?lv(live,k):null,k)),E('td',{},CH[k][1])))}
+let hist=[],win=30,paused=false,tEnd=0;
+function drawGraph(){
+  const c=$('graph');if(!c.clientHeight)return;const d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.scale(d,d);
+  const ks=names().slice(0,Math.max(1,Math.min(6,Math.floor(H/36)))),h=(H-14)/ks.length;if(!paused)tEnd=hist.length?hist[hist.length-1].t:0;
+  const t0=tEnd-win,data=hist.filter(s=>s.t>=t0&&s.t<=tEnd),X=t=>44+(t-t0)/win*(W-48);
+  g.font='11px Segoe UI';$('gsec').textContent=win+' s';
+  ks.forEach((k,i)=>{const y=i*h,vals=data.map(s=>lv(s.v,k)).filter(x=>x!==null);let lo=Math.min(...vals),hi=Math.max(...vals);
+    if(!vals.length){lo=0;hi=1}if(hi-lo<CH[k][2]*4){lo-=CH[k][2]*2;hi+=CH[k][2]*2}
+    const col={y:'#f2c300',o:'#ff8a1f'}[CH[k][3]]||'#76d04b';
+    g.strokeStyle='#333';g.beginPath();g.moveTo(0,y+h);g.lineTo(W,y+h);g.stroke();
+    g.fillStyle='#888';g.textAlign='right';g.fillText(hi.toFixed(digits(CH[k][2])),40,y+11);g.fillText(lo.toFixed(digits(CH[k][2])),40,y+h-3);
+    g.strokeStyle=col;g.beginPath();let pen=false;for(const s of data){const x=lv(s.v,k);if(x===null){pen=false;continue}const py=y+h-3-(x-lo)/(hi-lo)*(h-8);pen?g.lineTo(X(s.t),py):g.moveTo(X(s.t),py);pen=true}g.stroke();
+    g.fillStyle=col;g.textAlign='left';g.fillText(L('{0}  {1} {2}',CH[k][0],(vals.length?vals[vals.length-1].toFixed(digits(CH[k][2])):'–'),CH[k][1]),48,y+12)});
+  g.fillStyle='#777';for(let k=0;k<=6;k++){g.textAlign=k===6?'right':'left';g.fillText('-'+(win-win*k/6).toFixed(0)+' s',44+(W-48)*k/6,H-2)}}
+$('gpause').onclick=e=>{paused=!paused;e.target.classList.toggle('on',paused)};
+$('gin').onclick=()=>{win=Math.max(5,win/2|0);drawGraph()};$('gout').onclick=()=>{win=Math.min(300,win*2);drawGraph()};
+$('gclr').onclick=()=>{hist=[];drawGraph()};$('gcsv').onclick=()=>exportCsv();
+function toggleGraph(){const g=$('gwrap'),off=g.style.display!=='none';g.style.display=off?'none':'';$('gsplit').style.display=off?'none':'';work()}
+
+/* ---------- Live ---------- */
+function liveCell(p,m){if(!online||p.kind!=='map')return null;
+  const u=p.xunit,loadNow=u==='°C'?live.clt_c:u==='% TPS'?live.tps_pct:u==='% Pedal'?live.pedal_pm/10:u==='% Moment'?null:u==='kPa'||p.name==='ve'&&smFuehrt()?live.map_kpa:live.load;
+  if(loadNow===null)return null;
+  const near=(key,x,c)=>{const a=V[p.name][key];return a.reduce((b,v,i)=>Math.abs(c.num(v)-x)<Math.abs(c.num(a[b])-x)?i:b,0)};
+  const r=near('rpm',p.cunit?live.load:live.rpm,conv(1)),l=near('load',loadNow,xc(p));
+  return m.zelle(r,l)}
+function markLive(){document.querySelectorAll('.grid td.live').forEach(e=>e.classList.remove('live'));
+  wins.forEach((n,w)=>{const p=BY[n];if(!p||p.kind!=='map')return;const c=liveCell(p,model(p));if(!c)return;
+    const td=document.querySelector(`.win[data-w="${w}"] td[data-i="${c[0]}"][data-j="${c[1]}"]`);if(td)td.classList.add('live')})}
+let letzter=null;
+function status(s=letzter){letzter=s;if(!s)return;
+ $('st2').textContent=online?U(live.sync?'Trigger synchron':'keine Synchronisation'):'';
+ $('st3').textContent=L('Speicher: {0}',s.speicher);
+ $('st4').textContent=s.autotune?L('Autotune: {0}, {1} Änderungen',s.autotune.status,s.autotune.aenderungen):'';}
+async function tick(){
+  try{const s=await get('/live');live=rmTeile(s.live||{});online=!s.fehler&&live.rpm!==undefined;
+    if(online){hist.push({t:performance.now()/1000,v:live});while(hist.length&&hist[0].t<hist[hist.length-1].t-600)hist.shift()}
+    const st=$('st0');st.textContent=s.fehler?'OFFLINE':INFO.demo?'DEMO':'ONLINE';st.style.background=s.fehler?'#8a2b2b':INFO.demo?'#8a6500':'#1f7a34';
+    status(s);
+    if(s.fehler)msg(s.fehler);
+    if(laedt&&s.laden){if(s.laden.laeuft)msg(L('Motorkonfiguration: {0} %',Math.round(s.laden.anteil*100)));
+      else{laedt=false;if(!s.laden.fehler){pend={};undo.length=redo.length=0;await reload();wins=wins.map(n=>n==='ve'||n==='ve_ruhe'?aktivVe():n);render()}
+        dlg(s.laden.fehler?'Nicht geladen':'Fertig',[B(s.laden.fehler?'err':'ok',s.laden.fehler?s.laden.text:fertig)],s.laden.fehler||!zurListe?[['Schließen',null,1]]:[['Schließen'],['Zur Checkliste',()=>checkDlg(),1]]);msg('')}}
+    const on=!!s.autotune;if(on!==atOn){atOn=on;toolbar()}
+    const n=on?s.autotune.aenderungen:0;
+    if(n!==atCount&&!document.querySelector('#work input:focus')){atCount=n;V.ve=await get('/map?name=ve');work()}
+  }catch(e){online=false;$('st0').textContent='OFFLINE';msg(e.message)}
+  logTable();drawGraph();markLive();
+  document.querySelectorAll('[data-rm]').forEach(n=>{const x=rmNote();if(x.textContent!==n.textContent)n.replaceWith(x)});
+  document.querySelectorAll('[data-fuell]').forEach(n=>{const x=fuellNote(n.dataset.fuell);if(x.textContent!==n.textContent)n.replaceWith(x)});
+  document.querySelectorAll('#work canvas[data-name]').forEach(c=>{if(c.onpointermove)return;BY[c.dataset.name].kind==='map'?draw3d(c):drawCurve(c)});
+  setTimeout(tick,200)}
+
+/* ---------- Geraet und Dateien ---------- */
+async function save(){if(await post('eeprom',{}))msg(L('Speichern angestoßen{0}',(pendN()?'. Vorgemerkte Startwerte sind NICHT dabei, dafür „Startwerte übernehmen“ benutzen.':'')))}
+async function discard(){if(confirm(U('Im Steuergerät gespeicherte Änderungen verwerfen?')))await post('eeprom',{verwerfen:1})}
+async function autotune(){if(await post('autotune',{ein:!atOn})&&!atOn){if(tab!=='Kraftstoff'&&tab!=='Alle')tab='Kraftstoff';openItem('ve')}}
+function download(name,text,type){const a=E('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();a.remove()}
+const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+async function exportTune(){if(!online){msg('Keine Verbindung, nichts gespeichert');return}await reload();download(L('MS45X_Abstimmung_{0}.json',stamp()),JSON.stringify({format:'ms45x-tune',version:INFO.version,demo:INFO.demo,values:V}),'application/json')}
+function leaves(x,path,out){if(x!==null&&typeof x==='object')for(const k of Object.keys(x))leaves(x[k],[...path,Array.isArray(x)?+k:k],out);else out.push({p:path,v:x})}
+async function exportBin(){try{const h=(await post('bin',{values:V})).hex,a=E('a',{href:URL.createObjectURL(new Blob([new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)))])),download:L('MS45X_Abstimmung_{0}.bin',stamp())});document.body.append(a);a.click();a.remove()}catch(x){msg(x.message)}}
+const MOT={2494:'M54B25',2979:'M54B30'};
+/* Ganze Motorkonfiguration: das Steuergeraet prueft sie, schaltet um und startet neu; danach stammt jeder Wert aus der Datei */
+let laedt=false,fertig='',zurListe=0;
+const ERSETZT='Alles im Steuergerät wird ersetzt, auch HFM-Kennlinie und Anschlussbelegung. Gelernte Werte und Fehlerspeicher werden gelöscht, danach startet das Steuergerät neu. Bricht das Laden ab, bleibt der bisherige Stand gültig.';
+async function ladeKonfig(d,vorher,text,liste=0){zurListe=liste;if(vorher)await exportTune();zu();fertig=text;if(await post('konfig',d)){laedt=true;dlg('Konfiguration wird geladen',[warte('Zündung an lassen, Kabel nicht abziehen.')],[])}else{const m=$('msg').textContent;dlg('Nicht geladen',[B('err',m)],[['Schließen',null,1]])}}
+let EIG=[],EIGO='';
+async function eigeneLesen(){try{const e=await get('/eigene');EIG=e.motoren;EIGO=e.ordner}catch(e){EIG=[]}}
+const tag=t=>new Date(t*1000).toLocaleDateString(U('de-DE'),{day:'2-digit',month:'2-digit',year:'numeric'});
+async function merken(name,d){const e=await post('merken',{...d,name});return e||{fehler:$('msg').textContent}}
+function merkDlg(){zu();const i=E('input',{placeholder:'z. B. VW 2.0 16V ABF',maxlength:50});i.style.width='300px';const f=E('div');
+  dlg('Motor merken',[E('p',{},'Speichert die Konfiguration, wie sie jetzt im Steuergerät steht, unter einem Namen. Du findest sie danach im Assistenten als Vorlage und unter „Motor laden“.'),E('label',{},'Name',i),f,pendN()?B('','Vorgemerkte Startwerte werden mit gespeichert.'):null],
+    [['Abbrechen'],['Merken',async()=>{await reload();const e=await merken(i.value,{format:'ms45x-tune',version:INFO.version,demo:INFO.demo,values:V});if(e.fehler){f.textContent='';f.append(B('err',e.fehler));return}zu();msg(L('Gemerkt als „{0}“ in {1}',e.name,e.ordner))},1]]);i.focus()}
+/* Uebersetzung je Gang waehrend der Fahrt messen: Drehzahl durch Geschwindigkeit, 3 s lang, nur wenn beides ruhig ist */
+function gangDlg(){zu();const w=V.gear_rpm.map(x=>x/10),neu=[],auto=E('p',{class:'dim'}),jetzt=E('p',{}),zeilen=E('div',{class:'chk gaenge'}),f=E('div');let lauf=0,ab=0,letzt=null,grund='',gt=0;const kup=x=>x.rm_st!==undefined&&x.rm_st>>6&1;
+  const mal=()=>{zeilen.textContent='';w.forEach((x,i)=>{const e=E('input',{value:x?nz(x,1):'',placeholder:'–','data-gang':i+1});e.onchange=()=>{const y=e.value.trim()?parse(e.value):0;if(y===null||y<0||y>400){e.value=w[i]?nz(w[i],1):'';return}w[i]=y;neu[i]=1;mal()};
+      zeilen.append(E('div',{class:'it'},E('span',{},L('Gang {0}',(i+1))),e,E('span',{class:'dim'},'1/min je km/h'),E('button',{class:lauf===i+1?'prim':'','data-mess':i+1,onclick:()=>{lauf=lauf===i+1?0:i+1;gt=0;ab=performance.now()/1000;letzt=null;mal()}},lauf===i+1?'Abbrechen':'Messen'),E('span',{class:'st'},letzt&&letzt[0]===i+1?letzt[1]:neu[i]?'geändert':'')))})};
+  const d=dlg('Übersetzung je Gang messen',[E('p',{},'Fahr mit warmem Motor im gewählten Gang gleichmäßig mit mindestens 40 km/h, Kupplung ganz losgelassen, ohne starkes Gasgeben oder Bremsen. Der Tuner teilt drei Sekunden lang die Drehzahl durch die Geschwindigkeit.'),
+      B('warn','Während der Fahrt bedient der Beifahrer den Rechner. Nur messen, wo es Verkehr und Tempolimit zulassen.'),jetzt,auto,zeilen,f,E('p',{class:'dim'},'Gibt es einen Gang nicht, das Feld leer lassen. Die Geschwindigkeit muss vom selben Signal kommen, das später benutzt wird.')],
+    [['Abbrechen'],['Übernehmen',async()=>{const g=w.filter(x=>x),l=w.findIndex(x=>!x);f.textContent='';
+      if(l>=0&&w.slice(l).some(x=>x)){f.append(B('err',L('Vor Gang {0} fehlt noch ein Wert.',(w.findLastIndex(x=>x)+1))));return}
+      if(g.some((x,i)=>i&&x>=g[i-1])){f.append(B('err','Die Werte müssen von Gang zu Gang kleiner werden. Bei einer Messung war ein anderer Gang eingelegt.'));return}
+      const s=w.map((x,i)=>({p:['gear_rpm',i],v:Math.round(x*10)})).filter(x=>x.v!==V.gear_rpm[x.p[1]]);if(s.length)await apply(s);const m=$('msg').textContent;zu();refresh();msg(m||(s.length?'Übersetzungen eingetragen. Zum Behalten ins Steuergerät speichern.':'Nichts geändert.'))},1]],1);
+  mal();const schau=()=>{if(!jetzt.isConnected||!d.open)return;const v=live.vss,n=live.rpm,ok=online&&v>0;
+    jetzt.textContent=U(online?L('Jetzt: {0} 1/min, {1}',n,(ok?L('{0} km/h, Verhältnis {1}',v,nz(n/v,1)):'keine Geschwindigkeit')):'Keine Verbindung zum Steuergerät.');
+    auto.textContent=ok?'':U('Ohne Geschwindigkeitssignal geht das Messen nicht. Es kommt über CAN oder den Frequenzeingang, sonst die Werte aus Getriebe- und Achsübersetzung eintragen.');
+    if(lauf){const t=performance.now()/1000,h=hist.filter(x=>x.t>=Math.max(ab,t-3)),q=h.map(x=>x.v.rpm/x.v.vss),z=zeilen.children[lauf-1].querySelector('.st'),da=h.length>4?h.at(-1).t-h[0].t:0;
+      const lang=h.some(x=>x.v.vss<40),m=q.reduce((a,b)=>a+b,0)/q.length,streu=Math.max(...q)/Math.min(...q);
+      if(!ok||lang){grund='schneller als 40 km/h fahren';gt=ab=t}
+      else if(streu>1.06||h.some(x=>kup(x.v))){grund=kup(live)?'Kupplung loslassen':'gleichmäßiger fahren';gt=ab=t}
+      else if(da>=2.6){w[lauf-1]=Math.round(m*10)/10;neu[lauf-1]=1;letzt=[lauf,L('gemessen, Schwankung ± {0} %',nz((streu-1)*50,1))];lauf=0;mal();setTimeout(schau,150);return}
+      z.textContent=t-gt<1?U(grund):L('ruhig weiterfahren … {0} %',Math.round(da/2.6*100))}
+    setTimeout(schau,150)};schau()}
+async function motorDlg(){zu();try{REF=await get('/konfigs')}catch(e){REF=[]}await eigeneLesen();
+  const r=ref();dlg('Motorkonfiguration laden',[E('p',{},r?L('Im Steuergerät: {0}{1}',r.motor,(P.some(p=>her(p)==='neu')?', von dir geändert.':', unverändert wie geliefert.')):'Im Steuergerät ist keine der mitgelieferten Konfigurationen.'),
+    E('div',{class:'cards'},...REF.map(k=>k.fehler?B('err',E('b',{},k.datei),k.fehler):E('button',{onclick:()=>pruefDlg({datei:k.datei},k.motor)},E('b',{},k.motor),k.motor==='M54B30'?'330i, 3,0 l':'325i, 2,5 l',E('br'),L('Version {0}, mit Serienwerten',INFO.version)))),
+    REF.length?null:B('warn','Der Ordner „Konfigurationen“ liegt nicht neben dem Tuner. Du kannst die Datei selbst auswählen.'),
+    EIG.length?E('div',{class:'chk eig'},E('h4',{},'Selbst gespeichert'),...EIG.map(m=>E('div',{class:'it'},m.fehler?E('div',{},m.name,E('div',{},E('small',{},m.fehler))):E('div',{},E('a',{onclick:()=>pruefDlg({format:'ms45x-tune',version:INFO.version,demo:m.demo,values:m.values},m.name)},m.name),E('small',{},'  '+tag(m.zeit)+(m.demo?U(', aus dem Demo-Modus'):'')))))):null,
+    E('p',{},L('Auch andere Dateien (.json oder .bin) lassen sich laden, sie müssen zu Version {0} gehören.',INFO.version))],[['Abbrechen'],['Assistent …',()=>assiDlg()],['Eigene Datei wählen …',()=>$('kfile').click()]],1)}
+async function pruefDlg(d,name){const w=warte(L('„{0}“ wird mit dem Steuergerät verglichen …',name));dlg('Konfiguration prüfen',[w],[['Abbrechen']]);const e=await post('pruefe',d);if(!w.isConnected||!$('dlg').open)return;
+  if(!e){const m=keineAntwort($('msg').textContent);dlg('Nicht geprüft',[B('err',m)],[['Schließen'],['Nochmal',()=>pruefDlg(d,name),1]]);return}
+  if(!e.ok){dlg(L('„{0}“ passt nicht',name),[B('err',e.text),E('p',{},'Im Steuergerät wurde nichts geändert.'),e.alt&&d.version!==INFO.version?E('p',{},'Aus einer .json-Datei einer anderen Version kannst du die passenden Werte einzeln übernehmen. Danach alles durchsehen.'):null],
+    [['Schließen'],...(e.alt&&d.version!==INFO.version?[['Passende Werte übernehmen',()=>{zu();uebernimm(d)}]]:[]),['Andere Datei',()=>motorDlg(),1]]);return}
+  if(!e.anders.length&&!pendN()){dlg('Nichts zu tun',[B('ok',L('„{0}“ ist schon genau so im Steuergerät.',name))],[['Schließen',null,1]]);return}
+  const[c,l]=sichern(),andere=e.motor&&MOT[V.disp_ccm]&&e.motor!==MOT[V.disp_ccm];
+  dlg(L('„{0}“ laden',name),[B('ok',L('{0}Version {1}, Länge und alle Grenzwerte passen. {2} Einstellungen sind anders als jetzt.',(e.motor?L('{0}, ',e.motor):''),INFO.version,e.anders.length)),andere?B('warn',L('Motorwechsel von {0} auf {1}.',MOT[V.disp_ccm],e.motor)):null,
+    d.demo&&!INFO.demo?B('warn','Diese Datei stammt aus dem Demo-Modus.'):null,pendN()?B('warn',L('{0} vorgemerkte Startwerte gehen dabei verloren.',pendN())):null,E('p',{},ERSETZT),E('p',{},E('b',{},'Zündung an, Motor aus.')),l],
+    [['Abbrechen'],['Laden',()=>ladeKonfig(d,c.checked,L('„{0}“ ist geladen und Byte für Byte zurückgelesen.',name)),1]])}
+/* ---------- Assistent fuer die grundsaetzliche Motorkonfiguration ----------
+   Baut aus Basis + Antworten eine vollstaendige Konfiguration und laedt sie wie eine Datei. Er schaltet keinen Ausgang ein:
+   Zuendpolung, E-Gas, VANOS-, Saugrohr-, Luefter- und Heizungsausgaenge bleiben, wie sie in der Basis stehen, oder werden ausgeschaltet. */
+const SCHRITTE=['Basis','Motor','Geber','Kraftstoff und Zündung','Last','Ausstattung','Zusammenfassung'];
+/* Zuendfolgen je Zylinderzahl: Schluessel, Folge, Abstaende in Grad Kurbelwinkel in Zuendreihenfolge ('' = gleichmaessig), Beispielmotor.
+   Nur was die Firmware kann (bis 6 jeder mit eigenem OT, 8 und 12 paarweise) und wofuer es einen Beleg gibt. */
+const FOLGEN={1:[['a','1','','jeder Einzylinder']],
+ 2:[['a','1-2','','Kawasaki W800, BMW Boxer'],['b','1-2','180-540','Honda CB500, Kawasaki ER-6'],['c','1-2','270-450','Yamaha MT-07, Ducati 90° V2'],['d','1-2','285-435','KTM 790 Duke, 1290 Super Duke'],['e','1-2','315-405','Harley-Davidson 45° V2']],
+ 3:[['a','1-3-2','','Yamaha MT-09'],['b','1-2-3','','smart, Kia 1.0'],['c','1-3-2','180-270-270','Triumph Tiger 900']],
+ 4:[['a','1-3-4-2','','VW 2.0 16V ABF'],['b','1-2-4-3','','Kawasaki ZX-10R'],['c','1-3-2-4','','Subaru EJ20 Boxer'],['d','1-4-3-2','','VW Käfer, Porsche 356'],['e','1-3-2-4','270-180-90-180','Yamaha R1 ab 2009, Crossplane']],
+ 5:[['a','1-2-4-5-3','','Audi Fünfzylinder']],
+ 6:[['a','1-5-3-6-2-4','','BMW M54, VW VR6 3.6'],['b','1-4-3-6-2-5','','Audi 2.8 V6'],['c','1-2-3-4-5-6','','Opel 2.5 V6'],['d','1-4-2-5-3-6','','Ford Köln V6'],['e','1-6-2-4-3-5','','Porsche 911 (997)']],
+ 8:[['a','1-5-4-8-6-3-7-2','','BMW M60, M62, N62, Mercedes M113'],['b','1-5-4-8-7-2-6-3','','BMW S65'],['c','1-8-7-2-6-5-4-3','','GM LS1'],['d','1-8-4-3-6-5-7-2','','Chevrolet Small Block, Chrysler'],['e','1-3-7-2-6-5-4-8','','Ford 4.6 Modular, 351W'],['f','1-5-4-2-6-3-7-8','','Ford 429, 460, FE']],
+ 12:[['a','1-7-5-11-3-9-6-12-2-8-4-10','','BMW M70, M73']]};
+/* 8 und 12 Zylinder (zyl_paar): Stelle i und i + n/2 der Zündfolge zünden 360 Grad versetzt und hängen am selben Ausgang. ncyl und cyl_tdc zählen dann Ausgänge.
+   Pins: EV/ZS der BMW-Zylinder je TPU-Kanal 0..5 (BMW-Zylinder 1, 5, 3, 6, 2, 4) */
+const paarig=n=>n>6,zylN=c=>c.ncyl*(c.zyl_paar?2:1),paare=f=>f.slice(0,f.length/2).map((z,i)=>[z,f[i+f.length/2]]);
+const BMWZ=[1,5,3,6,2,4],PIN_EV=['X60003-13','X60003-11','X60003-26','X60003-8','X60003-6','X60003-7'],PIN_ZS=['X60005-6','X60005-1','X60005-4','X60005-9','X60005-7','X60005-8'];
+function pinTab(c,namen){return E('table',{class:'rechn pins'},E('tr',{},...[c.zyl_paar?'Dein Zylinderpaar':'Dein Zylinder','BMW-Leitung','Einspritzung','Zündung'].map(t=>E('td',{},E('b',{},t)))),
+  ...namen.map((t,i)=>E('tr',{},E('td',{},E('b',{},t)),E('td',{},L('Zylinder {0}',BMWZ[c.ch_ign[i]]??'?')),E('td',{},PIN_EV[c.ch_inj[i]]||'?'),E('td',{},PIN_ZS[c.ch_ign[i]]||'?'))))}
+const folgeOt=([,f,d])=>{const z=zahlen(f),n=z.length;if(!d)return otGleich(n,z);const t=Array(n).fill(0),l=zahlen(d);let w=0;z.forEach((c,i)=>{t[c-1]=w*10;w+=l[i]});return t};
+const folgeText=([,f,d,m])=>f+(d?' ('+d+'°)':'')+' · '+U(m);
+const reihe=b=>b.zyl_paar?(FOLGEN[zylN(b)]||[['','']])[0][1]:[...Array(b.ncyl).keys()].sort((x,y)=>b.cyl_tdc[x]-b.cyl_tdc[y]).map(x=>x+1).join('-');
+const SORTE={e10:['Super E10',1410,750],e85:['Ethanol E85',980,785]};
+let as=null;
+const refM=m=>m?.startsWith?.('e:')?EIG.find(e=>'e:'+e.datei===m)?.values:REF.find(r=>r.motor===m&&r.values)?.values;
+/* as.vor: '' = freie Eingabe ohne Vorlage, 'e:Datei' = selbst gespeichert, sonst M54B25/M54B30 */
+const asFrei=()=>as.basis==='eigen'&&!as.vor,asPlatine=()=>refM('M54B30')||refM('M54B25')||V;
+const vorName=()=>as.basis!=='eigen'?as.basis:as.vor.startsWith('e:')?EIG.find(e=>'e:'+e.datei===as.vor)?.name||'':as.vor;
+const asB=()=>as.basis==='ist'?V:as.basis==='eigen'?(as.vor?refM(as.vor):asPlatine()):refM(as.basis);
+const asEigen=()=>as.basis==='eigen'||as.basis==='ist'&&!MOT[V.disp_ccm];
+const nz=(x,d=0)=>SPR==='de'?x.toFixed(d).replace('.',','):x.toFixed(d);
+const jn=[['ja','ja'],['nein','nein']],SCHAETZ=[111,64,43,32,26,22];   // 1/min je km/h, geschaetzt (Rev-Match-Uebergabe Abschnitt 5)
+/* k Schluessel, s Schritt, t Frage, h Hilfe, lv Level beim M54, ol Level beim eigenen Motor (0 = nicht fragen), o Auswahl, z [Einheit,von,bis,Stellen], d Vorgabe, f Vorgabe bei freier Eingabe, w nur wenn */
+const FRAGEN=[
+ {k:'disp',s:1,t:'Hubraum',h:'Gesamter Hubraum aller Zylinder, steht im Fahrzeugschein unter P.1.',lv:0,ol:1,z:['cm³',50,8000,0],d:b=>b.disp_ccm,f:''},
+ {k:'ncyl',s:1,t:'Zylinder',h:()=>paarig(as.a.ncyl)?'Experimentell: Je zwei Zylinder teilen sich einen Zünd- und einen Einspritzausgang. Nötig sind Doppelfunkenspulen.':'Bis 6 Zylinder hat jeder seinen eigenen Zünd- und Einspritzausgang.',lv:0,ol:1,o:()=>[1,2,3,4,5,6,...(BY.zyl_paar?[8,12]:[])].map(n=>[n,paarig(n)?L('{0} (experimentell)',n):String(n)]),d:zylN,f:4},
+ {k:'zf',s:1,t:'Zündfolge',h:()=>as.a.zf==='x'?'Unten selbst eingeben.':(FOLGEN[as.a.ncyl].find(x=>x[0]===as.a.zf)?.[2]?U('In Klammern: Abstände in ° Kurbelwinkel, beginnend mit Zylinder 1. '):'')+(as.a.ncyl>1?U('Zylinder nach Werkstatthandbuch zählen. '):'')+U(paarig(as.a.ncyl)?'Sie bestimmt, welche zwei Zylinder an einem Ausgang hängen. Das Steuergerät merkt sie sich nicht, bitte jedes Mal prüfen.':'Zylinder 1 kommt an die BMW-Leitungen von Zylinder 1 und so weiter.'),lv:0,ol:1,o:()=>[...FOLGEN[as.a.ncyl].map(x=>[x[0],folgeText(x)]),...(as.a.ncyl>1?[['x','andere, selbst eingeben']]:[])],d:b=>b.zyl_paar?FOLGEN[zylN(b)]?'a':'x':FOLGEN[b.ncyl]?.find(x=>gleich(folgeOt(x),b.cyl_tdc.slice(0,b.ncyl)))?.[0]||'x',f:'a'},
+ {k:'folge',s:1,t:'Eigene Zündfolge',h:'Ab Zylinder 1, mit Bindestrich, zum Beispiel 1-3-4-2.',lv:0,ol:1,d:reihe,w:a=>a.zf==='x'},
+ {k:'ot',s:1,t:'Ungleiche Zündabstände',h:'Nur wenn der Motor nicht gleichmäßig zündet: Winkel jedes Zylinders in ° Kurbelwinkel nach Zylinder 1, in der Reihenfolge der Zylindernummern. Beispiel für zwei Zylinder: 0 270. Leer = gleichmäßig.',lv:0,ol:1,d:(b)=>{if(b.zyl_paar)return'';const g=otGleich(b.ncyl,zahlen(reihe(b)));return gleich(g,b.cyl_tdc.slice(0,b.ncyl))?'':b.cyl_tdc.slice(0,b.ncyl).map(x=>nz(x/10,x%10?1:0)).join(' ')},f:'',w:a=>a.zf==='x'&&a.ncyl>1&&!paarig(a.ncyl)},
+ {k:'rev',s:1,t:'Drehzahlgrenze',h:'Nicht höher, als der Motor aushält. Das Steuergerät kann höchstens 10000 1/min.',lv:1,ol:1,z:['1/min',1000,10000,0],d:b=>b.rev_limit},
+ {k:'ll',s:1,t:'Leerlaufdrehzahl',h:'Bei warmem Motor. Kalt wird sie automatisch angehoben.',lv:0,ol:1,z:['1/min',500,2000,0],d:()=>850,w:()=>asFrei()},
+ {k:'auf',s:1,t:'Aufladung',h:'Bei Turbo oder Kompressor werden Zündung und Gemisch im Ladedruckbereich vorsichtiger vorbelegt.',lv:0,ol:1,o:[['0','keine, Saugmotor'],['1','Turbo oder Kompressor']],d:()=>'0',w:()=>asFrei()},
+ {k:'pmax',s:1,t:'Höchster Saugrohrdruck',h:'Absolut gemessen, also mit Umgebungsdruck. 0,8 bar Ladedruck sind 180 kPa.',lv:0,ol:1,z:['kPa',110,400,0],d:()=>'',w:a=>asFrei()&&a.auf==='1'},
+
+ {k:'teeth',s:2,t:'Zähne am Kurbelgeberrad',h:'Die fehlenden Zähne mitzählen: ein 60-2-Rad hat 60, ein 36-1-Rad hat 36.',lv:0,ol:1,z:['',12,120,0],d:b=>b.teeth},
+ {k:'missing',s:2,t:'Fehlende Zähne',h:'So viele Zähne fehlen in der Lücke, 1 bis 3. Beim 60-2-Rad sind es 2.',lv:0,ol:1,z:['',1,3,0],d:b=>b.missing},
+ {k:'t0',s:2,t:'Zahn 0 vor OT Zylinder 1',h:'So viel Grad dreht die Kurbelwelle vom ersten Zahn nach der Lücke bis zum oberen Totpunkt. Unbekannt? Stehen lassen, später mit der Zündlichtpistole einstellen.',lv:3,ol:1,z:['° KW',0,359.9,1],d:b=>b.tooth0_btdc/10},
+ {k:'kflanke',s:2,t:'Kurbelflanke',h:'Wenn unten beim Anlassen nicht „Trigger synchron“ erscheint, die andere Flanke wählen.',lv:2,ol:2,o:[[1,'steigend'],[0,'fallend']],d:b=>b.crank_rising},
+ {k:'cam',s:2,t:'Nockenwellengeber',h:()=>paarig(as.a.ncyl)?'Mit 8 und 12 Zylindern dient er nur der Nockenwellenverstellung. Gezündet wird immer bei jeder Umdrehung.':'Erst auswerten, wenn Signal und Winkel am Oszilloskop bestätigt sind. Bis dahin zündet jeder Zylinder bei jeder Umdrehung.',lv:2,ol:2,o:[[0,'noch nicht auswerten'],[1,'auswerten']],d:b=>b.cam_on,f:0},
+ {k:'camch',s:2,t:'Nockeneingang',h:'Die Serie benutzt 10 (Einlass) und 12 (Auslass).',lv:3,ol:2,o:[[10,'10 (Einlass)'],[12,'12 (Auslass)']],d:b=>b.cam_ch===12?12:10,w:a=>a.cam===1},
+ {k:'camfl',s:2,t:'Nockenflanke',h:'Ausgewertet wird eine Flanke je Nockenumdrehung.',lv:3,ol:2,o:[[1,'steigend'],[0,'fallend']],d:b=>b.cam_rising,w:a=>a.cam===1},
+ {k:'camw',s:2,t:'Winkel der Nockenflanke',h:'Kurbelwinkel dieser Flanke nach Zünd-OT Zylinder 1, über 720°.',lv:3,ol:2,z:['° KW',0,719.9,1],d:b=>b.cam_angle/10,w:a=>a.cam===1},
+ {k:'camf',s:2,t:'Fenster ±',h:'In diesem Bereich wird die Flanke angenommen.',lv:3,ol:2,z:['° KW',0,150,1],d:b=>b.cam_win/10,w:a=>a.cam===1},
+
+ {k:'inj',s:3,t:'Einspritzdüsen',h:'Bei Seriendüsen des M54 kennt der Tuner Durchfluss und Totzeit.',lv:1,ol:1,o:()=>asFrei()?[['e','eigene, Durchfluss bekannt'],...REF.filter(r=>r.values).map(r=>[r.motor,L('Seriendüsen {0}',r.motor)])]:[['b',as.basis==='ist'?'wie bisher':as.basis==='eigen'?'wie in der Vorlage':L('Serie {0}',as.basis)],...REF.filter(r=>r.values&&r.motor!==vorName()).map(r=>[r.motor,L('Seriendüsen {0}',r.motor)]),['e','andere, Durchfluss bekannt']],d:()=>'b',f:'e'},
+ {k:'flow',s:3,t:'Durchfluss je Düse',h:'So viel Benzin lässt eine Düse durch, wenn sie eine Minute offen bleibt. Steht im Datenblatt, zum Beispiel „240 cm³/min bei 3 bar“: hier 240 eintragen.',lv:1,ol:1,z:['cm³/min',50,3000,0],d:b=>b.inj_flow||'',f:'',w:a=>a.inj==='e'},
+ {k:'pref',s:3,t:'… gemessen bei',h:'Der Druck, der im Datenblatt beim Durchfluss steht. Bei „240 cm³/min bei 3 bar“ sind das 300 kPa (1 bar = 100 kPa).',lv:1,ol:1,z:['kPa',100,1000,0],d:b=>b.inj_ref_kpa,w:a=>a.inj==='e'},
+ {k:'psys',s:3,t:'Kraftstoffdruck am Motor',h:'Der Druck, den dein Druckregler hält. Er steht oft auf dem Regler. Üblich sind 3 bar (300 kPa), beim M54 3,5 bar (350 kPa).',lv:1,ol:1,z:['kPa',100,1000,0],d:b=>b.sys_kpa,f:300,w:a=>a.inj==='e'},
+ {k:'regler',s:3,t:'Druckregler',h:'Geht vom Regler ein Schlauch zum Saugrohr? Dann „mit Schlauch“.',lv:2,ol:2,o:[[0,'mit Schlauch zum Saugrohr'],[1,'ohne Schlauch, fester Druck']],d:b=>b.sys_fix,w:a=>a.inj==='e'},
+ {k:'sorte',s:3,t:'Kraftstoff',h:'Richtwerte: E10 14,1 : 1 und 750 g/l, E85 9,8 : 1 und 785 g/l.',lv:1,ol:1,o:()=>[['b',U(asFrei()?'Super (':'Super, wie Basis (')+nz(asB().stoich/100,2)+' : 1)'],['e10','Super E10'],['e85','Ethanol E85'],['x','anderer']],d:()=>'b'},
+ {k:'stoich',s:3,t:'Luft je kg Kraftstoff',h:'Stöchiometrisches Verhältnis (Lambda 1). Super: 14,7.',lv:1,ol:1,z:[': 1',5,18,2],d:b=>b.stoich/100,w:a=>a.sorte==='x'},
+ {k:'dens',s:3,t:'Kraftstoffdichte',h:'Gewicht eines Liters. Super: 745 g.',lv:1,ol:1,z:['g/l',500,1000,0],d:b=>b.fuel_dens,w:a=>a.sorte==='x'},
+ {k:'spule',s:3,t:'Zündspulen',h:()=>as.a.spule==='u'?'Kurze Ladezeit von 2 ms bei 14 V. Sie schont die Spule, der Funke ist schwächer.':paarig(as.a.ncyl)?'Je Zylinderpaar eine Doppelfunkenspule ohne eigene Endstufe. Nie zwei Spulen parallel an einen Ausgang.':'Je Zylinder eine Spule ohne eigene Endstufe. Die Endstufen sitzen im Steuergerät.',lv:1,ol:1,o:()=>asFrei()?[['u','Ladezeit unbekannt'],['e','Ladezeit bekannt'],['b','Spulen vom BMW M54']]:[['b',as.basis==='ist'?'wie bisher':as.basis==='eigen'?'wie in der Vorlage':'Serie M54'],['e','andere, Ladezeit bekannt']],d:()=>'b',f:'u'},
+ {k:'dwell',s:3,t:'Ladezeit bei 14 V',h:'So lange wird die Spule vor jedem Funken geladen. Steht im Datenblatt der Spule. Zu lang überhitzt sie. Bei anderer Batteriespannung rechnet das Steuergerät um.',lv:1,ol:1,z:['ms',0.5,8,2],d:b=>kl(b.dwell_vbat,140)/100,w:a=>a.spule==='e'},
+
+ {k:'last',s:4,t:'Luftmenge messen mit',h:'Daraus rechnet das Steuergerät die Einspritzmenge.',lv:1,ol:1,o:[[2,'Luftmassenmesser (HFM)'],[0,'Saugrohrdruck (MAP)'],[1,'Drosselklappe (Alpha-N)']],d:b=>b.load_mode},
+ {k:'hfm',s:4,t:'Welcher Luftmassenmesser?',h:()=>{const x=HFM.find(x=>x.k===as.a.hfm);return x?L('Rohr {0} mm, misst bis {1} kg/h. Quelle: {2}.',x.rohr,x.max,x.quelle):'Teilenummer am Sensor ablesen. Die Kennlinie muss zum Sensor samt Rohr passen, sonst ist die Menge grob falsch.'},lv:2,ol:1,o:()=>[...(asFrei()?[['','bitte wählen']]:[['b',as.basis==='ist'?'wie bisher':as.basis==='eigen'?'wie in der Vorlage':L('Serie {0}',as.basis)]]),...HFM.map(x=>[x.k,'Bosch '+x.nr+(x.fuer?' · '+x.fuer:'')]),...REF.filter(r=>r.values&&r.motor!==vorName()).map(r=>[r.motor,L('BMW Serie {0}',r.motor)]),['x','anderer, Kennlinie trage ich ein']],d:()=>'b',f:'',w:a=>a.last===2},
+ {k:'sm',s:4,t:'Saugrohrmodell',h:'Beim M54 führt es die Füllung. Es rechnet mit den Füllungskennfeldern der Basis und gilt deshalb nicht für einen anderen Motor.',lv:3,ol:3,f:0,o:[[2,'führt die Füllung'],[1,'nur Anzeige'],[0,'aus, nur HFM']],d:b=>as.basis==='eigen'?0:b.sm_on,w:a=>a.last===2&&!asFrei()},
+ {k:'map0',s:4,t:'MAP-Sensor bei 0 V',h:'Druck laut Datenblatt, wenn der Sensor 0 V ausgibt. Manche Datenblätter nennen 0,4 V: dann umrechnen.',lv:1,ol:1,z:['kPa',-100,200,0],d:b=>b.map_kpa0,w:a=>a.last===0},
+ {k:'map5',s:4,t:'MAP-Sensor bei 5 V',h:'Druck laut Datenblatt, wenn der Sensor 5 V ausgibt.',lv:1,ol:1,z:['kPa',50,1000,0],d:b=>b.map_kpa1023,w:a=>a.last===0},
+ {k:'baro',s:4,t:'Höhenkorrektur',h:'Braucht einen Drucksensor, gemessen wird bei stehendem Motor.',lv:2,ol:2,o:[[0,'aus'],[1,'ein']],d:b=>b.baro_on,w:a=>a.last===1},
+
+ {k:'vanos',s:5,t:'Nockenwellenverstellung',h:'Bei BMW „VANOS“. Ausgänge und Geber richtest du danach einzeln ein.',lv:1,ol:1,o:[['2','Einlass und Auslass'],['1','nur eine Nockenwelle'],['0','keine']],d:()=>asEigen()?'0':'2'},
+ {k:'disa',s:5,t:'Schaltsaugrohr',h:()=>L('Klappe, die die Länge des Saugrohrs umschaltet, bei BMW „DISA“.{0}',(asFrei()?'':' Die Schaltdrehzahlen des M54 sind vorbelegt.')),lv:1,ol:1,o:jn,d:()=>asEigen()?'nein':'ja'},
+ {k:'etc',s:5,t:'Drosselklappe',h:()=>L('{0}E-Gas bleibt ausgeschaltet, bis die Endstufe gemessen ist.',(asEigen()?'':'Der M54 hat keinen Gaszug. ')),lv:1,ol:1,o:[['e','E-Gas'],['g','Gaszug']],d:()=>'e',f:'g'},
+ {k:'lam',s:5,t:'Lambdasonden vor Kat',h:()=>L('{0} Die Regelung bleibt aus, bis du sie einschaltest.',({0:'Breitbandsonde, wie sie im M54 ab Werk steckt (Bosch 0 258 007 215). Sie hängt direkt am Steuergerät.',1:'Eigenes Gerät mit Breitbandsonde, das 0 bis 5 V ausgibt.',2:'Einfache Sonde mit 0 bis 1 V. Sie erkennt nur fett oder mager.',3:'Eigenes Gerät, das den Lambdawert über CAN schickt.',4:'Dieselbe Sonde an einem nachgerüsteten Baustein CJ125, zum Beispiel in einer MS45.0. Keine LSU 4.9 anschließen, sie würde überhitzen.',n:''})[as.a.lam]),lv:1,ol:1,o:[['0','LSU 4.2 mit CJ120 (Serie)'],['4','LSU 4.2 mit CJ125'],['1','Breitbandregler, 0–5 V'],['2','Sprungsonde, 0–1 V'],['3','Breitbandregler über CAN'],['n','keine']],d:b=>String(b.lam_src),f:'1'},
+ {k:'lamn',s:5,t:'Anzahl Sonden',h:'',lv:1,ol:1,o:[[1,'eine'],[2,'zwei (je Bank eine)']],d:b=>b.lam_on||(asEigen()?1:2),f:1,w:a=>a.lam!=='n'},
+ {k:'bank2',s:5,t:'Zylinder auf Bank 2',h:'Welche Zylinder zur zweiten Lambdasonde gehören, zum Beispiel 4 5 6.',lv:3,ol:1,d:b=>b.zyl_paar?paare(zahlen(reihe(b))).filter((p,i)=>b.lam_bank2>>i&1).flat().sort((x,y)=>x-y).join(' '):[1,2,3,4,5,6].filter(i=>i<=b.ncyl&&b.lam_bank2>>i-1&1).join(' '),f:'',w:a=>a.lam!=='n'&&a.lamn===2},
+ {k:'v0',s:5,t:'Lambda bei 0 V',h:'Steht in der Anleitung des Reglers.',lv:1,ol:1,z:['λ',0.3,2,3],d:b=>b.lam_v0/1000,w:a=>a.lam==='1'},
+ {k:'v5',s:5,t:'Lambda bei 5 V',h:'Steht in der Anleitung des Reglers.',lv:1,ol:1,z:['λ',0.3,8,3],d:b=>b.lam_v5/1000,w:a=>a.lam==='1'},
+ {k:'fan',s:5,t:'Elektrolüfter',h:'Der Ausgang bleibt aus, bis du ihn wählst.',lv:1,ol:1,o:[['0','über Relais'],['1','PWM-gesteuert'],['n','keiner']],d:b=>String(b.fan_mode),f:'0'},
+ {k:'klima',s:5,t:'Klimaanlage',h:'',lv:1,ol:1,o:jn,d:b=>b.ac_out||!asEigen()?'ja':'nein',f:'nein'},
+ {k:'getr',s:5,t:'Getriebe',h:'Die Anfahrhilfe braucht den Kupplungsschalter und wird bei Automatik ausgeschaltet.',lv:1,ol:1,o:[['s','Schaltgetriebe'],['a','Automatik oder Doppelkupplung']],d:b=>b.ll_cs_n10?'s':as.basis==='ist'?'a':'s'},
+ {k:'cg',s:5,t:'Getriebe am CAN',h:()=>INFO.getriebe.find(g=>g.k===as.a.cg)?.text||'Damit Motor und Getriebe beim Schalten zusammenarbeiten. Geht auch später im Menü „Gerät“.',lv:1,ol:1,o:()=>[['n',asB().canf.some(f=>f.dir)?'nichts ändern':'noch nicht einrichten'],...INFO.getriebe.map(g=>[g.k,g.name])],d:()=>'n',w:a=>a.getr==='a'&&!!INFO.getriebe?.length},
+ {k:'rm',s:5,t:'Zwischengas beim Runterschalten (Rev-Match)',h:'Hebt bei getretener Kupplung die Drehzahl auf das, was der kleinere Gang braucht. Nötig sind Kupplungs- und Bremsschalter und ein Geschwindigkeitssignal. Der Tuner stellt zuerst „nur mitlesen“ ein, ohne Gasstoß.',lv:1,ol:1,o:()=>[['n','nein'],['j','ja, zuerst nur mitlesen'],...(asB().rm_on%3?[['b','an, wie bisher']]:[])],d:b=>b.rm_on%3?'b':b.rm_on?'j':'n',f:'n',w:a=>!!BY.rm_on&&a.etc==='e'&&a.getr==='s'},
+ {k:'rmt',s:5,t:'Auslösen durch',h:'Bremse: Kupplung und Bremse treten, Gas los. Tippen: Kupplung treten und das Gas kurz antippen. Von 2 nach 1 geht nur das Tippen.',lv:1,ol:1,o:[[3,'Bremse oder kurz Gas tippen'],[1,'nur Bremse'],[2,'nur kurz Gas tippen']],d:b=>b.rm_trig,f:3,w:rmAn},
+ {k:'rmv',s:5,t:'Geschwindigkeitssignal',h:()=>({b:'Bleibt, wie es eingerichtet ist.',e:'Impulse vom Raddrehzahlsignal, 24992 je Kilometer (ein Impuls je 40 mm).',i:'Impulse je Kilometer vom Geber deines Fahrzeugs.',c:'Reicht nur zum Mitlesen. Für den Gasstoß kommt der Wert zu spät.',n:'Ohne Geschwindigkeit arbeitet Rev-Match nicht.'})[as.a.rmv],lv:1,ol:1,o:()=>[...(asB().fq_use===2?[['b','wie bisher']]:[]),['e','Radsignal wie im BMW E46'],['i','anderes Impulssignal'],['c','über CAN'],['n','noch keines']],d:b=>b.fq_use===2?'b':'e',f:'n',w:rmAn},
+ {k:'rmi',s:5,t:'Impulse je km',h:'Impulse je Radumdrehung × 1000 / Abrollumfang in m. Beispiel: 48 × 1000 / 1,94 = 24742.',lv:1,ol:1,z:['',100,65535,0],d:()=>'',w:a=>rmAn(a)&&a.rmv==='i'},
+ {k:'gang',s:5,t:()=>rmAn(as.a)?'Übersetzung je Gang':'Gangerkennung',h:()=>as.a.gang==='s'||as.a.gang==='b'&&!asFrei()&&geschaetzt(asB())?L('Geschätzt: {0} 1/min je km/h. Bei jedem Fahrzeug anders, unbedingt nachmessen.',SCHAETZ.join(' / ')):rmAn(as.a)&&as.a.gang==='b'?'Unter „Gerät“, „Übersetzung je Gang messen“ hilft der Tuner dabei. Bis dahin kennt das Steuergerät keinen Gang.':'Wird aus Übersetzungen und Abrollumfang gerechnet. Braucht ein Geschwindigkeitssignal.',lv:2,ol:2,o:()=>[['b',asB().gear_rpm[0]&&!asFrei()?geschaetzt(asB())?'Schätzwerte lassen, später messen':'lassen wie in der Basis':rmAn(as.a)?'messe ich am Fahrzeug':asFrei()?'aus':'lassen wie in der Basis'],['r','ausrechnen'],...(rmAn(as.a)&&(asFrei()||!geschaetzt(asB()))?[['s','Schätzwerte eintragen']]:[])],d:()=>'b'},
+ {k:'ueber',s:5,t:'Übersetzungen',h:'Gang 1 bis höchstens 6, mit Leerzeichen getrennt.',lv:2,ol:2,d:()=>'',w:a=>a.gang==='r'},
+ {k:'achse',s:5,t:'Achsübersetzung',h:'',lv:2,ol:2,z:[': 1',1,8,2],d:()=>'',w:a=>a.gang==='r'},
+ {k:'umf',s:5,t:'Abrollumfang der Antriebsräder',h:'205/55 R16: rund 1,94 m.',lv:2,ol:2,z:['m',1,3,2],d:()=>'',w:a=>a.gang==='r'}];
+const FR=Object.fromEntries(FRAGEN.map(f=>[f.k,f]));
+function kl(c,x){for(let i=1;i<c.x.length;i++)if(x<=c.x[i]&&c.x[i]!==c.x[i-1])return c.y[i-1]+(c.y[i]-c.y[i-1])*Math.max(0,x-c.x[i-1])/(c.x[i]-c.x[i-1]);return c.y[c.y.length-1]}
+function otGleich(n,f){const t=Array(n).fill(0);f.forEach((z,i)=>t[z-1]=i*7200/n);return t}
+const zahlen=s=>String(s).trim()?String(s).trim().split(/[\s;–-]+/).map(x=>parse(x)):[];
+const geschaetzt=w=>w.gear_rpm.join()===SCHAETZ.map(x=>x*10).join();
+function rmAn(a){return !!BY.rm_on&&a.etc==='e'&&a.getr==='s'&&a.rm!=='n'}
+const GANG=['gang','ueber','achse','umf'];
+const gefragt=f=>level>=(asEigen()?f.ol:f.lv)*(GANG.includes(f.k)&&rmAn(as.a)?0:1)&&(asEigen()?f.ol:f.lv)>0&&(!f.w||f.w(as.a));
+function vorgabe(){const b=asB(),frei=asFrei();as.a={};for(const f of FRAGEN)as.a[f.k]=frei&&'f' in f?f.f:f.d(b);if(frei)as.a.folge=FOLGEN[4][0][1];as.fehl={}}
+/* Zuendfolge und OT-Lagen aus der Auswahl oder der eigenen Eingabe: [Folge, OT je Zylinder in 0,1 Grad, Abstaende] */
+function asFolge(){const a=as.a,x=a.zf!=='x'&&FOLGEN[a.ncyl].find(x=>x[0]===a.zf);if(paarig(a.ncyl)){const f=x?zahlen(x[1]):zahlen(a.folge),h=a.ncyl/2;return[f,[...Array(h).keys()].map(i=>i*3600/h),'']}if(x)return[zahlen(x[1]),folgeOt(x),x[2]];
+  const f=zahlen(a.folge);return String(a.ot).trim()?[f,zahlen(a.ot).map(x=>Math.round(x*10)),'eigene']:[f,otGleich(a.ncyl,f),'']}
+
+/* Startkennfelder fuer einen Motor ohne Vorlage. Allgemeine Formeln, keine Messwerte: Fuellung uebliche Form ueber Drehzahl und Druck,
+   Zuendung spaeter als ueblich, Gemisch unter Last fett. Achsen reichen bis Drehzahlgrenze und Ladedruck. */
+function startKennfelder(w,b,a){const rev=w.rev_limit,ll=Math.round(parse(a.ll)??a.ll),pm=a.auf==='1'?Math.round(parse(a.pmax)??a.pmax):0,aln=a.last===1,R=Math.round;
+  const stueck=(p,x)=>kl({x:p.map(q=>q[0]),y:p.map(q=>q[1])},x);
+  const voll=n=>stueck([[0,68],[.15,74],[.4,85],[.7,92],[.85,90],[1,84]],n/rev);                    // Fuellung bei Vollgas, %
+  const offen=(t,n)=>1-Math.exp(-(.001*t*t+.03)/Math.max(.05,n/rev));                                  // Anteil davon bei Klappe t %
+  const last=(l,n)=>aln?voll(n)*offen(l,n):l;                                                          // Lastachse -> Fuellung in %
+  const zw=(l,n)=>{const o=stueck([[500,0],[1000,3],[2000,7],[3000,12],[4500,16],[6500,19],[10000,21]],n),L=last(l,n),leer=n<1.4*ll?10:99;
+    return R(2*Math.max(-5,Math.min(34,leer,L<=100?o+.16*(100-Math.max(30,L)):o-.12*(L-100))))};
+  const lam=(l,n)=>{const L=last(l,n)/(aln?.9:1);return R(200*stueck([[0,1],[70,1],[80,.96],[90,.91],[100,.87],[130,.82],[180,.78],[400,.76]],L))};
+  const achse=(n,von,bis)=>[...Array(n).keys()].map(i=>R((von+(bis-von)*i/(n-1))/50)*50),dreh=n=>[R(ll*.75/50)*50,...achse(n-1,R(ll*1.1/50)*50,rev)];
+  const drossel=n=>n===12?[0,2,4,7,10,15,20,30,40,55,75,100]:n===8?[0,5,10,20,30,45,70,100]:[0,2,4,6,8,10,13,17,22,28,35,43,53,65,80,100];
+  const druck=n=>{const u=n===12?[20,25,30,35,40,50,60,70,80,90,100,105]:n===8?[20,40,60,70,80,90,100,115]:[10,15,20,25,30,40,50,55,60,65,70,76,84,92,100,115];
+    if(pm<=u[n-1])return u;const oben=n>10?5:3,tief=u.filter(x=>x<100),nt=n-oben,oberst=n===8?Math.min(255,pm):pm;   // 8er-Kennfelder: Lastachse nur bis 255
+    return[...Array(nt).keys()].map(i=>tief[R(i*(tief.length-1)/(nt-1))]).concat([...Array(oben).keys()].map(i=>R(100+(oberst-100)*i/(oben-1))))};
+  const feld=(n,f,ax)=>{const rpm=dreh(w[n].rpm.length),k=w[n].load.length,load=ax(k);w[n]={rpm,load,v:load.map(l=>rpm.map(r=>f(l,r)))}},ax=aln?drossel:druck;
+  const ve=(l,n)=>R(aln?voll(n)*offen(l,n):voll(n)*(l>=100?1:1-.28*(100-l)/80));
+  for(const n of['ve','ve_ruhe','ve2'])feld(n,ve,ax);feld('lam_map',lam,ax);feld('adv',zw,ax);w.adv2=structuredClone(w.adv);
+  feld('hfm_corr',()=>100,druck);feld('hfm_fb',(t,n)=>Math.max(5,R(voll(n)*offen(t,n)*(pm?pm/100*.8:1))),drossel);for(const n of['vvt_map_in','vvt_map_ex'])w[n].v=w[n].v.map(z=>z.map(()=>0));
+  const g=w.disp_ccm/b.disp_ccm;w.tq_loss.v=b.tq_loss.v.map(z=>z.map(x=>Math.min(255,R(x*g))));w.tq_loss.rpm=dreh(12);w.tq_eta.rpm=dreh(12);w.tq_mbt.rpm=dreh(12);w.tq_loss_t.y=b.tq_loss_t.y.map(y=>R(y*g));w.tq_max_nm=Math.min(2000,Math.max(5,R(w.disp_ccm*(pm?pm/100:1)*.1)));
+  w.idle_target.y=b.idle_target.y.map(y=>y+ll-b.idle_target.y.at(-1));w.dfco_rpm=Math.max(1600,ll+700);w.shift_rpm=rev-300;w.gear_rpm=[0,0,0,0,0,0];w.aux[0]={...w.aux[0],out:0,rpm_on:0,rpm_off:0};
+  w.sm_on=0;w.cam_on=0;w.knk_on=0;w.vvt_out=[0,0];w.vvt_ch=[0,0];w.bt_on=0;w.kal_on=0;w.knk_kf=w.knk_win=w.ron_on=w.knk_gp=w.gst_on=w.ron_tank_l=0;w.knk_dyn_tps=20;w.knk_dyn_thr=60;w.knk_zyl=[0,0,0,0,0,0]}
+
+
+/* Fehler einer einzelnen Antwort, '' = in Ordnung */
+function antwortFehler(f){const v=as.a[f.k],a=as.a;if(f.k==='hfm'&&v==='')return'Bitte wählen.';
+  if(f.z){const x=typeof v==='number'?v:parse(v);if(x===null)return'Bitte eine Zahl eingeben.';if(x<f.z[1]||x>f.z[2])return L('Erlaubt sind {0} bis {1}{2}.',nz(f.z[1],f.z[3]),nz(f.z[2],f.z[3]),(f.z[0]?' '+U(f.z[0]):''));
+    if(f.k==='ll'&&x>(parse(a.rev)??a.rev)/2)return'Muss kleiner sein als die halbe Drehzahlgrenze.';
+    if(f.k==='teeth'&&3600%x)return'Das Steuergerät kann nur Zähnezahlen, die 3600 ohne Rest teilen, zum Beispiel 24, 36, 60 oder 120.';
+    if(f.k==='map5'&&x<=(parse(a.map0)??0))return'Der Druck bei 5 V muss größer sein als bei 0 V.';if(f.k==='map5'&&asFrei()&&a.auf==='1'&&x<(parse(a.pmax)??0)+5)return'Der Sensor muss mehr messen können als deinen höchsten Saugrohrdruck.';
+    if(f.k==='v5'&&x===parse(a.v0))return'0 V und 5 V dürfen nicht dasselbe Lambda bedeuten.'}
+  if(f.k==='folge'){const l=zahlen(v);if(l.length!==a.ncyl||[...l].sort((x,y)=>x-y).some((x,i)=>x!==i+1))return L('Jeder Zylinder von 1 bis {0} muss genau einmal vorkommen.',a.ncyl);if(l[0]!==1)return'Die Zündfolge muss mit Zylinder 1 beginnen.'}
+  if(f.k==='ot'&&String(v).trim()){const l=zahlen(v),fo=zahlen(a.folge);if(l.length!==a.ncyl||l.some(x=>x===null||x<0||x>=720))return L('{0} Winkel von 0 bis unter 720° nötig.',a.ncyl);if(l[0]!==0)return'Zylinder 1 hat den Winkel 0.';if(new Set(l).size!==l.length)return'Zwei Zylinder haben denselben OT.';
+    if([...l.keys()].sort((x,y)=>l[x]-l[y]).some((z,i)=>z+1!==fo[i]))return L('Die Winkel widersprechen der Zündfolge {0}.',a.folge)}
+  if(f.k==='bank2'){const l=zahlen(v);if(l.some(x=>!Number.isInteger(x)||x<1||x>a.ncyl))return L('Nur Zylinder von 1 bis {0}.',a.ncyl);if(!l.length||l.length===a.ncyl)return'Auf jeder Bank muss mindestens ein Zylinder liegen.';
+    if(paarig(a.ncyl)){const p=antwortFehler(FR.folge)&&a.zf==='x'?null:paare(asFolge()[0]).find(([x,y])=>l.includes(x)!==l.includes(y));if(p)return L('Zylinder {0} und {1} hängen am selben Ausgang, liegen aber auf verschiedenen Bänken. Dann „eine“ Sonde wählen.',p[0],p[1])}}
+  if(f.k==='ueber'){const l=zahlen(v);if(!l.length||l.length>6||l.some(x=>x===null||x<0.3||x>8))return'1 bis 6 Übersetzungen zwischen 0,3 und 8.';if(l.some((x,i)=>i&&x>=l[i-1]))return'Die Übersetzungen müssen von Gang zu Gang kleiner werden.'}
+  return''}
+const schrittFehler=s=>FRAGEN.filter(f=>f.s===s&&gefragt(f)).map(f=>[f.k,antwortFehler(f)]).filter(x=>x[1]);
+
+/* Einspritzzeit bei 100 % Fuellung wie req_fuel() in engine.c */
+function reqRechnen(c){if(!c.inj_flow)return c.req_fuel_us;
+  const I=Math.floor,wurzel=x=>I(Math.sqrt(x)),luft=Math.min(40000,c.load_mode===2?c.air_ref_mg:I(c.disp_ccm*1189/(1000*(zylN(c)||4)))),ug=I(luft*100000/c.stoich);let t=I(ug*60000/(c.inj_flow*c.fuel_dens));
+  if(c.sys_kpa&&c.inj_ref_kpa)t=I(t*wurzel(I(c.inj_ref_kpa*10000/Math.max(50,c.sys_kpa)))/100);return Math.min(60000,t)}
+
+/* Antworten -> vollstaendige Konfiguration. rech = nachvollziehbare Rechnungen, warn = Hinweise, offen = was danach am Geraet zu tun ist */
+function asBauen(){const b=asB(),w=structuredClone(b),a=as.a,eigen=asEigen(),neu=as.basis==='eigen',frei=asFrei();let pins=null;const rech=[],warn=[],offen=[],fehler=[],Z=k=>typeof a[k]==='number'?a[k]:parse(a[k]);
+  if(as.basis!=='ist'&&(V.vin.some(x=>x)||frei))w.vin=[...V.vin];
+  // Motor
+  if(eigen){w.disp_ccm=Math.round(Z('disp'));const p2=paarig(a.ncyl);w.ncyl=p2?a.ncyl/2:a.ncyl;if('zyl_paar'in w)w.zyl_paar=p2?1:0;const[f,t,abst]=asFolge();w.cyl_tdc=[...t,...Array(6-w.ncyl).fill(0)];
+    if(w.disp_ccm!==b.disp_ccm||zylN(w)!==zylN(b)||neu){w.air_ref_mg=Math.round(w.disp_ccm/zylN(w)*1.19);rech.push(['Luftmasse je Zylinder',w.disp_ccm+' cm³ / '+zylN(w)+' × '+nz(1.19,2)+' mg/cm³',w.air_ref_mg+' mg'])}
+    if(p2){pins=paare(f).map(p=>p.join(' + '));if(zylN(w)!==zylN(b)){w.zyl_ti=w.zyl_ti.map(()=>0);w.zyl_zw=w.zyl_zw.map(()=>0);w.tacho_ppr=w.ncyl}
+      warn.push('8 und 12 Zylinder sind experimentell: nur im Modell und Emulator geprüft. Zwei Düsen je Ausgang ziehen den doppelten Strom, mit M54-Düsen rechnerisch 1,9 A statt 0,9 A. Ob die Endstufe das verträgt, ist nicht gemessen.');
+      if(w.hfm_ncyl)warn.push(L('Am Luftmassenmesser sind {0} Zylinder eingetragen. 0 heißt: alle.',w.hfm_ncyl));
+      offen.push(['Strom und Erwärmung der Einspritz- und Zündausgänge mit zwei Zylindern je Ausgang messen, bevor der Motor länger läuft.',['zyl_paar','ch_inj','ch_ign']],['Doppelfunkenspulen anschließen, je Zylinderpaar eine. Nie zwei Primärspulen parallel an einen Ausgang.',['ch_ign']])}
+    rech.push([p2?'OT je Ausgang':'OT je Zylinder',abst==='eigene'?'wie eingegeben':L('Folge {0}, Abstände {1}°',f.join('-'),(abst||nz(720/a.ncyl,720%a.ncyl?1:0))),t.map(x=>nz(x/10,x%10?1:0)).join(' / ')+' °'])}
+  w.rev_limit=Math.round(Z('rev'));if(frei)startKennfelder(w,b,a);
+  w.lam_bank2=a.lam==='n'||a.lamn!==2?(paarig(a.ncyl)?0:zahlen(a.bank2).reduce((m,z)=>m|1<<z-1,0)):paarig(a.ncyl)?paare(asFolge()[0]).reduce((m,p,i)=>zahlen(a.bank2).includes(p[0])?m|1<<i:m,0):zahlen(a.bank2).reduce((m,z)=>m|1<<z-1,0);
+  if(!frei&&neu&&!paarig(a.ncyl)&&a.ncyl!==zylN(b)&&!gefragt(FR.bank2)&&a.ncyl<6)w.lam_bank2=0;
+  const serie=refM(MOT[w.disp_ccm]);if(!eigen&&serie&&w.rev_limit>serie.rev_limit)warn.push(L('Die Drehzahlgrenze liegt über der Serie ({0} 1/min).',serie.rev_limit));
+  // Geber
+  if(eigen){w.teeth=Z('teeth');w.missing=Z('missing');if(3600%w.teeth)fehler.push(L('Geberrad: {0} Zähne kann das Steuergerät nicht auswerten.',w.teeth))}
+  w.tooth0_btdc=Math.round(Z('t0')*10);w.crank_rising=a.kflanke;w.cam_on=a.cam;
+  if(a.cam){w.cam_ch=a.camch;w.cam_rising=a.camfl;w.cam_angle=Math.round(Z('camw')*10);w.cam_win=Math.round(Z('camf')*10);
+    if(!w.zyl_paar)warn.push('Der Nockenwellengeber wird ausgewertet. Stimmen Winkel oder Flanke nicht, zündet der Motor im falschen Takt.');
+    if(neu)warn.push(L('Der Nockenwinkel stammt {0}, wenn du ihn nicht geändert hast.',(frei?'vom M54':'aus der Vorlage')));
+    if(!w.zyl_paar&&w.ncyl>1&&w.cyl_tdc.slice(0,w.ncyl).every(x=>x<3600))warn.push('Alle OT liegen unter 360°, damit zündet der Motor trotz Nockengeber bei jeder Umdrehung.');
+    w.vvt_ch.forEach((ch,i)=>{if(ch&&ch===w.cam_ch&&w.vvt_rising[i]!==w.cam_rising)fehler.push(L('Nockengeber und VANOS benutzen Eingang {0} mit verschiedenen Flanken.',ch))})}
+  // Kraftstoff
+  const q=a.inj==='b'||a.inj==='e'?b:refM(a.inj),alt=reqRechnen(b);
+  if(a.sorte==='x'){w.stoich=Math.round(Z('stoich')*100);w.fuel_dens=Math.round(Z('dens'))}else if(SORTE[a.sorte])[,w.stoich,w.fuel_dens]=SORTE[a.sorte];else{w.stoich=b.stoich;w.fuel_dens=b.fuel_dens}
+  w.load_mode=a.last;
+  if(a.inj==='e'){w.inj_flow=Math.round(Z('flow'));w.inj_ref_kpa=Math.round(Z('pref'));w.sys_kpa=Math.round(Z('psys'));w.sys_fix=a.regler;w.req_fuel_us=Math.min(40000,reqRechnen(w));
+    if(reqRechnen(w)>40000)fehler.push(L('Die Düsen sind viel zu klein: {0} ms je Arbeitsspiel.',nz(reqRechnen(w)/1000,1)));
+    rech.push(['Einspritzzeit bei 100 % Füllung',w.air_ref_mg+' mg / '+nz(w.stoich/100,2)+' / ('+w.inj_flow+' cm³/min × '+w.fuel_dens+' g/l) × √('+w.inj_ref_kpa+' / '+w.sys_kpa+' kPa)',nz(reqRechnen(w)/1000,2)+' ms']);
+    offen.push([LS('Totzeit der Düsen aus dem Datenblatt eintragen, sie steht noch auf {0}.',(as.basis==='ist'?'dem bisherigen Wert':frei?'der Düse des M54':'der Düse der Vorlage')),['dead_vbat']])}
+  else if(a.inj==='b'&&b.inj_flow){w.inj_flow=b.inj_flow;w.req_fuel_us=Math.min(40000,reqRechnen(w))}
+  else{w.inj_flow=q.inj_flow;if(a.inj!=='b')w.dead_vbat=structuredClone(q.dead_vbat);
+    const r=Math.round(q.req_fuel_us*w.air_ref_mg/q.air_ref_mg*q.stoich/w.stoich*q.fuel_dens/w.fuel_dens);w.req_fuel_us=r;
+    if(r>40000)fehler.push(L('Einspritzzeit bei 100 % Füllung: {0} ms, erlaubt sind 40 ms. Die Düsen sind zu klein.',nz(r/1000,1)));
+    if(r!==q.req_fuel_us||a.inj!=='b')rech.push(['Einspritzzeit bei 100 % Füllung',nz(q.req_fuel_us/1000,2)+' ms × '+w.air_ref_mg+'/'+q.air_ref_mg+' mg'+(q.stoich!==w.stoich?' × '+nz(q.stoich/100,2)+'/'+nz(w.stoich/100,2):'')+(q.fuel_dens!==w.fuel_dens?' × '+q.fuel_dens+'/'+w.fuel_dens+' g/l':''),nz(r/1000,2)+' ms'])}
+  const v=reqRechnen(w)/alt;
+  if(Math.abs(v-1)>.005){let voll=0;w.crank_kf.v=b.crank_kf.v.map(z=>z.map(x=>{const y=Math.round(x*v);if(y>255)voll=1;return Math.min(255,Math.max(1,y))}));
+    rech.push(['Einspritzzeiten beim Anlassen',U(frei?'Kennfeld des M54':'Kennfeld der Basis')+' × '+nz(reqRechnen(w)/1000,2)+' / '+nz(alt/1000,2),'× '+nz(v,2)]);if(voll)warn.push('Beim Anlassen in der Kälte reicht der Bereich nicht (höchstens 63,75 ms je Einspritzung).')}
+  if(a.sorte==='e85'){warn.push('E85: Kaltstart und Warmlauf brauchen mehr als die gerechnete Menge, Pumpe und Leitungen müssen Ethanol vertragen.');if(w.ff_src||w.fq_use===1)fehler.push('Ein Ethanolsensor ist eingerichtet und rechnet die Mehrmenge selbst. Dann hier „Super“ wählen.')}
+  const lamMin=Math.min(...w.lam_map.v.flat())*.005,ld0=frei&&a.auf==='1'?Z('pmax')/100:1,last=reqRechnen(w)/(w.lam_fuel?lamMin:1)/(120e6/w.rev_limit)*100*ld0;
+  if(eigen||a.inj!=='b'||a.sorte!=='b')rech.push(['Düsenauslastung',L('{0} % Füllung, {1} 1/min, Lambda {2}',nz(100*ld0),w.rev_limit,nz(w.lam_fuel?lamMin:1,2)),nz(last)+' %']);
+  if(last>85)warn.push(L('Die Düsen wären bei {0} 1/min zu {1} % ausgelastet. Über 85 % ist keine Reserve mehr.',w.rev_limit,nz(last)));
+  if(a.spule!=='b'){const dw=a.spule==='u'?2:Z('dwell'),f=dw*100/kl(b.dwell_vbat,140);if(a.spule==='u')offen.push(['Ladezeit der Zündspulen aus dem Datenblatt eintragen, vorbelegt sind kurze 2 ms.',['dwell_vbat']]);w.dwell_vbat.y=b.dwell_vbat.y.map(y=>Math.round(y*f));w.dwell_min_us=Math.min(b.dwell_min_us,Math.round(dw*500));
+    rech.push(['Ladezeit der Spule',U(frei?'Kennlinie des M54':'Kennlinie der Basis')+' × '+nz(f,2),L('{0} ms bei 14 V',nz(dw,2))]);if(dw*1000>w.dwell_max_us)fehler.push(L('Ladezeit {0} ms ist länger als das Maximum von {1} ms.',nz(dw,2),nz(w.dwell_max_us/1000,2)))}
+  const ld=kl(w.dwell_vbat,140)/100;if(ld>60000/w.rev_limit*.6)warn.push(L('Die Ladezeit belegt bei {0} 1/min mehr als 60 % einer Umdrehung.',w.rev_limit));
+  // Last
+  if(a.last===2){const sens=HFM.find(x=>x.k===a.hfm);if(sens)w.hfm_curve=[...sens.kurve];else if(refM(a.hfm))w.hfm_curve=[...refM(a.hfm).hfm_curve];w.sm_on=frei?0:a.sm;
+    const lade=frei&&a.auf==='1'?Z('pmax')/100:1,kg=w.air_ref_mg*zylN(w)*w.rev_limit*3e-5*lade,max=sens?sens.max:w.hfm_curve[255]/32;if(a.hfm==='x')offen.push(['Kennlinie deines HFM eintragen. Bis dahin ist die Menge grob falsch.',['hfm_curve']]);
+    else{if(eigen||a.hfm!=='b')rech.push(['Luftmasse bei Volllast',L('{0} mg × {1} × {2} / 2 je Minute{3}',w.air_ref_mg,zylN(w),w.rev_limit,(lade>1?L(' × {0} (Ladedruck)',nz(lade,2)):'')),nz(kg)+' kg/h']);if(kg>max*.95)warn.push(L('Der HFM misst nur bis {0} kg/h, gebraucht werden bis {1} kg/h.',nz(max),nz(kg)))}
+    if(zylN(w)<3)warn.push('Bei 1 und 2 Zylindern schwankt der Luftstrom stark, ein Luftmassenmesser misst dann ungenau. Besser Saugrohrdruck oder Drosselklappe wählen.');
+    if(neu&&w.sm_on===2)warn.push(L('Das Saugrohrmodell führt mit den Kennfeldern der Vorlage „{0}“. Für einen anderen Motor „aus, nur HFM“ wählen.',vorName()))}
+  else{w.sm_on=0;if(a.last===0){w.map_kpa0=Math.round(Z('map0'));w.map_kpa1023=Math.round(Z('map5'));if(w.map_kpa1023<105)warn.push('Der MAP-Sensor reicht nicht bis zum Umgebungsdruck.');offen.push(['MAP-Sensor anschließen, im BMW-Kabelbaum ist keiner. Bei Zündung an muss der Tuner den Umgebungsdruck zeigen.',['ch_map','map_kpa0']]);warn.push('Mit Saugrohrdruck gilt nur das Füllungskennfeld „VE Sollstellung“. Es muss am Motor abgestimmt werden, zum Beispiel mit Autotune.')}
+    else{w.baro_on=a.baro;offen.push(['Endwerte der Drosselklappe eintragen, sie bestimmen hier die Menge.',['tps_adc0','tps_adc100']]);if(frei){if(a.auf==='1')fehler.push('Alpha-N erkennt keinen Ladedruck, der Motor liefe unter Ladedruck zu mager. Mit Aufladung bitte Luftmassenmesser oder Saugrohrdruck wählen.')}else if(b.load_mode!==1)warn.push('Bei Alpha-N ist die Lastachse aller Kennfelder die Drosselklappe. Füllung, Zündung und Lambda der Basis passen dann nicht und müssen neu erstellt werden.')}
+    if(b.last2&&b.last2-1===a.last)fehler.push('Dieselbe Lastquelle ist schon als zweite Lastquelle eingetragen.')}
+  if(w.boost_out&&(!w.boost_cut_kpa||w.boost_cut_kpa+5>w.map_kpa1023))fehler.push('Die Ladedruckabschaltung liegt über dem Messbereich des MAP-Sensors.');
+  // Ausstattung: nur vorbereiten oder ausschalten
+  if(a.vanos==='0'){w.vvt_out=[0,0];w.vvt_ch=[0,0]}else if(!w.vvt_out[0]&&!w.vvt_out[1])offen.push([LS('{0}: erst Signal und Ruhewinkel prüfen, dann {1} wählen.',(eigen?'Nockenwellenverstellung':'VANOS'),(a.vanos==='1'?'den Ausgang':'die Ausgänge')),['vvt_ch','vvt_out']]);
+  if(a.vanos==='1'){if(w.vvt_out[0]&&w.vvt_out[1])fehler.push('Nockenwellenverstellung: Es sind zwei Ausgänge eingerichtet, angegeben ist nur eine Nockenwelle.')}
+  if(neu&&a.vanos!=='0')warn.push(frei?'Die Sollwerte der Nockenwellenverstellung stehen auf 0. Die Wellen bleiben in Ruhelage, bis du die Kennfelder ausfüllst.':'Die Sollwerte und Ruhewinkel der Nockenwellenverstellung sind die der Vorlage.');
+  if(a.disa==='nein')w.aux[0].out=0;else if(!w.aux[0].out)offen.push([frei?'Schaltsaugrohr: Ausgang und Schaltdrehzahl im ersten Schaltausgang eintragen.':'Schaltsaugrohr (DISA): Ausgang X3_40 im ersten Schaltausgang wählen.',['aux']]);
+  if(a.etc==='g'){w.etc_on=0;offen.push(['Leerlaufsteller: Pinfolge klären, dann den Ausgang wählen.',['idle_out','idle_out2']])}else if(!w.etc_on)offen.push(['E-Gas ist aus. Motorrichtung, Bremssignal und Endwerte prüfen, erst dann einschalten.',['etc_on','etc_dir_inv','etc_brake_inv']]);
+  const ls=a.lam==='n'?-1:+a.lam,zwei=a.lamn===2;
+  if(ls<0){w.lam_on=w.lam_ctl=w.lt_on=0;warn.push('Ohne Lambdasonde gibt es keine Regelung und keinen Magerschutz. Zum Abstimmen brauchst du eine Breitbandsonde.')}
+  else{if(ls!==b.lam_src)w.lam_ctl=0;w.lam_src=ls;
+    if(ls===0||ls===4){if(ls===4&&b.lam_src!==4)offen.push(['CJ125: Beschaltung, Sondenstecker und Kennung prüfen, siehe Anleitung, Kapitel 8. Nur LSU 4.2 anschließen.',['lam_src']]);if(b.lam_src!==ls||!b.lam_on){w.lam_on=0;w.lam_ctl=0;offen.push([LS('Lambdasonden: Heizungsausgänge prüfen, dann {0} einschalten.',(zwei?'„beide Bänke“':'„Bank 1“')),['lam_on','lam_heat_out']])}else w.lam_on=a.lamn}
+    else{w.lam_on=a.lamn;if(ls===1){w.lam_v0=Math.round(Z('v0')*1000);w.lam_v5=Math.round(Z('v5')*1000)}if(ls===3)offen.push(['CAN-Botschaft mit dem Lambdawert einrichten.',['can_on','canf','cans']]);if(!w.lam_ctl)offen.push(['Lambdawert im Leerlauf vergleichen, dann die Regelung einschalten.',['lam_ctl','lam_src']])}
+    if(!zwei||ls===2)w.lt_on=0;if(zwei&&!w.lam_bank2)fehler.push('Zwei Sonden, aber kein Zylinder auf Bank 2.')}
+  if(a.fan==='n')w.fan_out=0;else{w.fan_mode=+a.fan;if(!w.fan_out)offen.push(['Lüfterausgang wählen. Bis dahin schaltet das Steuergerät keinen Lüfter ein.',['fan_out','fan_on_c']])}
+  if(a.klima==='nein')w.ac_out=0;else if(!w.ac_out)offen.push(['Klima: Ausgang und Schalter wählen.',['ac_out','sw_neu']]);
+  if(a.getr==='a'){w.ll_cs_n10=0;if(!w.ll_fahr_n10)offen.push(['Automatik: Leerlaufanhebung bei Fahrstufe, braucht Gang und Geschwindigkeit über CAN.',['ll_fahr_n10']])}
+  if(BY.rm_on){const rm=rmAn(a);if(!rm)w.rm_on=0;else{if(a.rm==='j')w.rm_on=3;w.rm_trig=a.rmt;
+      if(a.rmv==='e'||a.rmv==='i'){if(w.fq_use===1)fehler.push('Am Frequenzeingang ist schon der Ethanolsensor eingerichtet. Für Rev-Match eine andere Geschwindigkeitsquelle wählen.');w.fq_use=2;if(a.rmv==='e')w.fq_ch=22;w.fq_ppkm=a.rmv==='e'?24992:Math.round(Z('rmi'));
+        offen.push(['Geschwindigkeitssignal anschließen und mit dem Tacho vergleichen.',['fq_ch','fq_ppkm']])}
+      else if(a.rmv!=='b'){if(w.fq_use===2)w.fq_use=0;offen.push(a.rmv==='c'?['Geschwindigkeit über CAN einrichten. Das reicht nur zum Mitlesen.',['can_on','canf','cans']]:['Rev-Match: Geschwindigkeitssignal einrichten.',['fq_use','fq_ch','fq_ppkm']])}
+      if(a.gang!=='r'&&(a.gang==='s'||!w.gear_rpm[0]||geschaetzt(w)))offen.push(['Rev-Match: Übersetzung je Gang messen, Menü „Gerät“, „Übersetzung je Gang messen“.',['gear_rpm']]);
+      if(a.gang==='s')w.gear_rpm=SCHAETZ.map(x=>x*10);if(a.gang!=='r'&&geschaetzt(w)){warn.push('Die Übersetzungen je Gang sind geschätzt. Mit falschen Werten wird der Gang nicht erkannt oder die Zieldrehzahl stimmt nicht.')}
+      if(frei||neu)warn.push(L('Rev-Match rechnet den Gasstoß mit dem Reibmoment und der Klappenfläche {0}. Deshalb mit kleinem Zuschlag anfangen.',(frei?'des M54, das Reibmoment auf deinen Hubraum umgerechnet':'der Vorlage')));
+      if(!w.sm_on||w.tq_on!==2){warn.push('Der Gasstoß braucht das Saugrohrmodell und die Momentenschätzung „Modell aus Luftmasse“. Ohne beides liest Rev-Match nur mit.');offen.push(['Rev-Match: Saugrohrmodell und Momentenschätzung für deinen Motor einrichten, sonst gibt es keinen Gasstoß.',['sm_on','sm_vol','sm_area','tq_on']])}
+      if(w.rm_nmax>w.rev_limit-300)w.rm_nmax=Math.max(1500,w.rev_limit-300);
+      if(a.rm==='j')offen.push(['Rev-Match: Kupplungs- und Bremsschalter prüfen, dann beim Fahren mitlesen. Erst wenn der Gang in jeder Stufe stimmt, auf „ein“ stellen und mit kleinem Zuschlag anfangen.',['rm_on','rm_nm']])}}
+  if(a.gang==='r'){const l=zahlen(a.ueber),n=l.map(i=>Math.round(i*Z('achse')*1000/60/Z('umf')*10));w.gear_rpm=[...n,...Array(6-n.length).fill(0)];
+    rech.push(['Drehzahl je km/h',L('Gang × Achse {0} × 1000 / 60 / {1} m',nz(Z('achse'),2),nz(Z('umf'),2)),n.map(x=>nz(x/10,1)).join(' / ')]);offen.push(['Geschwindigkeitssignal über CAN oder Frequenzeingang einrichten.',['can_on','fq_use']])}
+  if(w.ign_invert===b.ign_invert)offen.unshift(['Pegel der Zünd- und Einspritzausgänge messen, bevor Spulen und Ventile angeschlossen werden.',['ign_invert','inj_invert']]);
+  if(neu)offen.push(['Zahn 0 und Zündwinkel mit der Zündlichtpistole bestätigen.',['fix_on','tooth0_btdc']],[LS('Klopffenster, Filterfrequenz und Sensorzuordnung gehören {0}. Klopfregelung aus lassen, bis sie stimmen.',(frei?'zum M54':'zur Vorlage')),['knk_on','knk_freq','knk_sensor','knk_win_a','knk_win_l','knk_zyl']]);
+  if(frei){offen.push(['Wasser- und Ansaugluftfühler prüfen: Die Fühlerkennlinien sind die von BMW.',['clt_ntc','iat_ntc']],['Endwerte der Drosselklappe eintragen.',['tps_adc0','tps_adc100']]);if(a.auf==='1')offen.push(['Ladedruckabschaltung einrichten, bevor der Motor Ladedruck aufbaut.',['boost_cut_kpa']])}
+  return{w,rech,warn,offen,fehler,pins}}
+
+function asNeu(){const r=ref();as={basis:r?.motor||(MOT[V.disp_ccm]&&refM(MOT[V.disp_ccm])?MOT[V.disp_ccm]:'ist'),vor:'',name:'',s:0,a:{},fehl:{}};
+  if(r&&P.some(p=>her(p)==='neu'))as.basis='ist';vorgabe()}
+async function assiDlg(){zu();if(!V.disp_ccm){msg('Noch keine Daten vom Steuergerät');return}try{REF=await get('/konfigs')}catch(e){REF=[]}await eigeneLesen();
+  if(!as||!asB())asNeu();asZeig()}
+function asFrage(f){const v=as.a[f.k],neu=x=>{as.a[f.k]=x;delete as.fehl[f.k]};let i;
+  if(f.o){const o=typeof f.o==='function'?f.o():f.o;i=E('select',{});for(const[k,t]of o)i.append(E('option',{value:k},t));i.value=v;
+    i.onchange=()=>{neu(o.find(x=>String(x[0])===i.value)[0]);if(f.k==='ncyl'){as.a.zf='a';as.a.folge=FOLGEN[as.a.ncyl][0][1];as.a.ot='';as.a.bank2=as.a.ncyl===6&&!asFrei()?'4 5 6':as.a.ncyl===12?'7 8 9 10 11 12':'';if(as.a.ncyl<2||as.a.ncyl===8)as.a.lamn=1;as.fehl={}}if(f.k==='zf'&&as.a.zf!=='x'){as.a.folge=FOLGEN[as.a.ncyl].find(x=>x[0]===as.a.zf)[1];as.a.ot=''}asZeig()}}
+  else{i=E('input',{value:f.z&&typeof v==='number'?nz(v,f.z[3]):v});i.oninput=()=>{neu(f.z?parse(i.value)??i.value:i.value);const e=i.closest('.fr').querySelector('.fe');if(e)e.remove();i.classList.remove('falsch')}}
+  i.dataset.k=f.k;if(as.fehl[f.k])i.classList.add('falsch');
+  return E('div',{class:'fr'},E('label',{},typeof f.t==='function'?f.t():f.t),E('div',{},i,f.z&&f.z[0]?E('span',{class:'ein'},f.z[0]):null),E('div',{class:'fh'},typeof f.h==='function'?f.h():f.h,as.fehl[f.k]?E('div',{class:'fe'},as.fehl[f.k]):null))}
+const asStand=(...z)=>E('table',{},...z.map(([a,b])=>E('tr',{},E('td',{},a),E('td',{},E('b',{},b)))));
+function asKopf(){return E('div',{class:'schritte'},...SCHRITTE.map((t,i)=>E('div',{class:i===as.s?'on':i<as.s?'done':'',onclick:()=>{if(i<as.s){as.s=i;asZeig()}}},(i+1)+' '+U(t))))}
+function asWeiter(){const l=schrittFehler(as.s);as.fehl=Object.fromEntries(l);if(!l.length)as.s++;asZeig()}
+function asZeig(){if(as.s===6){asEnde();return}
+  const b=asB(),eigen=asEigen(),inhalt=[asKopf()],box=E('div',{class:'chk'});inhalt.push(box);
+  if(as.s===0){const wahl=(k,t,h)=>E('button',{class:as.basis===k?'on':'','data-b':k,onclick:()=>{if(as.basis!==k){as.basis=k;vorgabe()}asZeig()}},E('b',{},t),h);
+    box.append(E('p',{},'Womit fängst du an? Der Assistent fragt nur Grundsätzliches ab und ändert bis zum letzten Schritt nichts im Steuergerät.'),
+      E('div',{class:'cards zwei'},refM('M54B25')?wahl('M54B25','M54B25','325i, 2,5 l, mit Serienwerten'):null,refM('M54B30')?wahl('M54B30','M54B30','330i, 3,0 l, mit Serienwerten'):null,wahl('ist','Jetziger Stand','behält alles, was du schon gemessen und eingestellt hast'),wahl('eigen','Eigener Motor','1 bis 6, 8 oder 12 Zylinder, Auto oder Motorrad')));
+    if(!REF.some(r=>r.values))box.append(B('warn','Der Ordner „Konfigurationen“ liegt nicht neben dem Tuner, M54B25 und M54B30 fehlen deshalb.'));
+    if(as.basis==='eigen'){const s=E('select',{'data-k':'vor'},E('option',{value:''},'keine, freie Eingabe')),gr=(t,l)=>{if(l.length)s.append(E('optgroup',{label:t},...l))},n=E('input',{'data-k':'name',maxlength:50,placeholder:'VW 2.0 16V ABF',value:as.name});n.style.cssText='width:100%;text-align:left';n.oninput=()=>as.name=n.value;
+      gr('Selbst gespeichert, neueste zuerst',EIG.map(m=>{const o=E('option',{value:'e:'+m.datei},m.name+' · '+tag(m.zeit)+(m.fehler?U(' (passt nicht)'):''));o.disabled=!!m.fehler;return o}));gr('BMW-Serie',REF.filter(r=>r.values).map(r=>E('option',{value:r.motor},r.motor)));
+      s.value=as.vor;s.onchange=()=>{as.vor=s.value;vorgabe();asZeig()};
+      box.append(E('div',{class:'fr'},E('label',{},'Name'),E('div',{},n),E('div',{class:'fh'},'Unter diesem Namen kannst du den Motor am Ende speichern und später als Vorlage nehmen.')),
+        E('div',{class:'fr'},E('label',{},'Vorlage'),E('div',{},s),E('div',{class:'fh'},as.vor?'Daraus kommen alle Werte, die der Assistent nicht abfragt.':L('Du gibst die Daten deines Motors ein, die Kennfelder rechnet der Tuner als Startwerte aus.{0}',(EIG.length?'':' Selbst gespeicherte Motoren erscheinen hier in der Liste.')))),
+        B('warn',E('b',{},'Das Ergebnis ist nicht fahrfertig. '),as.vor?L('Füllung, Zündwinkel, Lambda und Warmlauf sind die Kennfelder der Vorlage „{0}“. Weicht dein Motor davon ab, musst du sie neu abstimmen, die Zündung zuerst vorsichtig spät.',vorName()):'Füllung, Zündwinkel und Lambda werden vorsichtig gerechnet: Zündung eher spät, Gemisch unter Last fett. Sie sind nur zum ersten Anlassen gedacht und müssen am Motor abgestimmt werden.'))}
+    else if(as.basis!=='ist'&&P.some(p=>!gleich(b[p.name],V[p.name])))box.append(B('warn','Diese Basis ersetzt alles im Steuergerät, auch bereits Gemessenes wie Zahn 0 oder Endwerte. Nur die Fahrgestellnummer bleibt. Zum Weiterarbeiten „Jetziger Stand“ wählen.'))}
+  if(as.s===1&&!eigen)box.append(asStand(['Motor',MOT[b.disp_ccm]||b.disp_ccm+' cm³'],['Hubraum',b.disp_ccm+' cm³'],['Zylinder',String(zylN(b))],['Zündfolge',as.a.folge]));
+  if(as.s===2&&!eigen)box.append(asStand(['Geberrad',b.teeth+'-'+b.missing],['Zahn 0 vor OT',nz(b.tooth0_btdc/10,1)+' °'],['Nockenwellengeber',b.cam_on?'wird ausgewertet':'noch aus']),level<2?E('p',{},'Hier ist nichts zu tun. Bestätigt wird das später mit der Zündlichtpistole.'):'');
+  const fr=FRAGEN.filter(f=>f.s===as.s&&gefragt(f));box.append(...fr.map(asFrage));
+  if(as.s===1&&paarig(as.a.ncyl)&&!(as.a.zf==='x'&&antwortFehler(FR.folge)))box.append(E('h4',{},'Diese Zylinder gehören zusammen'),pinTab({...b,zyl_paar:1},paare(asFolge()[0]).map(p=>p.join(' + '))),E('p',{class:'dim'},'Beide Zylinder eines Paars sind gleichzeitig oben, der eine zündet, der andere stößt aus. Die Pins sind die des BMW-Kabelbaums, am Gerät nicht nachgemessen.'));
+  if(as.s===3&&(as.a.inj!=='b'||as.a.sorte!=='b'))box.append(E('p',{class:'dim'},'Die gerechnete Einspritzzeit und die Auslastung der Düsen siehst du in der Zusammenfassung.'));
+  if(as.s===4&&as.a.last===2&&as.basis==='eigen'&&as.vor&&level<3)box.append(E('p',{class:'dim'},'Das Saugrohrmodell wird ausgeschaltet, es gehört zum M54. Die Menge kommt direkt vom Luftmassenmesser.'));
+  if(as.s===5)box.append(B('','Der Assistent schaltet keinen Ausgang ein. Was du hier angibst, landet in der Zusammenfassung als Liste, was danach am Gerät einzurichten ist.'));
+  asRahmen(inhalt,[['Abbrechen'],...(as.s?[['Zurück',()=>{as.s--;as.fehl={};asZeig()}]]:[]),['Weiter',asWeiter,1]])}
+function asRahmen(inhalt,knoepfe){const alt=document.querySelector('#dlg .chk')?.scrollTop||0,gleichS=$('dlg').dataset.s===String(as.s);
+  dlg('Motor einrichten',inhalt,knoepfe,1);$('dlg').dataset.s=as.s;if(gleichS&&document.querySelector('#dlg .chk'))document.querySelector('#dlg .chk').scrollTop=alt;
+  document.querySelector('#dlg h3').append(E('span',{class:'lvl'},schieber(),...LEVELS.map((n,i)=>E('button',{class:level===i+1?'on':'',onclick:()=>{setLevel(i+1);as.s===6?asEnde():asZeig()}},n))));
+  document.querySelector('#dlg .falsch')?.focus()}
+async function asEnde(){
+  // auch nicht (mehr) sichtbare Antworten muessen gueltig sein
+  for(let s=1;s<6;s++){const l=schrittFehler(s);if(l.length){as.s=s;as.fehl=Object.fromEntries(l);asZeig();return}}
+  const frei=asFrei(),b=asB(),r=asBauen();
+  if(as.a.getr==='a'&&as.a.cg&&as.a.cg!=='n'){const g=await post('getriebe',{version:INFO.version,name:as.a.cg,bus:getrW.bus,values:r.w});
+    if(!g)r.fehler.push($('msg').textContent);else{Object.assign(r.w,g.werte);r.warn.push('Kein Getriebe ist mit dieser Firmware bisher am Fahrzeug geprüft. Zuerst im Stand prüfen, ob Gang und Wählhebel richtig ankommen, bevor das Auto rollt.');
+      if(g.blip&&!r.w.etc_on)r.offen.push(['Zwischengas für das Getriebe: Erst das E-Gas einrichten, danach die Vorlage unter „Gerät“, „Getriebe am CAN“ noch einmal übernehmen.',['etc_on','tq_up_on']]);
+      if(g.blip&&!g.modell)r.warn.push(g.drehzahl?'Zwischengas braucht hier das Saugrohrmodell und die Momentenschätzung „Modell aus Luftmasse“. Ohne beides bleibt das Gas aus.':'Ohne Saugrohrmodell und Momentenschätzung „Modell aus Luftmasse“ gibt es nur ungefähr so viel Gas, wie das Getriebe anfordert.');
+      r.offen.push(['Getriebe anschließen und CAN einschalten. Bei zwei benutzten Bussen beide.',['can_on','canf','tq_max_nm']])}}
+  const d={format:'ms45x-tune',version:INFO.version,values:r.w};if(as.basis==='ist'&&INFO.demo||as.vor.startsWith('e:')&&EIG.find(e=>'e:'+e.datei===as.vor)?.demo)d.demo=true;
+  asRahmen([asKopf(),E('div',{class:'chk'},warte('Prüfe alle Werte …'))],[['Zurück',()=>{as.s=5;asZeig()}]]);const lauf=as.lauf=(as.lauf||0)+1,ich=as;
+  const e=await post('pruefe',d);if(as!==ich||as.s!==6||as.lauf!==lauf||!$('dlg').open)return;if(!e){asRahmen([asKopf(),E('div',{class:'chk'},B('err',keineAntwort($('msg').textContent)))],[['Zurück',()=>{as.s=5;asZeig()}],['Nochmal prüfen',asEnde,1]]);return}if(!e.ok)r.fehler.push(e.text);
+  const zeig=n=>{const p=BY[n],x=r.w[n],y=b[n];if(n==='vin')return['bleibt','deine'];if(p.kind==='scalar'){const f=v=>p.enum?(p.enum[v]??v)==='off'?'aus':String(p.enum[v]??v):(L('{0} {1}',cv(p).show(v),p.unit)).trim().replace('.',SPR==='de'?',':'.');return[f(y),f(x)]}return['Vorlage',frei?'Startwerte gerechnet':'angepasst']};
+  const anders=P.filter(p=>!gleich(r.w[p.name],b[p.name])).map(p=>p.name),name=as.basis==='eigen'?as.name.trim()||'Eigener Motor':as.basis==='ist'?'Jetziger Stand':as.basis,box=E('div',{class:'chk'});
+  if(r.fehler.length)box.append(B('err',E('b',{},'So nimmt es das Steuergerät nicht oder es passt nicht zusammen:'),...r.fehler.map(t=>E('div',{},t))));
+  else box.append(B('ok',L('Alle Grenzwerte des Steuergeräts passen. {0}',(e.anders.length?L('{0} Einstellungen sind anders als jetzt im Steuergerät.',e.anders.length):'Genau so steht es schon im Steuergerät.'))));
+  if(as.basis==='eigen')box.append(B('warn',E('b',{},'Nicht fahrfertig. '),frei?'Füllung, Zündung und Lambda sind gerechnete Startwerte, keine Messwerte. Anlassen und Warmlauf sind vom M54 umgerechnet. Alles muss an deinem Motor abgestimmt werden.':L('Alle Kennfelder stammen aus der Vorlage „{0}“ und müssen an deinem Motor geprüft werden.',vorName())));
+  for(const t of r.warn)box.append(B('warn',t));
+  if(r.rech.length)box.append(E('h4',{},'Gerechnet'),E('table',{class:'rechn'},...r.rech.map(z=>E('tr',{},...z.map((t,i)=>E('td',{},i===2?E('b',{},t):t))))));
+  if(r.pins)box.append(E('h4',{},'Anschluss der Zylinderpaare'),pinTab(r.w,r.pins));
+  if(frei)box.append(E('h4',{},'Deine Angaben'),E('table',{},...FRAGEN.filter(gefragt).map(f=>{const o=f.o&&(typeof f.o==='function'?f.o():f.o),x=as.a[f.k];return E('tr',{},E('td',{},typeof f.t==='function'?f.t():f.t),E('td',{},E('b',{},o?o.find(y=>y[0]===x)?.[1]:(typeof x==='number'&&f.z?nz(x,f.z[3]):String(x))+(f.z&&f.z[0]?' '+U(f.z[0]):''))))})),
+    E('h4',{},'Vom Tuner gerechnete oder vorbelegte Kennfelder'),E('p',{},L('{0}.',anders.filter(n=>BY[n].kind!=='scalar').map(n=>U(BY[n].label)).join(', '))));
+  else box.append(E('h4',{},as.basis==='ist'?'Änderungen':L('Änderungen gegenüber {0}',(as.basis==='eigen'?L('der Vorlage „{0}“',vorName()):name))),anders.length?E('table',{},...anders.map(n=>{const[x,y]=zeig(n);return E('tr',{},E('td',{},BY[n].label),E('td',{},x),E('td',{},'→'),E('td',{},E('b',{},y)))})):E('p',{},'Keine, alles bleibt wie in der Basis.'));
+  if(r.offen.length)box.append(E('h4',{},'Danach am Gerät'),...r.offen.map(([t,f])=>E('div',{class:'it'},E('div',{},t,E('div',{},E('small',{},f.filter(n=>BY[n]).map(n=>L('{0} ({1})',BY[n].label,LEVELS[BY[n].level-1])).join('  ·  ')))))));
+  if(pendN()&&as.basis!=='ist')box.append(B('warn',L('{0} vorgemerkte Startwerte gehen dabei verloren.',pendN())));
+  box.append(E('p',{},ERSETZT),E('p',{},E('b',{},'Zündung an, Motor aus. Zündspulen abgesteckt lassen, bis die Pegel gemessen sind.')));
+  const[c,l]=sichern(),gut=!r.fehler.length,ml=E('div',{class:'merk'});
+  if(gut&&as.basis==='eigen'){const i=E('input',{'data-k':'name2',maxlength:50,placeholder:'VW 2.0 16V ABF',value:as.name}),t=E('span',{class:'dim'});i.style.width='230px';i.oninput=()=>as.name=i.value;
+    ml.append(U('Als Vorlage merken:'),i,E('button',{onclick:async()=>{const e=await merken(i.value,d);t.textContent=U(e.fehler)||L('Gemerkt als „{0}“.',e.name);if(!e.fehler)eigeneLesen()}},'Merken'),t)}
+  asRahmen([asKopf(),box,ml.childNodes.length?ml:null,gut&&e.anders.length?l:null],[['Von vorn',()=>{asNeu();asZeig()}],['Zurück',()=>{as.s=5;asZeig()}],
+    ...(gut?[['Als Datei speichern',()=>download('MS45X_'+U(name).replace(/[^\wäöüÄÖÜß.-]+/g,'_')+'_'+stamp()+'.json',JSON.stringify(d),'application/json')]]:[]),
+    ...(gut&&e.anders.length?[['Übernehmen',()=>{store.set('offen',r.offen.filter(([,f])=>!PRUEF.some(g=>g[1].some(i=>(i[2]||[]).includes(f[0])))));for(const k in haken)if(k.startsWith('as'))delete haken[k];store.set('check',haken);as=null;ladeKonfig(d,c.checked,'Die Motorkonfiguration ist geladen und Byte für Byte zurückgelesen. Weiter mit der Checkliste vor dem ersten Start.',1)},1]]:[])])}
+
+$('kfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
+  if(/\.bin$/i.test(f.name)&&f.size<=2097152)d={hex:[...new Uint8Array(await f.arrayBuffer())].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  else{try{d=JSON.parse(await f.text())}catch(x){d=null}if(!d||d.format!=='ms45x-tune'){dlg(L('„{0}“ passt nicht',f.name),[B('err','Das ist keine MS45X-Konfiguration.')],[['Schließen'],['Andere Datei',()=>motorDlg(),1]]);return}}
+  pruefDlg(d,f.name)};
+function startDlg(){const l=Object.values(pend);if(!l.length){dlg('Startwerte',[E('p',{},'Es ist nichts vorgemerkt. Startwerte sind Anschlüsse, Polung, Geberrad, Frequenzen und ähnliche Einstellungen. Änderst du einen, wird er hier gesammelt.')],[['Schließen',null,1]]);return}
+  const[c,sl]=sichern(),zeig=(p,v)=>p.enum?(p.enum[v]??v):p.kind==='struct'||p.kind==='map'?v:L('{0} {1}',cv(p).show(v),p.unit),t=E('table',{},...l.slice(0,14).map(w=>{const p=BY[w.p[0]];return E('tr',{},E('td',{},U(p.label)+(w.p.length>1?' ['+w.p.slice(1).join(' ')+']':'')),E('td',{},String(zeig(p,w.alt))),E('td',{},'→'),E('td',{},E('b',{},String(zeig(p,w.v)))))}));
+  const hw=l.some(w=>['ign_invert','inj_invert','etc_on','etc_dir_inv','etc_brake_inv'].includes(w.p[0]));
+  dlg('Startwerte übernehmen',[t,l.length>14?E('p',{},L('und {0} weitere',(l.length-14))):null,hw?B('warn','Darunter sind Polung oder E-Gas. Zündspulen abgesteckt lassen, bis die Pegel gemessen sind.'):null,
+    E('p',{},'Der Tuner lädt den ganzen jetzigen Stand mit diesen Änderungen und speichert ihn dauerhaft. Gelernte Werte und Fehlerspeicher werden gelöscht, danach startet das Steuergerät neu.'),E('p',{},E('b',{},'Zündung an, Motor aus.')),sl],
+    [['Abbrechen'],['Vormerkung verwerfen',()=>{for(const w of l)wr(w.p,w.alt);pend={};undo.length=redo.length=0;zu();render();msg('Vorgemerkte Startwerte verworfen')}],['Übernehmen',()=>ladeKonfig({format:'ms45x-tune',version:INFO.version,values:V},c.checked,'Die Startwerte gelten jetzt und sind dauerhaft gespeichert.'),1]])}
+async function fehlerDlg(){let f;try{f=await get('/fehler')}catch(e){msg(e.message);return}
+  dlg('Fehlerspeicher',[f.length?E('table',{},E('tr',{},...['Code','Fehler','Anzahl','zuletzt bei','Zustand'].map(x=>E('td',{},E('b',{},x)))),...f.map(x=>E('tr',{},E('td',{},x.code),E('td',{},x.text),E('td',{},x.anzahl+' ×'),E('td',{},L('{0} 1/min',x.rpm)),E('td',{},x.stand)))):B('ok','Keine Fehler gespeichert.'),...((live.lam1_fault|live.lam2_fault)&16?[B('warn','Lambda: Auf der Platine sitzt ein anderer Baustein, als unter „Lambdaquelle“ gewählt ist (CJ120 oder CJ125). Die Sonde bleibt aus, bis die Auswahl stimmt.')]:[])],
+    [...(f.length?[['Löschen',async()=>{if(await post('fehler',{}))fehlerDlg()}]]:[]),['Neu lesen',()=>fehlerDlg()],['Schließen',null,1]],1)}
+/* Klopfwerte zum Abstimmen: Oktanfaktor, Schwelle, Grundpegel und Spitzen je Zylinder, gelernte Ruecknahme */
+async function klopfDlg(){const q=E('div',{}),spitze=[0,0,0,0,0,0];
+  dlg('Klopfwerte',[E('p',{},'Spitze: höchster Pegel im Verhältnis zum Grundpegel seit dem Öffnen. Die Schwelle muss über den Spitzen ohne Klopfen und unter denen mit Klopfen liegen. Ohne Nockengeber teilen sich zwei Zylinder ein Fenster.'),q],[['Oktanfaktor zurücksetzen',async()=>{if(await post('oktan',{}))msg('Oktanfaktor beginnt wieder beim Startwert')}],['Schließen',null,1]],1);
+  const Z=(...z)=>E('tr',{},...z.map((x,i)=>E('td',{},i?x:E('b',{},x))));
+  while(q.isConnected&&$('dlg').open){let k;try{k=await get('/klopf')}catch(e){msg(e.message);return}
+    k.spitze.forEach((x,i)=>spitze[i]=Math.max(spitze[i],x));const z=[...Array(V.ncyl).keys()],pz=x=>nz(x,.1)+' %',gr=x=>x?nz(x*10,.1)+' °':'–';
+    q.textContent='';if(!V.knk_on)q.append(B('warn','Die Klopfregelung ist ausgeschaltet, es gibt keine Messwerte.'));q.append(E('table',{},Z('Oktanfaktor',pz(k.ron*10)+(k.ron_gelernt===null?'':L(' (gelernt {0})',pz(k.ron_gelernt*10)))),Z('Zurückgesetzt',['noch nicht','nach dem Tanken','über den Schalter','über den Tuner'][k.ron_grund]),Z('Tankinhalt gemerkt',k.tank?k.tank+' l':'–'),Z('Schwelle zuletzt',k.schwelle+' %'),Z('Messfenster',L('ab {0}°, {1}° lang',nz(k.fenster[0]*10,.1),nz(k.fenster[1]*10,.1))),Z('Schneller Lastwechsel',k.wechsel?'aktiv':L('{0} erkannt',k.wechsel_zahl)),Z('Rücknahme beim Gasstoß',nz(k.gasstoss*10,.1)+' °')),
+      E('table',{},Z('Zylinder',...z.map(i=>i+1+'')),Z('Grundpegel',...z.map(i=>k.grund[i]+'')),Z('Spitze',...z.map(i=>spitze[i]+' %')),Z('gelernt',...z.map(i=>gr(k.zyl[i])))));
+    if(V.kal_on===2)q.append(E('p',{},E('b',{},'Gelernte Rücknahme (Last × Drehzahl)')),E('table',{},...k.l.map((l,i)=>[l,i]).reverse().map(([l,i])=>Z(l+' %',...k.fein[i].map(gr))),Z('1/min',...k.n.map(x=>x+''))));
+    if(V.kal_on===1)q.append(E('p',{},E('b',{},'Gelernte Rücknahme (Last × Drehzahl)')),E('table',{},...[2,1,0].map(l=>Z(['< 60 %','60–90 %','> 90 %'][l],...[0,1,2].map(r=>gr(k.grob[3*r+l])))),Z('1/min','< 2500','2500–4500','> 4500')));
+    await new Promise(r=>setTimeout(r,700))}}
+function lernDlg(){dlg('Gelernte Werte löschen',[E('p',{},'Gemisch-, Leerlauf- und Klopfadaption beginnen danach von vorn. Einstellungen und Kennfelder bleiben.')],[['Abbrechen'],['Löschen',async()=>{zu();if(await post('lernwerte',{}))msg('Gelernte Werte gelöscht')},1]])}
+function progmodus(){const[c,l]=sichern();dlg('Programmiermodus starten',[B('warn','Ein neues Programm löscht die im Steuergerät gespeicherte Konfiguration. Vorher als Datei sichern.'),
+  E('p',{},'Danach antwortet nur noch ein Flashwerkzeug wie der MS45 Flasher. Darüber lässt sich die BMW-Software wieder aufspielen. Die eigene Firmware nimmt der Bootbereich auf diesem Weg nicht an, sie braucht BDM (im Emulator geprüft).'),
+  E('p',{},'Ohne Aufspielen bringt Zündung aus und wieder an die eigene Software zurück.'),E('p',{},E('b',{},'Zündung an, Motor aus.')),l],
+  [['Abbrechen'],['Starten',async()=>{if(c.checked)await exportTune();zu();if(await post('programmiermodus',{}))msg('Programmiermodus läuft. Tuner schließen und Flashwerkzeug benutzen.')},1]])}
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(x){msg('Keine gültige Datei');return}
+  if(d.format!=='ms45x-tune'){msg('Keine MS45X-Abstimmung');return}uebernimm(d)};
+async function uebernimm(d){
+  await reload();const per={};let unknown=0,alt=[];
+  if(d.version<20)for(const n of ['adv','adv2','lam_map','crank_clt','wue_clt'])if(n in d.values){delete d.values[n];alt.push(U(BY[n]?.label||n))}
+  const weg=(bis,...n)=>{if(d.version<bis)for(const x of n)if(x in d.values&&BY[x]){delete d.values[x];alt.push(U(BY[x].label))}};
+  weg(24,'ll_cs_n10','ll_cs_s','ll_cs_vss');if(d.version===23&&d.values.disp_ccm===2979)weg(24,'wue_kf');if(d.values.load_mode===2)weg(21,'ve');      // Bedeutung hat sich geaendert
+  for(const[name,val]of Object.entries(d.values)){const l=[];leaves(val,[name],l);
+    for(const w of l){let now;try{now=rd(w.p)}catch(x){now=undefined}if(typeof now!=='number'||!Number.isInteger(w.v)){unknown++;continue}if(now!==w.v)(per[name]??=[]).push(w)}}
+  const n=Object.keys(per).length;if(!n){msg('Datei entspricht dem Steuergerät');return}
+  if(!confirm(L('{0} Einstellungen weichen ab{1}{2}\nIn den Arbeitsspeicher schreiben?',n,(d.version!==INFO.version?L(' (Datei von Firmwareversion {0}, Gerät {1})',d.version,INFO.version):''),(d.demo&&!INFO.demo?'\nACHTUNG: Die Datei stammt aus dem Demo-Modus (Platzhalterwerte).':''))))return;
+  const skip=[];for(const[name,w]of Object.entries(per))if(!await apply(w))skip.push(U(BY[name]?.label||name));
+  render();msg(L('Übernommen{0}{1}{2}{3}',(pendN()?L(' · {0}{1} vorgemerkt',pendN(),(pendN()===1?' Startwert':' Startwerte')):''),(skip.length?L(' · nicht übernommen (vom Steuergerät abgelehnt): {0}',skip.join(', ')):''),(unknown?L(' · {0} unbekannte Werte ignoriert',unknown):''),(alt.length?L(' · Bedeutung geändert oder in der alten Version falsch, nicht geladen: {0}',alt.join(', ')):'')))};
+function exportCsv(){if(!hist.length){msg('Noch keine Messwerte');return}const k=Object.keys(hist[0].v),t0=hist[0].t;
+  download('MS45X_Log_'+stamp()+'.csv',L('zeit_s;{0}\n{1}',k.join(';'),hist.map(s=>(s.t-t0).toFixed(2)+';'+k.map(n=>s.v[n]).join(';')).join('\n')),'text/csv')}
+function keys(){const d=$('dlg');d.textContent='';
+  const rows=[['Klick, ziehen, Umschalt','Zellen markieren'],['Zahl + Enter','Markierung auf Wert setzen'],['*1,05 + Enter','Markierung multiplizieren'],['+ / −','ein Schritt'],['Bild auf / ab','zehn Schritte'],['Pfeile','Markierung bewegen'],['I / S','interpolieren / glätten'],['Strg+C / V','kopieren / einfügen (Excel)'],['Strg+Z / Y','rückgängig / wiederholen'],['Strg+Klick im Baum','zweites Fenster'],['Doppelklick auf Achse','Stützstelle ändern'],['F2 / F3 / F4','ins Steuergerät speichern / Checkliste / Assistent']];
+  d.append(E('h3',{},'Tasten und Bedienung'),E('table',{},...rows.map(([a,b])=>E('tr',{},E('td',{},a),E('td',{},b)))),E('p',{},'Änderungen wirken sofort im Arbeitsspeicher. Dauerhaft erst mit „Ins Steuergerät“.'),E('button',{onclick:()=>d.close()},'Schließen'));d.showModal()}
+document.addEventListener('keydown',e=>{
+  const k=e.key,ctl=e.ctrlKey||e.metaKey;if($('dlg').open)return;
+  if(k==='F1'){e.preventDefault();keys();return}if(k==='F4'){e.preventDefault();assiDlg();return}if(k==='F3'){e.preventDefault();checkDlg();return}if(k==='F2'){e.preventDefault();save();return}if(k==='F5'&&!ctl){e.preventDefault();reload();return}if(k==='F6'){e.preventDefault();toggleGraph();return}
+  if(ctl&&k.toLowerCase()==='s'){e.preventDefault();exportTune();return}if(ctl&&k.toLowerCase()==='o'){e.preventDefault();motorDlg();return}
+  if(['INPUT','SELECT'].includes(e.target.tagName))return;
+  if(ctl&&k.toLowerCase()==='z'){e.preventDefault();doUndo(undo,redo);return}if(ctl&&k.toLowerCase()==='y'){e.preventDefault();doUndo(redo,undo);return}
+  const s=selCtx();if(!s)return;
+  if(ctl&&k.toLowerCase()==='c'){e.preventDefault();copy();return}
+  if(ctl&&k.toLowerCase()==='a'){e.preventDefault();sel={w:sel.w,r0:0,c0:0,r1:s.m.rows-1,c1:s.m.cols-1};mark();return}
+  if(ctl)return;
+  const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];
+  if(mv){e.preventDefault();const clamp=(v,n)=>Math.max(0,Math.min(n-1,v));sel.r1=clamp(sel.r1+mv[0],s.m.rows);sel.c1=clamp(sel.c1+mv[1],s.m.cols);if(!e.shiftKey){sel.r0=sel.r1;sel.c0=sel.c1}mark();return}
+  if(k==='+'){e.preventDefault();step(1)}else if(k==='-'&&e.code==='NumpadSubtract'){e.preventDefault();step(-1)}else if(k==='PageUp'){e.preventDefault();step(10)}else if(k==='PageDown'){e.preventDefault();step(-10)}
+  else if(/^[0-9.,*=-]$/.test(k)){e.preventDefault();typeIn(k==='='?'':k)}
+  else if(k.toLowerCase()==='i')interpolate();else if(k.toLowerCase()==='s')smooth();else if(k==='Enter')typeIn('',true)});
+
+/* ---------- Teiler ---------- */
+function drag(el,fn){el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);el.onpointermove=ev=>fn(ev);el.onpointerup=()=>{el.onpointermove=null;work();drawGraph()}}}
+document.querySelectorAll('.vs').forEach(s=>drag(s,e=>{const w=s.dataset.d==='1'?e.clientX:innerWidth-e.clientX;document.documentElement.style.setProperty(s.dataset.v,Math.max(180,Math.min(560,w))+'px')}));
+drag($('gsplit'),e=>{const h=$('status').getBoundingClientRect().top-e.clientY-4;document.documentElement.style.setProperty('--gh',Math.max(60,Math.min(innerHeight*.6,h))+'px')});
+addEventListener('resize',()=>{work();drawGraph()});
+
+/* ---------- Start ---------- */
+(async()=>{try{
+  if(innerWidth<1300){document.documentElement.style.setProperty('--lw','280px');document.documentElement.style.setProperty('--rw','230px')}
+  await sprachLaden();msg('Lese Steuergerät …');$('work').append(warte('Das Steuergerät wird gelesen …'));const s=await get('/schema');P=s.params;HFM=s.hfm;INFO=s.info;BY=Object.fromEntries(P.map(p=>[p.name,p]));
+  for(;;)try{V=(await get('/all')).values;break}catch(e){msg(L('Einlesen fehlgeschlagen ({0}), neuer Versuch …',e.message));await new Promise(r=>setTimeout(r,1000))}   // Kabel gezogen, Zuendung aus: weiter versuchen
+  try{REF=await get('/konfigs')}catch(e){}
+  tab='Kraftstoff';wins=[aktivVe()];
+  titel();msg('');
+  render();tick();if(!store.get('gesehen',0)){store.set('gesehen',1);checkDlg()}}catch(e){msg(e.message)}})();
+</script>
+</body>
+</html>

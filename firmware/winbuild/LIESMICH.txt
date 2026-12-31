@@ -1,0 +1,49 @@
+﻿MS45.2 Tuner, fertig für Windows, kein Python nötig
+===================================================
+
+Das ganze ZIP entpacken. Abstimmungen für bestimmte Motoren sind nicht enthalten, der
+Assistent (F4) rechnet vorsichtige Startwerte.
+
+- Tuner_Demo_starten.bat  Oberfläche ohne Steuergerät ausprobieren (gerechneter Motor)
+- Tuner_starten.bat       am Steuergerät, mit K-Line-Kabel. Der COM-Port steht im
+                          Geräte-Manager unter "Anschlüsse (COM & LPT)"
+
+Die Oberfläche öffnet sich im Standard-Browser. Fenster der .bat offen lassen.
+
+Sprache: Deutsch, wenn Windows auf Deutsch steht, sonst Englisch. Umschalten jederzeit mit dem
+Schalter DE/EN oben rechts oder im Assistenten. Deine Wahl gilt auch beim nächsten Start.
+Gespeicherte Dateien passen in beiden Sprachen. English: README_EN.txt
+
+Level: Anfänger, Pro, Experte (oben rechts). Höhere Level zeigen mehr Einstellungen.
+Punkt vor jeder Einstellung: Herkunft des Werts, siehe Menü Hilfe.
+Motor einrichten: Assistent mit F4. Er fragt die Grundkonfiguration in 7 Schritten ab,
+zeigt alle Änderungen und schaltet keine Ausgänge ein.
+Eigener Motor: ohne Vorlage Daten eingeben, der Tuner rechnet vorsichtige Startwerte. Sie
+sind nicht fahrfertig. Mit "Merken" gespeicherte Motoren liegen im Benutzerordner unter
+MS45X_Motoren und stehen danach als Vorlage zur Wahl.
+Dateien und gemerkte Motoren aus Version 25 bis 28 lassen sich weiter laden.
+Kennfelder: Die Drehzahl liegt waagerecht. Aus Version 25 nach Excel kopierte Tabellen vor
+dem Einfügen transponieren.
+8 und 12 Zylinder: im Assistenten wählbar, experimentell.
+Automatikgetriebe: Vorlagen für CAN im Menü "Gerät", "Getriebe am CAN".
+Klopfregelung: Grundpegel, Spitzen und Gelerntes zeigt das Menü "Gerät", "Klopfwerte".
+Dort lässt sich auch der gelernte Oktanfaktor zurücksetzen.
+Rev-Match: Übersetzung je Gang über das Menü "Gerät" messen, erst dann einschalten.
+Vor dem ersten Start: Checkliste mit F3.
+
+- Tuner und Steuergerät müssen aus demselben Paket sein. Bei anderer Version meldet
+  der Tuner das und ändert nichts.
+- Ein neues Programm im Steuergerät löscht den gespeicherten Stand. Vorher als Datei
+  sichern (Strg+S).
+- "Startwerte" (Polung, Anschlüsse, Geber, Funktionen ein/aus) werden vorgemerkt und
+  erst mit "Startwerte übernehmen" geschrieben. Zündung an, Motor aus. Gelernte Werte
+  und Fehlerspeicher werden dabei gelöscht.
+- Steht deine Fahrgestellnummer in der Konfiguration, steht sie auch in jeder
+  gespeicherten Datei.
+
+Bitte zuerst die Demo starten. Unter Windows ist bisher nur die Oberfläche ausprobiert,
+nicht die Verbindung zum Steuergerät. Meldet Windows "Der Computer wurde durch Windows geschützt": "Weitere
+Informationen", dann "Trotzdem ausführen" (das Programm ist nicht signiert).
+
+Enthalten: Python 3.12.16 (astral-sh/python-build-standalone), pyserial, dazu
+winbuild\libfw.dll und libengine.dll (unter Linux für Windows gebaut).
