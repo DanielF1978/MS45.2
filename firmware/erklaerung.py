@@ -208,7 +208,7 @@ rm_ueber|So weit über dem Ziel wird kein Zuschlag mehr gegeben.
 dk_lern|Prüft beim Einschalten der Zündung Nullpunkt und Rückstellfeder der Klappe.
 lam_on|Breitbandsonden vor dem Katalysator auswerten.
 lam_ctl|Gemisch nach den Sonden nachregeln. Erst einschalten, wenn die Sonden plausible Werte zeigen.
-lam_src|Woher das Lambdasignal kommt. CJ120: die Breitbandsonde Bosch LSU 4.2 des M54 am Baustein der MS45.1. CJ125: dieselbe Sonde am nachgerüsteten Baustein, zum Beispiel in einer MS45.0. Die Auswahl muss zum bestückten Baustein passen, sonst bleibt die Sonde aus. Eine LSU 4.9 passt an beide nicht. Regler: ein eigenes Gerät mit Breitbandsonde, das 0 bis 5 V ausgibt.
+lam_src|Woher das Lambdasignal kommt. CJ120: die Breitbandsonde Bosch LSU 4.2 des M54 am Baustein der MS45.1. Bei falscher Bausteinkennung bleibt die Sonde aus. Keine LSU 4.9 anschließen. Regler: ein eigenes Gerät mit Breitbandsonde, das 0 bis 5 V ausgibt.
 lam_v0|Lambda, das der externe Regler bei 0 V meint.
 lam_v5|Lambda, das der externe Regler bei 5 V meint.
 lam_limit_pct|Um so viel darf der Regler die Menge höchstens ändern.
@@ -431,7 +431,7 @@ tev_iat|Gespült wird erst ab dieser Ansauglufttemperatur. −40 = keine Grenze.
 lt_on|Prüft einmal je Fahrt, ob die Stecker der beiden Vorkatsonden vertauscht sind: eine Bank wird kurz etwas fetter, die andere um denselben Betrag magerer gestellt. Antworten die Sonden über Kreuz, wird Fehler P0040 gesetzt. Greift im Betrieb kurz ins Gemisch ein, deshalb ab Werk aus. Braucht beide Breitbandsonden.
 lt_amp|Um so viel wird eine Bank fetter und die andere magerer. Größer = eindeutiger, aber eher spürbar.
 lt_ds|Dauer einer Halbperiode. Der Test läuft über drei Perioden, also sechs mal diese Zeit.
-lam_curve|Rechnet das Signal der Breitbandsonde LSU 4.2 (Baustein CJ120 oder CJ125) in Lambda um. Vorgabe aus den Bosch-Datenblättern gerechnet, mit einer unabhängigen Anzeige vergleichen.
+lam_curve|Rechnet das Signal der Breitbandsonde LSU 4.2 (Baustein CJ120) in Lambda um. Vorgabe aus den Bosch-Datenblättern gerechnet, mit einer unabhängigen Anzeige vergleichen.
 knk_freq|Frequenz, auf die der Klopffilter hört, als Code des Klopfbausteins. 42 entspricht 7,27 kHz.
 boost_gear|Ladedruck je Gang in Prozent des Überdrucks. Die erste Spalte gilt, solange der Gang unbekannt ist.
 tq_eff|Wie viel Moment übrig bleibt, wenn später als optimal gezündet wird.

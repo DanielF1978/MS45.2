@@ -18,6 +18,8 @@ Vom BMW M54 bis zum Einzylinder, auf einem gebrauchten Seriensteuergerät.
 
 ## Was ist MS45.2?
 
+> **Quellstand 30 – nur Release-Kandidat.** Noch keine neuen PowerPC- oder Windows-Binärdateien verfügbar. Screenshots und gemeldete Prüfwerte der Version 29 sind historisch. Siehe [Release-Vorbereitung](release/README.md).
+
 Die MS45.1 aus dem E46 bringt mit, was ein freies Steuergerät braucht: 32-Bit-Prozessor, je sechs Zünd- und Einspritzendstufen, Breitbandsonden, Klopfbaustein, E-Gas und zwei CAN-Busse. **MS45.2** ersetzt das BMW-Programm durch eine eigene, in C geschriebene Firmware. Eingestellt wird sie mit einem eigenen Programm am PC, ohne Programmierkenntnisse.
 
 MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfang: unveränderte MS45.1-Hardware mit serienmäßigen CJ120-Breitbandbausteinen. Der Quellcode steht unter einer nichtkommerziellen Lizenz.
@@ -239,7 +241,7 @@ Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicher
 
 ## Ausprobieren
 
-**Ohne Steuergerät – zuerst die Demo:** [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Der Windows-Laufzeittest ist noch zu bestätigen; die ECU-Verbindung ist ungeprüft.
+**Ohne Steuergerät – zuerst die Demo:** [Windows-Paket (nach Build)](release/README.md) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Der Windows-Laufzeittest ist noch zu bestätigen; die ECU-Verbindung ist ungeprüft.
 
 **Auf der Werkbank,** nur mit Ersatzgerät und BDM-Adapter:
 
@@ -280,7 +282,7 @@ Ausführlich, mit Prüfplan und Sollwerten: [Anleitung](docs/Anleitung.html) (he
 
 | Ordner | Inhalt |
 |---|---|
-| [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) | Tuner für Windows, startfertig, mit eigenem Python |
+| [Windows-Paket (nach Build)](release/README.md) | Tuner für Windows, startfertig, mit eigenem Python |
 | [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) | baut aus dem eigenen Dump das Flashabbild, läuft nur auf deinem Rechner |
 | [`docs/`](docs/) | [Anleitung](docs/Anleitung.html), [Funktionen](docs/Funktionen.md), [Hardware](docs/Hardware.md), [Vergleich](docs/Vergleich.md) |
 | [`firmware/`](firmware/) | Quellcode der Firmware (C) und des Tuners (Python) |

@@ -93,7 +93,7 @@ def _big_eng():
 
 def lauf(elf, name, rpm, flash_us=0.15, dauer=1300, profil=False, tps=20, mapk=60, ab=None, diagnose=False):
     ab = ab or (900 if name.startswith(('voll', 'serie', 'klopf', 'revmatch', 'v8', 'v12')) else 700)     # erst Klemme 15, Synchronisation, Phase
-    cfg = fall(name); cfg.lam_src = int(os.environ.get('LAM_SRC', cfg.lam_src)); rm = name == 'revmatch'; t = (D*1)(0)
+    cfg = fall(name); rm = name == 'revmatch'; t = (D*1)(0)
     if rm: cfg.gear_rpm[:] = (0, 0, round(rpm * 13.5 / 100.8), round(rpm * 10 / 100.8), 0, 0)
     st_rm = [0]; r = (D*1)(rpm)
     L.sim_reset(t, r, 1, 0.3, 0.0, 1)      # mit Drehungleichfoermigkeit wie in den anderen Tests
@@ -143,8 +143,7 @@ def lauf(elf, name, rpm, flash_us=0.15, dauer=1300, profil=False, tps=20, mapk=6
         if c0 == 0xA314: mu_antwort()
         elif c0 == 0x8106:
             t = q[0x182]; h = t >> 8
-            neu = cfg.lam_src == 4                       # CJ125: andere Kennung, zweites INIT-Register
-            q[0x142] = 0x2800 | ((0x63 if neu else 0x19) if h == 0x48 else 0xFF if h == 0x78 else 0x89 if h in (0x56, 0x6C) else 0x10 if neu and h in (0x5A, 0x7E) else 0)
+            q[0x142] = 0x2800 | (0x19 if h == 0x48 else 0xFF if h == 0x78 else 0x89 if h in (0x56, 0x6C) else 0)
             CJ[h] = CJ.get(h, 0) + 1
         elif c0 == 0x800B:
             for i in range(a, b+1): q[0x140 + 2*i] = 0 if q.get(0x180 + 2*a, 0) == 5 else 0xFF

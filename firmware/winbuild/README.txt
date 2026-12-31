@@ -2,8 +2,7 @@
 ausfuehren) baut ein vollstaendiges tuner-windows.zip mit eigener, kleiner Python-Umgebung
 (vom oeffentlichen Projekt astral-sh/python-build-standalone), pyserial, allen eigenen Dateien
 und den beiden .dll aus diesem Ordner - einfach entpacken und Tuner_Demo_starten.bat /
-Tuner_starten.bat doppelklicken, kein Python auf dem Zielrechner noetig. Fertig gebaut liegt es
-als MS45.2_Tuner_Windows.zip im Hauptordner des Repos.
+Tuner_starten.bat doppelklicken, kein Python auf dem Zielrechner noetig. Fuer den Release-Kandidaten gibt es noch kein fertiges ZIP. Siehe release/README.md.
 
 `build_exe.bat` (siehe unten) ist der andere Weg: ein einzelnes `tuner.exe`, braucht aber
 einmalig Python auf dem Rechner, der es baut.

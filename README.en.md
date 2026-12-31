@@ -18,6 +18,8 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 
 ## What is MS45.2?
 
+> **Source revision 30 – release candidate only.** No new PowerPC or Windows binaries are available yet. Version 29 screenshots and reported test metrics are historical. See [release preparation](release/README.md).
+
 The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
 
 MS45.2 is a project name, not a BMW or Siemens designation. Public project scope: original MS45.1 hardware with its factory CJ120 wideband controllers. Source available under a noncommercial license.
@@ -239,7 +241,7 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 ## Try it
 
-**Without an ECU – start with the demo:** Download [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. A Windows runtime test still needs confirmation; the ECU connection is untested.
+**Without an ECU – start with the demo:** Download [Windows package (after build)](release/README.md), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. A Windows runtime test still needs confirmation; the ECU connection is untested.
 
 **On the bench,** only with a spare ECU and a BDM adapter:
 
@@ -280,7 +282,7 @@ In detail, with test plan and target values: [guide](docs/Anleitung.html) (Germa
 
 | Folder | Contents |
 |---|---|
-| [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) | Tuner for Windows, ready to run, brings its own Python |
+| [Windows package (after build)](release/README.md) | Tuner for Windows, ready to run, brings its own Python |
 | [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) | builds the flash image from your own dump, runs on your computer only |
 | [`docs/`](docs/) | [Guide (German)](docs/Anleitung.html), [features](#features), [hardware](docs/en/Hardware.md), [comparison](docs/en/Vergleich.md) |
 | [`firmware/`](firmware/) | Source code of the firmware (C) and the tuner (Python) |

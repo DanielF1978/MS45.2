@@ -7,11 +7,6 @@
 #define INIT_RUN  0x89u                 /* wie Serie */
 #define INIT_OFS  0x8Du                 /* zusaetzlich Bit 2: Lambda-Offsetabgleich */
 #define INIT_AUS  0xC9u                 /* Bit 6: Pumpstrom aus */
-/* CJ125 (Bosch-Datenblatt 1 279 923 679): zweites INIT-Register. Bit 4 ENSCUN schaltet die Kurzschlusserkennung nach
- * Plus an UN ein, die nach dem Reset aus ist. Bits 3:0 = Pumpreferenzstrom fuer die LSU 4.9, bei der LSU 4.2 aus. */
-#define CMD_INIT2 0x7EAAu
-#define CMD_WR2   0x5A00u
-#define INIT2_RUN 0x10u
 #define OFS_SOLL  307                   /* c_vls_lsl_ofs_sp */
 
 static int clamp(int x, int lo, int hi) { return x < lo ? lo : x > hi ? hi : x; }
@@ -24,14 +19,13 @@ static int cj(int i, uint16_t cmd, uint8_t *data)
     return (rx & 0x3900) == 0x2800;
 }
 
-/* Kennung lesen: CJ125 = 0x60..0x67 (Datenblatt 5.4.2), CJ120 = Bit 4 und 3 gesetzt.
- * Die beiden schliessen sich aus. Ohne gueltige Antwort bleibt id_ok 0. */
-static void kennung(lam_bank_t *b, int i, int cj125)
+/* CJ120: Bit 4 und 3 gesetzt. Ohne gueltige Antwort bleibt id_ok 0. */
+static void kennung(lam_bank_t *b, int i)
 {
     uint8_t v;
     if (b->id_ok || !cj(i, CMD_IDENT, &v)) return;
     b->id_ok = 1;
-    if (cj125 ? (v & 0xF8) != 0x60 : (v & 0x18) != 0x18) b->fault |= LF_IDENT;
+    if ((v & 0x18) != 0x18) b->fault |= LF_IDENT;
 }
 
 int16_t ntc_get(const ntc_t *c, uint16_t x);     /* fw.c */
@@ -63,9 +57,9 @@ void lam_init(lambda_t *l, const cfg_t *g, outs_t *o)
 {
     uint8_t *p = (uint8_t *)l;
     for (unsigned i = 0; i < sizeof *l; i++) p[i] = 0;
-    if (!g->lam_on) return;
+    if (!g->lam_on || g->lam_src >= LQ_N) return;
     l->n = g->lam_on > 1 ? 2 : 1;
-    if (g->lam_src == LQ_CJ120 || g->lam_src == LQ_CJ125) {
+    if (g->lam_src == LQ_CJ120) {
         WR(MPIO_DR, RD(MPIO_DR) | CJ_CS1 | CJ_CS2);   /* erst inaktiv, dann Ausgang */
         WR(MPIO_DDR, RD(MPIO_DDR) | CJ_CS1 | CJ_CS2);
     }
@@ -84,15 +78,14 @@ static void bank(lambda_t *l, const cfg_t *g, outs_t *o, const engine_t *e, cons
 {
     lam_bank_t *b = &l->b[i];
     uint8_t v = 0;
-    int ok, cj125 = g->lam_src == LQ_CJ125;
+    int ok;
 
     /* Baustein: Start mit RD_IDENT, Offsetabgleich, dann Betrieb mit Ruecklesen und Diagnose */
     if (b->t_start < 25) {
         b->t_start++;
         if (b->t_start == 1) { b->id_ok = 0; cj(i, CMD_IDENT, 0); }
-        else if (b->t_start == 2) kennung(b, i, cj125);
+        else if (b->t_start == 2) kennung(b, i);
         else if (b->t_start == 3) cj(i, CMD_WR | INIT_OFS, 0);
-        else if (b->t_start == 4 && cj125) cj(i, CMD_WR2 | INIT2_RUN, 0);
         else if (b->t_start == 20) {
             int d = (int)lam_raw - OFS_SOLL;
             if (d < -30 || d > 30) b->fault |= LF_OFS; else b->ofs = d;
@@ -100,7 +93,7 @@ static void bank(lambda_t *l, const cfg_t *g, outs_t *o, const engine_t *e, cons
         }
         return;
     }
-    kennung(b, i, cj125);
+    kennung(b, i);
     unsigned init = b->fault & LF_IDENT ? INIT_AUS : INIT_RUN;
     ok = cj(i, CMD_DIAG, &v);
     b->diag = v;
@@ -108,11 +101,6 @@ static void bank(lambda_t *l, const cfg_t *g, outs_t *o, const engine_t *e, cons
     ok &= cj(i, CMD_INIT, &v);
     b->init_ok = ok && v == init;
     if (ok && v != init) cj(i, CMD_WR | init, 0);             /* Baustein hat zurueckgesetzt */
-    if (cj125) {                                             /* nach einem Reset steht INIT1 wieder richtig, INIT2 nicht */
-        int ok2 = cj(i, CMD_INIT2, &v);
-        if (ok2 && v != INIT2_RUN) cj(i, CMD_WR2 | INIT2_RUN, 0);
-        b->init_ok &= ok2 && v == INIT2_RUN;
-    }
     b->t_bad = ok && b->init_ok && b->id_ok ? 0 : b->t_bad + 1;
     if (b->t_bad >= 10) b->fault |= LF_SPI;
 
@@ -165,7 +153,7 @@ static void bank(lambda_t *l, const cfg_t *g, outs_t *o, const engine_t *e, cons
     }
 }
 
-/* andere Quellen als CJ120/CJ125, alle 10 ms: fertiger Breitbandregler (0..5 V oder CAN) oder Sprungsonde vor dem Kat */
+/* andere Quellen als CJ120, alle 10 ms: fertiger Breitbandregler (0..5 V oder CAN) oder Sprungsonde vor dem Kat */
 static void fremd(lambda_t *l, const cfg_t *g, outs_t *o, const engine_t *e, const sensors_t *s, int i, unsigned raw, int run, uint32_t now)
 {
     lam_bank_t *b = &l->b[i];
@@ -214,7 +202,12 @@ void lam_5ms(lambda_t *l, const cfg_t *g, outs_t *o, engine_t *e, const sensors_
     int i = l->div;                                       /* Sonden um 5 ms versetzt */
     l->div = !i;
     if (i >= l->n) return;
-    if (g->lam_src == LQ_CJ120 || g->lam_src == LQ_CJ125) bank(l, g, o, e, s, i, raw[i], raw[2 + i], run, now);
-    else fremd(l, g, o, e, s, i, raw[i], run, now);
+    if (g->lam_src == LQ_CJ120) bank(l, g, o, e, s, i, raw[i], raw[2 + i], run, now);
+    else if (g->lam_src < LQ_N) fremd(l, g, o, e, s, i, raw[i], run, now);
+    else { /* Ungueltige Quelle niemals als Sprungsonde interpretieren. */
+        l->b[i].ready = 0; l->b[i].lambda = 0; l->b[i].corr = 0;
+        l->b[i].fault |= LF_IDENT; state(&l->b[i], LH_FAULT);
+        heat(l, o, i, 0, s->vbat_mv, now); return;
+    }
     trim(l, g, e, s, i);
 }

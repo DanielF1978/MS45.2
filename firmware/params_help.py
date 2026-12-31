@@ -410,63 +410,63 @@ HELP = {
  },
  "lam_on": {
   "t": "lam_ctl 1 = Gemisch nachregeln",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ctl": {
   "t": "lam_ctl 1 = Gemisch nachregeln",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "ch_lam": {
   "t": "Kanaele wie ch_tps",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "ch_ri": {
   "t": "Kanaele wie ch_tps",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_heat_out": {
   "t": "Heizungsausgang OUT_..., 0 = keiner",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_bank2": {
   "t": "Bit je Zylinder (Bit 0 = Zyl 1): gehoert zu Bank 2",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ri_ofs": {
   "t": "Offset (4x Wandlerwert), Ohm, Ohm",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ri_target": {
   "t": "Offset (4x Wandlerwert), Ohm, Ohm",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ri_ready": {
   "t": "Offset (4x Wandlerwert), Ohm, Ohm",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_pre_s": {
   "t": "Vorheizen mit 2 V, Sekunden",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_limit_pct": {
   "t": "groesste Korrektur %, Promille je s bei 0,01 Lambda",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ki": {
   "t": "groesste Korrektur %, Promille je s bei 0,01 Lambda",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_min_clt": {
   "t": "",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_map": {
   "t": "Lambda-Sollwert ueber Drehzahl x Last, Rohwert = Lambda * 200",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_curve": {
   "t": "Wandlerwert -> Lambda * 1024",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "knk_on": {
   "t": "",

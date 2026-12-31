@@ -153,13 +153,13 @@ def weights(axis, v):
     return ((len(axis) - 1, 1.0),)
 
 
-LAENGEN = {6928: 20, 6968: 21, 7164: 22, 7184: 23, 7188: 24, 7212: 25, 7216: 26, 7384: 27, cal.SIZE: 29}          # .bin-Dateien haben keine Versionsangabe, nur ihre Laenge
+LAENGEN = {6928: 20, 6968: 21, 7164: 22, 7184: 23, 7188: 24, 7212: 25, 7216: 26, 7384: 27, cal.SIZE: 30}          # .bin-Dateien haben keine Versionsangabe, nur ihre Laenge
 # Seit Version 26 kommen Felder nur am Ende dazu. Aeltere Dateien passen deshalb: {Dateiversion: (Laenge, erstes fehlendes Feld)}.
 # Die neuen Felder bekommen Werte, mit denen sich nichts aendert (ergaenze).
 VORGAENGER = {25: (7212, 'tq_up_nm'), 26: (7216, 'knk_kf'), 27: (7384, 'knk_gp')}
 
 
-GLEICH = (28,)          # gleiche Felder wie heute, nur eine Auswahl mehr (lam_src)
+GLEICH = (28, 29)       # gleiches Layout; ungueltige Quellwerte werden durch die Grenzen abgelehnt
 
 
 def ergaenze(b, erstes):

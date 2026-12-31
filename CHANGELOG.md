@@ -2,6 +2,12 @@
 
 Alles nur im Modell und im Emulator geprüft. **Version 21 bis 24 nicht benutzen:** Dort zählte die Luft des Leerlaufstellers zehnfach.
 
+## Version 30 (Release-Kandidat, noch nicht freigegeben)
+- Öffentlicher Hardwareumfang auf serienmäßige MS45.1 begrenzt.
+- Nicht unterstützte Lambdaquellen werden abgelehnt; alter Quellwert 4 schaltet keine Heizung ein.
+- Protokollversion 30, passend neu gebaute Firmware und Tuner erforderlich.
+- Reproduzierbarer Release-Ablauf mit Versionsnummern und SHA-256-Prüfsummen.
+
 ## Version 29 (31.12.2026)
 - Öffentliche Fassung: Kennlinien für Temperaturfühler, Luftmasse, Lambda, Umgebungsdruck und E-Gas-Regler sind aus Datenblättern gerechnet oder eigene Vorschlagswerte. Diagnosekennungen sind Platzhalter.
 

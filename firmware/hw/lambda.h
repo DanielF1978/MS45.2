@@ -1,4 +1,4 @@
-/* Breitbandsonden ueber 2x CJ120 oder CJ125 (QSPI, Chip Select per Portpin). Ablauf und
+/* Breitbandsonden ueber 2x CJ120 (QSPI, Chip Select per Portpin). Ablauf und
  * Heizstrategie nach den Bosch-Datenblaettern CJ125 und LSU 4.2. Nicht an Hardware. */
 #ifndef LAMBDA_H
 #define LAMBDA_H

@@ -182,7 +182,7 @@ typedef struct {
     uint16_t etc_limp_rpm;                     /* Drehzahlgrenze bei E-Gas-Fehler */
     curve_t  etc_pedal;                        /* Pedal % -> Klappe % */
     curve_t  etc_p, etc_i, etc_d;              /* Abweichung 0,1 % -> Tastgrad 0,1 % (I: je 5 ms) */
-    /* Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke */
+    /* Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke */
     uint8_t  lam_on, lam_ctl;                  /* lam_ctl 1 = Gemisch nachregeln */
     uint8_t  ch_lam[2], ch_ri[2];              /* Kanaele wie ch_tps */
     uint8_t  lam_heat_out[2];                  /* Heizungsausgang OUT_..., 0 = keiner */
@@ -491,8 +491,8 @@ typedef struct {
 } cfg_t;
 enum { SM_AUS, SM_ANZEIGE, SM_FUEHRT };           /* aus; nur rechnen und anzeigen; Zylinderluftmasse aus dem Modell */
 enum { L2_OFF, L2_MAP, L2_ALPHAN };
-/* LSU 4.2 am CJ120; fertiger Breitbandregler 0..5 V; Sprungsonde; ueber CAN (AUX2, AUX3); LSU 4.2 am CJ125 (nachgeruestet) */
-enum { LQ_CJ120, LQ_ANALOG, LQ_SPRUNG, LQ_CAN, LQ_CJ125, LQ_N };
+/* LSU 4.2 am CJ120; fertiger Breitbandregler 0..5 V; Sprungsonde; ueber CAN (AUX2, AUX3) */
+enum { LQ_CJ120, LQ_ANALOG, LQ_SPRUNG, LQ_CAN, LQ_N };
 enum { FQ_OFF, FQ_ETH, FQ_VSS };
 #define FQ_X4_22 22          /* fq_ch: X60004-22, Wegimpulse wie Serie, 24992 je km */
 #define DG_KUEHL  0x01       /* Thermostat und springender Wasserfuehler */

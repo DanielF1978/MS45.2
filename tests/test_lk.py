@@ -62,29 +62,26 @@ cfg=start(lam_on=1,lam_pre_s=5); L.sim_go(5600); warm(cfg,1); L.sim_go(200); war
 check('Ueberhitzt (Ri sehr klein): aus',lam(0,STATE)==LHF and lam(0,VEFF)==0,'Ri %d Ohm'%lam(0,RI))
 cfg=start(0,lam_on=2); L.sim_go(3000); check('Motor steht: Heizung bleibt aus',lam(0,STATE)==0 and lam(0,VEFF)==0)
 
-# 4b CJ125 statt CJ120 (lam_src 4). Kennung und zweites INIT-Register laut Bosch-Datenblatt CJ125
-CJT=(C.c_uint8*2).in_dll(L,'sim_cj_typ'); CJ2=(C.c_uint8*2).in_dll(L,'sim_cj_init2')
-def typ(a,b=None): CJT[0]=a; CJT[1]=b or a; CJ2[0]=CJ2[1]=0
-typ(125); cfg=start(lam_on=2,lam_pre_s=5,lam_src=4); an(cfg,0,'ch_lam',315); L.sim_go(600)
-check('CJ125: Start, INIT1 0x89, INIT2 0x10 (kein Referenzstrom)',CJI[0]==CJI[1]==0x89 and CJ2[0]==CJ2[1]==0x10 and lam(0,OFS)==8 and not lam(0,FAULT))
-an(cfg,0,'ch_lam',313); an(cfg,1,'ch_lam',351); L.sim_go(5000); warm(cfg); L.sim_go(300)
-check('CJ125: Regelung, Lambda 1,006 und 1,112, Ri 80 Ohm',lam(0,STATE)==lam(1,STATE)==CTRL and lam(0,READY) and abs(lam(0,LAMBDA)-1006)<=3 and abs(lam(1,LAMBDA)-1112)<=4 and abs(lam(0,RI)-80)<=2)
-CJ2[0]=0; CJI[0]=0x89; L.sim_go(50); check('CJ125: Reset des Bausteins wird bemerkt, INIT2 neu gesetzt',CJ2[0]==0x10 and not lam(0,FAULT) and lam(0,READY))
-CJX[1]=1; L.sim_go(300); check('CJ125: Baustein 2 stumm, nur Bank 2 aus',lam(1,FAULT)&1 and lam(1,VEFF)==0 and lam(0,STATE)==CTRL)
-for name,src,ist in (('CJ125 gewaehlt, CJ120 bestueckt',4,120),('CJ120 gewaehlt, CJ125 bestueckt',0,125)):
-    typ(ist); cfg=start(lam_on=2,lam_pre_s=5,lam_src=src,lam_ctl=1); L.sim_go(9000)
-    check(name+': Fehler, Heizung und Pumpstrom aus',all(lam(i,FAULT)&16 and lam(i,STATE)==LHF and lam(i,VEFF)==0 and lam(i,LAMBDA)==0 and lam(i,CORR)==0 and CJI[i]==0xC9 for i in (0,1)),'Fehler %02x'%lam(0,FAULT))
-typ(120,125); cfg=start(lam_on=2,lam_pre_s=5); L.sim_go(6000); warm(cfg); L.sim_go(300)
-check('Gemischt bestueckt: nur die falsche Bank aus',lam(0,READY) and not lam(0,FAULT) and lam(1,FAULT)==16 and lam(1,VEFF)==0)
-for src in (0,4):
-    typ(120); cfg=start(lam_on=2,lam_pre_s=5,lam_src=src); CJX[0]=CJX[1]=1; L.sim_go(3000)
-    check('Nichts bestueckt (MS45.0 ab Werk), lam_src %d: Heizung aus'%src,all(lam(i,FAULT)&1 and lam(i,VEFF)==0 for i in (0,1)))
-typ(125); cfg=start(lam_on=1,lam_pre_s=5,lam_src=4); CJX[0]=1; L.sim_go(60); CJX[0]=0; L.sim_go(300)
-check('CJ125: Kennung wird nachgeholt, wenn der erste Zugriff scheitert',not lam(0,FAULT) and CJ2[0]==0x10)
-for ist,soll in ((120,16),(125,0)):
-    typ(ist); cfg=start(0,lam_on=2,lam_src=4); L.sim_go(1500)
-    check('Zuendung an, Motor steht, %d bestueckt: Kennung schon geprueft'%ist,all(lam(i,FAULT)&16==soll and lam(i,VEFF)==0 for i in (0,1)) and (soll or not lam(0,FAULT)))
-typ(120)
+# 4b Nicht unterstuetzter Quellwert und falsche Bausteinkennung
+CJI_ID=(C.c_uint8*2).in_dll(L,'sim_cj_ident')
+def ident(a=0x19,b=0x1A): CJI_ID[0]=a; CJI_ID[1]=b
+L.kl_plausibel.argtypes=[C.c_void_p]
+for src in (4,255):
+    cfg=start(lam_on=2,lam_pre_s=5,lam_src=src,lam_ctl=1)
+    check('Quellwert %d wird abgelehnt'%src,not L.kl_plausibel(C.byref(cfg)))
+    L.sim_go(9000)
+    check('Ungueltige Quelle %d: Heizung und Regelung aus'%src,all(lam(i,VEFF)==0 and lam(i,LAMBDA)==0 and lam(i,CORR)==0 and CJI[i]==0 for i in (0,1)))
+ident(0x00,0x00); cfg=start(lam_on=2,lam_pre_s=5,lam_ctl=1); L.sim_go(9000)
+check('Falsche Kennung: Heizung und Pumpstrom aus',all(lam(i,FAULT)&16 and lam(i,STATE)==LHF and lam(i,VEFF)==0 and lam(i,LAMBDA)==0 and lam(i,CORR)==0 and CJI[i]==0xC9 for i in (0,1)))
+ident(0x19,0x00); cfg=start(lam_on=2,lam_pre_s=5); L.sim_go(6000); warm(cfg); L.sim_go(300)
+check('Falsche Kennung: nur betroffene Bank aus',lam(0,READY) and not lam(0,FAULT) and lam(1,FAULT)==16 and lam(1,VEFF)==0)
+ident(); cfg=start(lam_on=2,lam_pre_s=5); CJX[0]=CJX[1]=1; L.sim_go(3000)
+check('Keine Antwort: Heizung aus',all(lam(i,FAULT)&1 and lam(i,VEFF)==0 for i in (0,1)))
+cfg=start(lam_on=1,lam_pre_s=5); CJX[0]=1; L.sim_go(60); CJX[0]=0; L.sim_go(300)
+check('Kennung wird nachgeholt, wenn der erste Zugriff scheitert',not lam(0,FAULT) and CJI[0]==0x89)
+ident(0,0); cfg=start(0,lam_on=2); L.sim_go(1500)
+check('Zuendung an, Motor steht: falsche Kennung erkannt, Heizung aus',all(lam(i,FAULT)&16 and lam(i,VEFF)==0 for i in (0,1)))
+ident()
 
 # 5 Klopfen. Signal je Fenster: Grundpegel, auf Wunsch an einer OT-Lage lauter
 def windows():
