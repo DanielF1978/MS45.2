@@ -20,8 +20,7 @@ def apply(dump, teil):
     if len(dump) != 0x100000: raise SystemExit('Erwartet: ganzer Flash-Dump, 1 MB (F.bin)')
     ist = dump[STAND_AN:STAND_AN + 12]
     if ist.startswith(b'004456'):
-        raise SystemExit('Dump einer MS45.0 (%s): Einsprung und Bootbereich liegen dort an anderen Adressen, das Steuergeraet wuerde nicht '
-                         'starten. Abbild aus einem MS45.1-Dump %s bauen und zusammen mit dessen internem Flash per BDM schreiben.' % (ist.decode('latin1'), STAND.decode()))
+        raise SystemExit('Nicht unterstuetzter Programmstand (%s). Nur MS45.1 mit %s wird akzeptiert. Kein Abbild gebaut.' % (ist.decode('latin1'), STAND.decode()))
     if ist != STAND:
         raise SystemExit('Falscher Programmstand: %s statt %s. Mit diesem Dump wuerde das Steuergeraet nicht starten.' % (
             ist.decode('latin1') if ist.isalnum() else 'nicht lesbar', STAND.decode()))

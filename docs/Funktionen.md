@@ -38,7 +38,7 @@ Alles nur im Modell oder Emulator geprüft. Die meisten Zusatzfunktionen sind ab
 <summary><b>VANOS, Lambda und Klopfen</b></summary>
 
 - VANOS für Einlass und Auslass, Ruhelage wird nach jedem Start gelernt
-- Zwei Breitbandsonden (Bosch LSU 4.2) mit Heizung und Regelung je Bank, über CJ120 oder nachgerüsteten CJ125. Keine LSU 4.9, sie würde überhitzen
+- Zwei Breitbandsonden (Bosch LSU 4.2) mit Heizung und Regelung je Bank, über den serienmäßigen CJ120. Keine LSU 4.9, sie würde überhitzen
 - Prüfung der Bausteinkennung: Bei falscher Auswahl bleibt die Sonde aus
 - Alternativ fertiger Breitbandregler, Sprungsonde oder Lambda über CAN
 - Nachkatsonden mit begrenzter Korrektur

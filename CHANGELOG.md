@@ -3,7 +3,6 @@
 Alles nur im Modell und im Emulator geprüft. **Version 21 bis 24 nicht benutzen:** Dort zählte die Luft des Leerlaufstellers zehnfach.
 
 ## Version 29 (31.12.2026)
-- Lambdabaustein CJ125 statt CJ120 wählbar, nur für die LSU 4.2. Falsche Auswahl wird an der Kennung erkannt, die Sonde bleibt dann aus.
 - Öffentliche Fassung: Kennlinien für Temperaturfühler, Luftmasse, Lambda, Umgebungsdruck und E-Gas-Regler sind aus Datenblättern gerechnet oder eigene Vorschlagswerte. Diagnosekennungen sind Platzhalter.
 
 ## Version 28

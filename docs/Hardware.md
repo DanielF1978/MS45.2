@@ -38,7 +38,6 @@ Messplan mit Sollwerten und Abbruchgrenzen: [Anleitung, Tischprüfung](Anleitung
 | Funktion | In der Firmware |
 |---|---|
 | 2 × Breitbandbaustein CJ120 | eingebaut, nur emuliert |
-| CJ125 statt CJ120 (nachgerüstet) | wählbar, nur im Modell und Emulator geprüft. Pinbelegung, Gehäuse und Beschaltung am Gerät offen |
 | Klopfbaustein | eingebaut, nur emuliert |
 | H-Brücke für die Drosselklappe (X60003-42 / 43) | eingebaut, nur emuliert |
 | Nockengeber-Eingänge (X60003-29 / 30) | eingebaut, Kanalzuordnung offen |
@@ -47,8 +46,7 @@ Messplan mit Sollwerten und Abbruchgrenzen: [Anleitung, Tischprüfung](Anleitung
 | Thermostat (X60003-12) | eingebaut, nur gegen Modell |
 
 ## Zu beachten
-- An CJ120 und CJ125 nur die LSU 4.2 anschließen. Eine LSU 4.9 würde überhitzen, die Firmware erkennt sie nicht.
-- MS45.0: ab Werk ohne Breitbandbausteine. Vor dem Umbau [Kapitel 8 der Anleitung](Anleitung.html#cj125) lesen.
+- An den serienmäßigen CJ120 nur die LSU 4.2 anschließen. Eine LSU 4.9 würde überhitzen, die Firmware erkennt sie nicht.
 - Die Zündendstufen schalten die Spule direkt. Spulen mit eingebautem Zündmodul passen vermutlich nicht.
 - Einspritzdüsen hochohmig.
 - Sensortyp des Kurbelgebers vorab klären.

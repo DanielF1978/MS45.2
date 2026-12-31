@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/banner.svg" alt="MS45.2: die Evolution der MS45.1" width="100%"></p>
+<p align="center"><img src="assets/evolution.svg" alt="MS45.2: die Evolution der MS45.1" width="100%"></p>
 
-<p align="center"><b>Deutsch</b> · <a href="README.en.md">English</a></p>
+<p align="center"><b>Deutsch</b> · <a href="README.en.md">English</a> · <a href="index.html">Wiki (HTML-Quelle)</a></p>
 
 <p align="center">
 <b>Eigene Firmware und eigener Tuner für die Siemens MS45.1.</b><br>
@@ -20,7 +20,7 @@ Vom BMW M54 bis zum Einzylinder, auf einem gebrauchten Seriensteuergerät.
 
 Die MS45.1 aus dem E46 bringt mit, was ein freies Steuergerät braucht: 32-Bit-Prozessor, je sechs Zünd- und Einspritzendstufen, Breitbandsonden, Klopfbaustein, E-Gas und zwei CAN-Busse. **MS45.2** ersetzt das BMW-Programm durch eine eigene, in C geschriebene Firmware. Eingestellt wird sie mit einem eigenen Programm am PC, ohne Programmierkenntnisse.
 
-MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens.
+MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfang: unveränderte MS45.1-Hardware mit serienmäßigen CJ120-Breitbandbausteinen. Der Quellcode steht unter einer nichtkommerziellen Lizenz.
 
 ## Tuner
 
@@ -92,7 +92,7 @@ MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens.
 
 - VANOS für Einlass und Auslass, Ruhelage wird nach jedem Start gelernt
 - Zwei Breitbandsonden (Bosch LSU 4.2) mit Heizung und Regelung je Bank
-- Lambdabaustein CJ120 (ab Werk) oder nachgerüsteter CJ125 wählbar, siehe [CJ125 und MS45.0](#cj125-und-ms450)
+- Serienmäßiger CJ120-Breitbandbaustein; nur Bosch LSU 4.2. Keine LSU 4.9 anschließen.
 - Prüfung der Bausteinkennung: Bei falscher Auswahl bleibt die Sonde aus
 - Alternativ fertiger Breitbandregler, Sprungsonde oder Lambda über CAN
 - Nachkatsonden mit begrenzter Korrektur
@@ -206,12 +206,11 @@ MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens.
 | Zündung, Einspritzung, Geberräder | ✅ | ✅ Modell und Emulator | ⬜ |
 | Start ohne BMW-Programm, Speichern im Flash | ✅ | ✅ Modell und Emulator | ⬜ |
 | VANOS, E-Gas, Lambda, Klopfen, Oktanfaktor | ✅ | ✅ Modell | ⬜ |
-| CJ125 statt CJ120 | ✅ | ✅ Modell nach Datenblatt, Emulator | ⬜ |
 | Rev-Match, Moment, Tempomat | ✅ | ✅ Modell | ⬜ |
 | Sport, Ladedruck, Flex Fuel | ✅ | ✅ Modell | ⬜ |
 | CAN, Kombi, Getriebe | ✅ | ✅ Modell | ⬜ |
 | Nebenaggregate, Schutz, Diagnose, OBD | ✅ | ✅ Modell | ⬜ |
-| MS45.2 Tuner | ✅ | ✅ Demo, unter Windows gestartet | ⬜ |
+| MS45.2 Tuner | ✅ | ✅ Demo; Windows-Laufzeittest zu bestätigen | ⬜ |
 
 **Modell** heißt: Die Firmware läuft am PC gegen einen gerechneten Motor. **Emulator** heißt: Der fertige Maschinencode läuft in einem nachgebildeten PowerPC-Prozessor.
 
@@ -233,7 +232,6 @@ Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicher
 
 **Noch offen**
 
-- CJ125 und MS45.0: Platine, Gehäuse, Pinbelegung und Beschaltung ansehen und messen
 - Pegel der Zünd- und Einspritzausgänge, Kurbelflanke und einige Pinzuordnungen messen
 - E-Gas, VANOS, Lambda und Klopfen an echten Bauteilen prüfen
 - Verbindung zwischen Tuner und Steuergerät ausprobieren
@@ -241,7 +239,7 @@ Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicher
 
 ## Ausprobieren
 
-**Ohne Steuergerät, in zwei Minuten:** [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor.
+**Ohne Steuergerät – zuerst die Demo:** [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Der Windows-Laufzeittest ist noch zu bestätigen; die ECU-Verbindung ist ungeprüft.
 
 **Auf der Werkbank,** nur mit Ersatzgerät und BDM-Adapter:
 
@@ -254,20 +252,6 @@ Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicher
 > Keine Zündspulen anschließen, bevor die Pegel am Oszilloskop gemessen sind. Falsch gepolt stehen sie dauernd unter Strom.
 
 Ausführlich, mit Prüfplan und Sollwerten: [Anleitung](docs/Anleitung.html) (herunterladen und im Browser öffnen).
-
-## CJ125 und MS45.0
-
-Der CJ120 ist kaum noch zu bekommen. Deshalb lässt sich im Tuner auch der CJ125 wählen, gedacht zum Nachrüsten in einer MS45.0, die ab Werk keine Breitbandsonden kann.
-
-> [!WARNING]
-> Nur nach Datenblatt, im Modell und im Emulator geprüft. Es wurde weder ein CJ125 noch eine MS45.0 angeschlossen.
-
-- **Nur die LSU 4.2 anschließen.** Eine LSU 4.9 würde überhitzen, und die Firmware erkennt sie nicht.
-- **Pinbelegung:** Sehr wahrscheinlich gleich wie beim CJ120, aber nicht belegt. Gehäuse und Bauteile auf der MS45.0 sind offen.
-- **BMW-Software:** Sie lehnt den CJ125 voraussichtlich ab.
-- **MS45.0:** Es braucht externen und internen Flash desselben MS45.1-Dumps (0044570LO02S). Der eigene Dump der MS45.0 taugt nicht als Basis.
-
-Einzelheiten: [Anleitung](docs/Anleitung.html), Kapitel 8
 
 ## Zwei Wege
 

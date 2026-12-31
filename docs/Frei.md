@@ -23,7 +23,7 @@ Einstieg im Tuner: **Assistent** mit F4. Er fragt den Motor in 7 Schritten ab un
 - Zündkennfelder 20 × 16, Füllung 12 × 12, Wandfilmkorrektur, Flex Fuel
 
 ## 3. Abstimmen
-- Oberfläche im Browser über K-Line: Kennfelder, Kurven, Live-Werte, AutoTune auf Wunsch-Lambda
+- Eigener PC-Tuner über K-Line: Kennfelder, Kurven, Live-Werte, AutoTune auf Wunsch-Lambda
 - Speichern im Flash des Geräts, ganze Motoren als Datei. **Vor dem ersten Einschalten Flash, MPC und EEPROM sichern.**
 
 ## 4. Erweitern

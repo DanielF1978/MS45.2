@@ -1,9 +1,9 @@
-<p align="center"><img src="assets/banner-en.svg" alt="MS45.2: the evolution of the MS45.1" width="100%"></p>
+<p align="center"><img src="assets/evolution.svg" alt="MS45.2: the evolution of the MS45.1" width="100%"></p>
 
-<p align="center"><a href="README.md">Deutsch</a> · <b>English</b></p>
+<p align="center"><a href="README.md">Deutsch</a> · <b>English</b> · <a href="index.html">Wiki (HTML source)</a></p>
 
 <p align="center">
-<b>Free firmware and its own tuner for the Siemens MS45.1.</b><br>
+<b>Standalone firmware and its own tuner for the Siemens MS45.1.</b><br>
 From the BMW M54 down to a single cylinder, on a used production ECU.
 </p>
 
@@ -18,9 +18,9 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 
 ## What is MS45.2?
 
-The MS45.1 from the E46 already has what a free engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
+The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
 
-MS45.2 is a project name, not a BMW or Siemens designation.
+MS45.2 is a project name, not a BMW or Siemens designation. Public project scope: original MS45.1 hardware with its factory CJ120 wideband controllers. Source available under a noncommercial license.
 
 ## Tuner
 
@@ -92,7 +92,7 @@ MS45.2 is a project name, not a BMW or Siemens designation.
 
 - VANOS for intake and exhaust, rest position is learned after every start
 - Two wideband sensors (Bosch LSU 4.2) with heater and control per bank
-- Lambda chip selectable: CJ120 (factory) or a retrofitted CJ125, see [CJ125 and MS45.0](#cj125-and-ms450)
+- Factory CJ120 wideband controller; Bosch LSU 4.2 only. Do not connect LSU 4.9.
 - Chip ID check: with the wrong selection the sensor stays off
 - Alternatively an external wideband controller, a narrowband sensor or lambda via CAN
 - Post-cat sensors with limited correction
@@ -206,12 +206,11 @@ MS45.2 is a project name, not a BMW or Siemens designation.
 | Ignition, injection, trigger wheels | ✅ | ✅ Model and emulator | ⬜ |
 | Start without the BMW program, saving to flash | ✅ | ✅ Model and emulator | ⬜ |
 | VANOS, e-throttle, lambda, knock, octane factor | ✅ | ✅ Model | ⬜ |
-| CJ125 instead of CJ120 | ✅ | ✅ Model based on the datasheet, emulator | ⬜ |
 | Rev-match, torque, cruise control | ✅ | ✅ Model | ⬜ |
 | Sport, boost, flex fuel | ✅ | ✅ Model | ⬜ |
 | CAN, cluster, gearbox | ✅ | ✅ Model | ⬜ |
 | Auxiliaries, protection, diagnosis, OBD | ✅ | ✅ Model | ⬜ |
-| MS45.2 Tuner | ✅ | ✅ Demo, started on Windows | ⬜ |
+| MS45.2 Tuner | ✅ | ✅ Demo; Windows runtime test to confirm | ⬜ |
 
 **Model** means the firmware runs on a PC against a simulated engine. **Emulator** means the finished machine code runs in an emulated PowerPC processor.
 
@@ -233,7 +232,6 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 **Still open**
 
-- CJ125 and MS45.0: inspect and measure the board, package, pinout and external components
 - Measure the levels of the ignition and injection outputs, the crank edge and some pin assignments
 - Check e-throttle, VANOS, lambda and knock with real components
 - Try the connection between tuner and ECU
@@ -241,7 +239,7 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 ## Try it
 
-**Without an ECU, in two minutes:** Download [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine.
+**Without an ECU – start with the demo:** Download [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. A Windows runtime test still needs confirmation; the ECU connection is untested.
 
 **On the bench,** only with a spare ECU and a BDM adapter:
 
@@ -255,23 +253,9 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 In detail, with test plan and target values: [guide](docs/Anleitung.html) (German, download it and open it in your browser).
 
-## CJ125 and MS45.0
-
-The CJ120 is hardly available any more. The tuner therefore also offers the CJ125, intended as a retrofit for an MS45.0, which has no wideband support from the factory.
-
-> [!WARNING]
-> Checked only against the datasheet, in the model and in the emulator. Neither a CJ125 nor an MS45.0 has been connected.
-
-- **Connect an LSU 4.2 only.** An LSU 4.9 would overheat, and the firmware cannot detect it.
-- **Pinout:** Very likely the same as the CJ120, but not proven. Package and components on the MS45.0 are open.
-- **BMW software:** It will probably reject the CJ125.
-- **MS45.0:** You need the external and internal flash of the same MS45.1 dump (0044570LO02S). The MS45.0's own dump cannot be used as a base.
-
-Details: [guide](docs/Anleitung.html), chapter 8 (German)
-
 ## Two paths
 
-| [BMW M54](docs/BMW.md) | [Your own engine](docs/Frei.md) |
+| [BMW M54](docs/en/BMW.md) | [Your own engine](docs/en/Frei.md) |
 |---|---|
 | 325i and 330i with MS45.1 | 1 to 6 cylinders, 8 and 12 experimental, car or motorcycle |
 | Enter the starting values yourself, tunes for M54B25 and M54B30 are not included | Tuner calculates cautious values for the first start |
@@ -298,7 +282,7 @@ Details: [guide](docs/Anleitung.html), chapter 8 (German)
 |---|---|
 | [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) | Tuner for Windows, ready to run, brings its own Python |
 | [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) | builds the flash image from your own dump, runs on your computer only |
-| [`docs/`](docs/) | [Guide](docs/Anleitung.html), [features](docs/Funktionen.md), [hardware](docs/Hardware.md), [comparison](docs/Vergleich.md) (German) |
+| [`docs/`](docs/) | [Guide (German)](docs/Anleitung.html), [features](#features), [hardware](docs/en/Hardware.md), [comparison](docs/en/Vergleich.md) |
 | [`firmware/`](firmware/) | Source code of the firmware (C) and the tuner (Python) |
 | [`tests/`](tests/) | Checks against model and emulator |
 

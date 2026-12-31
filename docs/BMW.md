@@ -2,7 +2,7 @@
 
 [← Startseite](../README.md) · [Frei anpassen](Frei.md)
 
-Für alle, die den Serienmotor und das Fahrzeugumfeld behalten und die Steuerung selbst in der Hand haben wollen. **Nichts davon ist am Fahrzeug erprobt.** Eine MS45.0 geht nur mit externem und internem Flash der MS45.1, siehe [Anleitung, Kapitel 8](Anleitung.html#cj125). Gestartet wurde das nie.
+Für alle, die den Serienmotor und das Fahrzeugumfeld behalten und die Steuerung selbst in der Hand haben wollen. **Nichts davon ist am Fahrzeug erprobt.**
 
 ## Start und Rückweg
 - Auf dem Gerät läuft nur die eigene Software. Den früheren Doppelstart mit Wahlsignal gibt es seit Version 21 nicht mehr, ein automatisches Zurückfallen auf die BMW-Software also auch nicht.
@@ -15,7 +15,7 @@ Für alle, die den Serienmotor und das Fahrzeugumfeld behalten und die Steuerung
 | Doppel-VANOS | Regelung mit Sollkennfeldern, Ruhelage wird gelernt |
 | E-Gas | Lageregler mit eigenen Vorschlagswerten, eigene Überwachung |
 | HFM | Kennlinien für fünf Bosch-Sensoren nach Datenblatt. Die Kennlinie des M54-Sensors ist nicht enthalten und muss gemessen werden |
-| 2 × Breitband | über die Bausteine CJ120 auf der Platine, nach Umbau auch CJ125. Nur LSU 4.2 |
+| 2 × Breitband | über die Bausteine CJ120 auf der Platine. Nur LSU 4.2 |
 | Klopfen, Oktanfaktor | zwei Verfahren wählbar, Werte sind Vorschläge, ab Werk aus. Reihenfolge zum Einschalten: [Anleitung](Anleitung.html#klopf) |
 | Rev-Match | Zwischengas beim Runterschalten, nur mit E-Gas, ab Werk aus |
 | Thermostat | Ansteuerung am Serienpin |

@@ -1,0 +1,1815 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="MS45.2 experimental standalone engine management: documentation, tuner, development and hardware."><title>MS45.2 Wiki</title><script>/* Pick the primary browser language unless the visitor has explicitly chosen one. */
+function chooseWikiLanguage(browserLanguage, stored, requested) {
+  const valid = value => value === 'de' || value === 'en';
+  if (valid(requested)) return requested;
+  if (valid(stored)) return stored;
+  return /^de(?:[-_]|$)/i.test(browserLanguage || '') ? 'de' : 'en';
+}
+(() => {
+  let stored = null;
+  try { stored = localStorage.getItem('ms45-wiki-language'); } catch (_) {}
+  const requested = new URLSearchParams(location.search).get('lang');
+  document.documentElement.lang = chooseWikiLanguage(navigator.language || (navigator.languages || [])[0], stored, requested);
+})();
+</script><style>:root{color-scheme:light;--bg:#eef2f5;--paper:#fff;--ink:#172a38;--muted:#526874;--nav:#0d1925;--navtext:#adbfcb;--line:#dbe4e9;--cyan:#007f9f;--bright:#4de0ff;--header:64px;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}button,input{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #009fbe;outline-offset:3px}
+.top{height:var(--header);position:sticky;top:0;z-index:10;background:#09131f;color:#eef8ff;display:flex;align-items:center;padding:0 26px;gap:26px;border-bottom:1px solid #2e4657}.wordmark{font-size:25px;font-weight:850;font-style:italic;letter-spacing:-1.6px;color:#f1f8fe;white-space:nowrap}.wordmark span{color:#36d4ff}.wordmark small{font-size:12px;letter-spacing:1px;color:#8da6b6;font-style:normal;margin-left:10px;font-weight:600}.search{position:relative;max-width:580px;flex:1;margin:0 auto}.search input{width:100%;border:1px solid #405669;border-radius:7px;background:#172b3b;color:white;padding:10px 49px 10px 17px;font-size:14px}.search input::placeholder{color:#a7bac7}.key{position:absolute;right:13px;top:9px;color:#a8bac7;border:1px solid #506477;border-radius:4px;padding:0 8px;font-size:13px}.top .git{color:#c7d7e1;font-size:13px;white-space:nowrap}.menu{display:none;background:transparent;border:1px solid #5b778a;color:white;padding:6px 12px;border-radius:5px}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr) 210px;max-width:1760px;margin:auto;min-height:calc(100vh - var(--header));align-items:start}.sidebar{background:#122231;position:sticky;top:var(--header);min-height:calc(100vh - var(--header));max-height:calc(100vh - var(--header));overflow:auto;padding:26px 13px;color:var(--navtext)}.sidebar h2{color:#7b99af;font-size:10px;letter-spacing:1.7px;text-transform:uppercase;font-weight:750;margin:24px 12px 7px}.sidebar h2:first-child{margin-top:0}.sidebar a{display:block;color:#cad9e3;padding:8px 12px;border-radius:5px;line-height:1.4;font-size:14px;border-left:3px solid transparent}.sidebar a:hover{background:#1b3447;text-decoration:none}.sidebar a.active{background:#1c3d50;color:#6ce4ff;border-left-color:#42d7ff;font-weight:650}.sidebar .sidebar-note{font-size:11px;padding:12px;color:#92a8b7;border-top:1px solid #304554;margin-top:24px}.workspace{min-width:0;padding:24px 26px 48px}.article{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:28px 32px 32px;min-width:0}.article[hidden]{display:none}.breadcrumb{font-size:12px;font-weight:600;color:#69818d;margin:0 0 15px}.breadcrumb a{color:#3f6677}.article h1{font-size:clamp(28px,3vw,39px);line-height:1.15;letter-spacing:-1px;margin:0 0 21px}.article h2{font-size:23px;margin:32px 0 13px;letter-spacing:-.4px;border-bottom:1px solid var(--line);padding-bottom:8px}.article h3{font-size:18px;margin:24px 0 10px}.article p{margin:10px 0 15px}.article li{margin:4px 0}.article pre{padding:16px;background:#102231;color:#e3f0f8;border-radius:6px;overflow:auto;line-height:1.5}.article code{font-family:Consolas,ui-monospace,monospace;font-size:.92em}.article p code,.article td code{background:#e8f0f4;padding:2px 4px;border-radius:3px}.article blockquote,.warning{background:#fff7e6;border-left:4px solid #c08014;color:#68471b;padding:12px 16px;margin:18px 0;border-radius:5px}.warning p{margin:0}.article table{border-collapse:collapse;font-size:13px;width:100%;margin:12px 0 20px;line-height:1.45}.article th{background:#e8f0f5;text-align:left;color:#29495d}.article td,.article th{padding:10px 12px;border:1px solid #d6e0e5;vertical-align:top}.table-wrap{overflow:auto;max-width:100%}.article table tr:nth-child(even) td{background:#f8fafb}
+.hero{background:#050b13;border-radius:9px;overflow:hidden;margin:-4px 0 20px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;border:1px solid #213a4b}.hero img{display:block;width:100%;height:auto}.hero-copy{padding:24px 24px 24px 10px;color:#eaf5fc}.hero-copy h1{font-size:clamp(26px,3vw,40px);margin:7px 0 12px;letter-spacing:-1px}.hero-copy p{font-size:13px;color:#bfced9;margin:6px 0 17px}.eyebrow{font-size:10px;font-weight:750;letter-spacing:1.7px;text-transform:uppercase;color:#50dbff}.hero a{display:inline-block;background:#27c3e3;color:#082330;font-weight:750;padding:9px 14px;border-radius:5px;font-size:13px}.hero a:hover{background:#75e7ff;text-decoration:none}.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.topic{border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0;background:#f9fbfc}.topic h3{font-size:16px;margin:0 0 6px;color:#183748}.topic p{font-size:13px;color:var(--muted);margin:0 0 9px}.topic a{font-size:13px;font-weight:650;display:block;padding:4px 0}.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.projects a{display:block;color:#304d5e;font-weight:600;font-size:13px}.projects img,.features img{display:block;width:100%;height:auto;border-radius:8px;transition:opacity .15s}.projects img:hover,.features img:hover{opacity:.8}.projects span{display:block;padding:6px 2px 11px}.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pagefooter{color:#6b808d;font-size:12px;padding:15px 3px}.toc{position:sticky;top:calc(var(--header) + 25px);padding:24px 16px 12px 0;color:#526b7a;font-size:13px;max-height:calc(100vh - 100px);overflow:auto}.toc strong{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:12px}.toc a{display:block;padding:5px 0 5px 11px;border-left:1px solid #bfccd4;color:#516c7b;line-height:1.35}.toc a:hover{color:var(--cyan);border-color:var(--cyan)}.search-results{position:absolute;top:calc(100% + 8px);left:0;right:0;background:white;box-shadow:0 10px 28px #0003;border:1px solid var(--line);border-radius:7px;color:var(--ink);max-height:70vh;overflow:auto;padding:6px}.search-results[hidden]{display:none}.search-results a{display:block;padding:10px 12px;border-bottom:1px solid var(--line);color:#152f40}.search-results a:hover{background:#e7f2f6;text-decoration:none}.search-results small{display:block;color:#617887;font-size:12px}.search-results p{padding:10px;margin:0;color:#617887}
+@media(max-width:1300px){.layout{grid-template-columns:220px minmax(0,1fr)}.toc{display:none}.workspace{padding:20px}.article{padding:25px}}@media(max-width:850px){.top{gap:12px;padding:0 14px}.wordmark{font-size:22px}.wordmark small,.top .git,.key{display:none}.menu{display:block}.search input{padding:8px 10px}.layout{display:block}.sidebar{display:none;position:fixed;left:0;top:var(--header);bottom:0;width:min(280px,86vw);max-height:none;z-index:9;box-shadow:7px 0 30px #0003}.sidebar.open{display:block}.workspace{padding:14px}.article{padding:20px}.hero{grid-template-columns:1fr}.hero-copy{padding:16px 20px 24px}.hero img{max-height:320px;object-fit:contain}.article h1{font-size:28px}.features{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.article{padding:14px}.topics{grid-template-columns:1fr}.workspace{padding:8px}.article h2{font-size:21px}.projects span{font-size:12px}.top{gap:9px;padding:0 10px}.menu{padding:5px 8px}.wordmark{font-size:20px}.search input{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* Only the chosen language is displayed; both are included for offline use. */
+html[lang="de"] .language-view[data-lang="en"],html[lang="en"] .language-view[data-lang="de"]{display:none}
+.languages{display:flex;align-items:center;gap:2px;white-space:nowrap;flex-shrink:0;border:1px solid #405669;border-radius:6px;padding:2px}
+.languages button{color:#afc5d3;background:transparent;border:0;border-radius:4px;padding:4px 8px;font-size:12px;font-weight:650;line-height:1.4}
+.languages button[aria-pressed="true"],html[lang="de"] .languages button[data-set-lang="de"],html[lang="en"] .languages button[data-set-lang="en"]{background:#1b4052;color:#75e8ff}
+@media(max-width:500px){.languages button{padding:4px 5px;font-size:11px}.wordmark{font-size:19px}.top .search{min-width:0}.top{gap:7px}.top .menu{font-size:12px}}
+.article img{max-width:100%;height:auto}.article details{border:1px solid var(--line);border-radius:8px;margin:9px 0;padding:12px 15px;background:#fafcfd}.article summary{cursor:pointer;color:#18445b}.hero.full{display:block}.hero.full img{width:100%;max-height:none;object-fit:contain}.hero.full .hero-copy{padding:18px 24px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.hero.full .hero-copy h1{font-size:clamp(23px,3vw,34px);margin:0}.hero.full .hero-copy p{margin:5px 0 0}.cta{display:inline-block;background:#007f9f;color:white;font-weight:650;padding:9px 15px;border-radius:6px;margin:4px 5px 4px 0}.cta:hover{background:#005e75;color:white;text-decoration:none}.tuner-shot{border:1px solid var(--line);border-radius:8px;display:block;width:100%}.article table img{display:block;margin:auto}.facts{font-size:13px;font-weight:600;color:#526874;display:flex;flex-wrap:wrap;gap:9px 14px;margin:14px 0}.facts span{background:#edf5f8;border-radius:4px;padding:4px 8px}.article .table-wrap table{min-width:420px}.article .table-wrap table td img{max-width:100%}.article .table-wrap:has(img) table{min-width:0}
+</style></head><body><div class="language-view" data-lang="de" lang="de"><header class="top"><button class="menu" aria-label="Navigation öffnen" aria-expanded="false">Menü</button><a class="wordmark" href="#home">MS45.<span>2</span><small>WIKI</small></a><div class="search"><input type="search" placeholder="Dokumentation durchsuchen…" aria-label="Dokumentation durchsuchen"><span class="key">/</span><div class="search-results" hidden></div></div><div class="languages" role="group" aria-label="Sprache"><button data-set-lang="de" lang="de">DE</button><button data-set-lang="en" lang="en">EN</button></div><a class="git" href="https://github.com/DanielF1978/MS45.2">GitHub ↗</a></header><div class="layout"><aside class="sidebar"><nav aria-label="Wiki"><h2>Einstieg</h2><a href="#home" data-page="home">Übersicht</a><a href="#tuner" data-page="tuner">Tuner</a><a href="#ausprobieren" data-page="ausprobieren">Demo & Werkbank</a><a href="#bmw" data-page="bmw">BMW & M54</a><a href="#frei" data-page="frei">Andere Motoren</a><h2>Technik</h2><a href="#funktionen" data-page="funktionen">Funktionen</a><a href="#hardware" data-page="hardware">Hardware & Pinbelegung</a><a href="#aufbau" data-page="aufbau">Architektur</a><a href="#vergleich" data-page="vergleich">ECU-Vergleich</a><h2>Entwicklung</h2><a href="#stand" data-page="stand">Entwicklungsstand</a><a href="#fahrplan" data-page="fahrplan">Fahrplan</a><a href="#mitarbeiten" data-page="mitarbeiten">Mitarbeiten</a><a href="#support" data-page="support">Kaffeekasse</a><a href="#lizenz" data-page="lizenz">Lizenz</a></nav><p class="sidebar-note">Experimentelle Firmware · Hardwaretests ausstehend</p></aside><main class="workspace"><article class="article" data-page="home" data-title="Übersicht"><div class="breadcrumb"><a href="#home">Wiki</a> / Übersicht</div><section class="hero full"><img src="assets/evolution.svg" alt="MS45.1 → MS45.2 · Universal Programmable Engine Management"><div class="hero-copy"><div><h1>OEM hardware. Your engine.</h1><p>Freiprogrammierbare Motorsteuerung auf Basis der Siemens MS45.1.</p></div><a href="#tuner">Tuner entdecken →</a></div></section><div class="warning"><p><strong>Experimentell – keine Hardwarevalidierung.</strong> Nur Modell und Emulator; keine erprobte Motorabstimmung. Nicht für den Straßenverkehr. <a href="https://github.com/DanielF1978/MS45.2/blob/main/HAFTUNG.md">Haftung & Einsatz</a></p></div><p>Die MS45.1 aus dem E46 bringt mit, was ein freies Steuergerät braucht: 32-Bit-Prozessor, je sechs Zünd- und Einspritzendstufen, Breitbandsonden, Klopfbaustein, E-Gas und zwei CAN-Busse. <strong>MS45.2</strong> ersetzt das BMW-Programm durch eine eigene, in C geschriebene Firmware. Eingestellt wird sie mit einem eigenen Programm am PC, ohne Programmierkenntnisse.</p>
+<p>MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfang: unveränderte MS45.1-Hardware mit serienmäßigen CJ120-Breitbandbausteinen. Der Quellcode steht unter einer nichtkommerziellen Lizenz.</p>
+<h2 id="de-home-s1" data-anchor="s1">Der Tuner</h2><a href="#tuner"><img class="tuner-shot" src="assets/tuner-3d.png" alt="MS45.2 Tuner – 3D map"></a><p><a class="cta" href="#tuner">Screenshots & Bedienung →</a><a href="#ausprobieren">Demo ausprobieren →</a></p><h2 id="de-home-s2" data-anchor="s2">Version 29 auf einen Blick</h2><p class="facts"><span>515 Einstellungen</span><span>154 Messwerte</span><span>27 Zündfolgen</span><span>49 DTC</span><span>1191 gemeldete Prüfungen</span></p><h2 id="de-home-s3" data-anchor="s3">Dein nächstes Projekt</h2><p>Ideen für künftige Experimente, keine erprobten Umbauten.</p><div class="projects"><a href="#bmw"><img src="assets/presentation/project-turbo.svg" alt="M54-Turbo-Konzept"><span>M54-Turbo-Konzept</span></a><a href="#frei"><img src="assets/presentation/project-swap.svg" alt="Individuelle Motorumbauten"><span>Individuelle Motorumbauten</span></a><a href="#funktionen"><img src="assets/presentation/project-race.svg" alt="Motorsport-Konzepte"><span>Motorsport-Konzepte</span></a><a href="#stand"><img src="assets/presentation/project-bench.svg" alt="Firmware & Messaufbau"><span>Firmware & Messaufbau</span></a></div><h2 id="de-home-s4" data-anchor="s4">Firmware entdecken</h2><div class="features"><a href="#funktionen"><img src="assets/presentation/feature-trigger.svg" alt="trigger"></a><a href="#funktionen"><img src="assets/presentation/feature-boost.svg" alt="boost"></a><a href="#funktionen"><img src="assets/presentation/feature-launch.svg" alt="launch"></a><a href="#funktionen"><img src="assets/presentation/feature-flex.svg" alt="flex"></a><a href="#funktionen"><img src="assets/presentation/feature-can.svg" alt="can"></a><a href="#funktionen"><img src="assets/presentation/feature-tuning.svg" alt="tuning"></a></div><p><a href="#funktionen">Alle Funktionen →</a></p></article><article class="article" data-page="tuner" data-title="Tuner" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Tuner</div><h1>Tuner</h1><p align="center"><img src="assets/tuner-3d.png" alt="MS45.2 Tuner mit Zündkennfeld in 3D, Messwerten und Graph-Log" width="100%"></p>
+
+<div class="table-wrap"><table>
+<tr>
+<td width="50%"><img src="assets/tuner-assistent.png" alt="Assistent Motor einrichten mit Auswahl der Zündfolge"></td>
+<td width="50%"><img src="assets/tuner-checkliste.png" alt="Checkliste vor dem ersten Start"></td>
+</tr>
+<tr>
+<td><b>Assistent „Motor einrichten“</b><br>In 7 Schritten zur Grundkonfiguration, auch für eigene Motoren.</td>
+<td><b>Checkliste vor dem ersten Start</b><br>Was gemessen sein muss, bevor Spulen und Düsen angeschlossen werden.</td>
+</tr>
+</table></div>
+
+<ul>
+<li><strong>Drei Level:</strong> Anfänger, Pro und Experte zeigen 111, 297 oder alle 515 Einstellungen.</li>
+<li><strong>Erklärt sich selbst:</strong> Zu jeder Einstellung gibt es Hilfe, zulässige Grenzen und die Herkunft des Werts.</li>
+<li><strong>Deutsch und Englisch,</strong> jederzeit umschaltbar.</li>
+<li><strong>Kennfelder</strong> als Tabelle und in 3D, Graph-Log, CSV-Export, Rückgängig, Autotune.</li>
+<li><strong>Windows-Paket ohne Installation,</strong> mit Demomodus ohne Steuergerät.</li>
+</ul>
+</article><article class="article" data-page="funktionen" data-title="Funktionen" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Funktionen</div><h1>Funktionen</h1><div class="table-wrap"><table>
+<tr><td width="50%"><b>1 bis 6, 8 und 12 Zylinder</b><br>Bis 6 mit eigener Zündung und Einspritzung je Zylinder. 8 und 12 experimentell, zwei Zylinder je Ausgang. 27 Zündfolgen, auch V2 oder Crossplane</td><td width="50%"><b>Luftmasse, MAP oder Alpha-N</b><br>umschaltbar und mischbar, 5 Bosch-Luftmassenmesser hinterlegt</td></tr>
+<tr><td width="50%"><b>Doppel-VANOS</b><br>Einlass und Auslass mit eigenem Sollkennfeld</td><td width="50%"><b>E-Gas und Rev-Match</b><br>Zwischengas beim Runterschalten, Tempomat, Momentenführung</td></tr>
+<tr><td width="50%"><b>Lambda und Klopfen</b><br>zwei Breitbandsonden, Klopfregelung je Zylinder, lernender Oktanfaktor</td><td width="50%"><b>Ladedruck und Flex Fuel</b><br>Regelung je Gang, Ethanolanteil per Sensor</td></tr>
+<tr><td width="50%"><b>Launch, Flatshift, Traktion</b><br>dazu Pit Limiter, Anti-Lag und zweites Zündkennfeld</td><td width="50%"><b>CAN, frei belegbar</b><br>zwei Busse, 16 Botschaften, 72 Signale, 9 Getriebevorlagen</td></tr>
+</table></div>
+
+<p><sub>Die meisten Zusatzfunktionen sind ab Werk aus und werden einzeln eingeschaltet.</sub></p>
+<h3 id="de-funktionen-s1" data-anchor="s1">Alle Funktionen</h3>
+<details open>
+<summary><b>Motor, Zündung und Einspritzung</b></summary>
+
+<ul>
+<li>1 bis 6 Zylinder mit eigenem Zünd- und Einspritzausgang, davon hat die MS45.1 je sechs</li>
+<li>8 und 12 Zylinder mit zwei Zylindern je Ausgang: Wasted Spark mit Doppelfunkenspulen, Einspritzung paarweise (experimentell)</li>
+<li>27 Zündfolgen mit Beispielmotoren, dazu freie Eingabe von Zündfolge und Zündabständen</li>
+<li>Geberräder 12-1, 24-1, 36-1, 36-2 und 60-2 geprüft, andere mit einer Lücke einstellbar</li>
+<li>Sequentiell mit Nockengeber, ohne ihn Wasted Spark</li>
+<li>Zwei Zündkennfelder 20 × 16, Füllungskennfelder 12 × 12, Lambda-Sollwert 8 × 8</li>
+<li>Einspritzmenge aus Düsendurchfluss, Kraftstoffdruck, Kraftstoffsorte und Wunsch-Lambda</li>
+<li>Anlassen, Warmlauf, Nachstart, Beschleunigungsanreicherung oder Wandfilmmodell</li>
+<li>Schubabschaltung mit Verzögerung und Anfettung danach</li>
+<li>Ladezeit und Düsentotzeit über Batteriespannung</li>
+<li>Menge und Zündwinkel je Zylinder trimmbar, Mehrfachzündung bei niedriger Drehzahl</li>
+<li>Drehzahlgrenze über Kraftstoff, Zündung oder beides, hart oder weich, bei kaltem Motor und je Gang</li>
+<li>Fester Zündwinkel zum Abblitzen</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Last und Sensoren</b></summary>
+
+<ul>
+<li>Luftmassenmesser, MAP-Sensor (Speed Density) oder Alpha-N</li>
+<li>Zweite Lastquelle über der Drehzahl beimischbar, Ersatz bei Ausfall</li>
+<li>Saugrohrmodell mit laufendem Abgleich auf den Luftmassenmesser</li>
+<li>Kennlinien für fünf Bosch HFM5 nach Datenblatt, eigene Kennlinie möglich</li>
+<li>Höhenkorrektur über den Umgebungsdruck</li>
+<li>Frequenzeingang für Ethanolsensor oder Geschwindigkeit</li>
+</ul>
+</details>
+
+<details>
+<summary><b>VANOS, Lambda und Klopfen</b></summary>
+
+<ul>
+<li>VANOS für Einlass und Auslass, Ruhelage wird nach jedem Start gelernt</li>
+<li>Zwei Breitbandsonden (Bosch LSU 4.2) mit Heizung und Regelung je Bank</li>
+<li>Serienmäßiger CJ120-Breitbandbaustein; nur Bosch LSU 4.2. Keine LSU 4.9 anschließen.</li>
+<li>Prüfung der Bausteinkennung: Bei falscher Auswahl bleibt die Sonde aus</li>
+<li>Alternativ fertiger Breitbandregler, Sprungsonde oder Lambda über CAN</li>
+<li>Nachkatsonden mit begrenzter Korrektur</li>
+<li>Test auf vertauschte Lambdasonden</li>
+<li>Klopfregelung mit Schwellenkennfeld, Messfenster über der Drehzahl und Verfahren wie in der Serie, je Zylinder mit Nockengeber, sonst je Zylinderpaar</li>
+<li>Vorbeugende Zündrücknahme beim Gasstoß</li>
+<li>Oktanfaktor zwischen 91- und 98-Oktan-Kennfeld, lernend, nach dem Tanken oder von Hand zurücksetzbar</li>
+<li>Gemisch- und Leerlaufadaption, Klopfadaption grob oder fein mit Lernwert je Zylinder</li>
+</ul>
+</details>
+
+<details>
+<summary><b>E-Gas, Moment und Rev-Match</b></summary>
+
+<ul>
+<li>Lageregler mit zwei Pedalgebern und zwei Klappenpotis, Notlauf und Bremsvorrang</li>
+<li>Rev-Match: Zwischengas beim Runterschalten, ausgelöst durch Bremse oder Pedaltipp, auch nur mitlesend</li>
+<li>Momentenmodell aus der Luftmasse, momentengeführte Laststeuerung</li>
+<li>Momentenüberwachung im selben Prozessor. Sie ersetzt das Sicherheitskonzept der Serie nicht</li>
+<li>Tempomat und Höchstgeschwindigkeit</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Leerlauf und Fahrbarkeit</b></summary>
+
+<ul>
+<li>Leerlauf gesteuert oder geregelt, mit PWM-Steller, Schrittmotor oder über das E-Gas</li>
+<li>Anhebung für Klima, schwache Batterie, Fahrstufe ¹ und Katheizen</li>
+<li>Anfahrhilfe bei getretener Kupplung</li>
+<li>Zündwinkelregler, Momentenreserve und Schubluft</li>
+<li>Antiruckel und Lastschlagdämpfung</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Sport, Ladedruck und Flex Fuel</b></summary>
+
+<ul>
+<li>Launch Control, Flatshift und Pit Limiter</li>
+<li>Traktionskontrolle über vier Raddrehzahlen vom CAN</li>
+<li>Anti-Lag mit Zeit- und Temperaturgrenzen</li>
+<li>Umschaltung auf zweites Zündkennfeld mit eigener Drehzahlgrenze und eigenem Ladedruck</li>
+<li>Ladedruckregelung mit Vorsteuerung, Sollwert je Gang und Überdruckabschaltung</li>
+<li>Flex Fuel: Menge, Zündung, Start, Warmlauf und Ladedruck nach Ethanolanteil</li>
+<li>Gangerkennung und Schaltlampe</li>
+</ul>
+</details>
+
+<details>
+<summary><b>CAN und Getriebe</b></summary>
+
+<ul>
+<li>Zwei CAN-Busse, 125 bis 1000 kbit/s, 11- und 29-Bit-Kennungen, Zähler und Prüfsummen</li>
+<li>Vorlage für das E46-Kombi, Drehzahl- und Öltemperaturleuchten des M3-Kombis ¹</li>
+<li>Momenteneingriff: GM 5L40E, ZF 5HP, ZF 6HP, BMW SSG</li>
+<li>Zwischengas auf Anforderung des Getriebes: SSG, 5HP mit SMG-Simulation, 6HP (BN2000), VW DSG DQ250 (PQ35/PQ46)</li>
+<li>DKG bisher nur Anzeige, 8HP nur als Grundgerüst ohne Eingriff</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Nebenaggregate der Serie</b></summary>
+
+<ul>
+<li>Anlasser mit Startautomatik, Klimakompressor, Lüfter mit Nachlauf, Kühlerluftklappe, E-Box-Lüfter</li>
+<li>Tankentlüftung, Sekundärluft, Katheizen, E-Thermostat</li>
+<li>Kraftstoffpumpe über Relais oder PWM</li>
+<li>Lichtmaschine über BSD, Ölstandsgeber, Lenkradtasten, Drehzahlmesser</li>
+<li>Eigene Startfreigabe über Schalter oder CAN. Die EWS ist bewusst nicht nachgebaut</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Freie Ein- und Ausgänge</b></summary>
+
+<ul>
+<li>Sechs frei programmierbare Ausgänge mit Bedingungen, Hysterese, Verzögerung und PWM</li>
+<li>Auf Wunsch mit Wirkung auf Zündwinkel und Menge, zum Beispiel für Wassereinspritzung</li>
+<li>Drei weitere Schaltausgänge für Abgasklappe oder Schaltsaugrohr</li>
+<li>14 Schalterfunktionen, je über Pin, Analogeingang, Lenkradtaste oder CAN</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Motorschutz und Diagnose</b></summary>
+
+<ul>
+<li>Magerabschaltung, Öldruck- und Öltemperaturschutz, Rücknahme bei heißer Ansaugluft</li>
+<li>Abgastemperaturmodell mit Anfettung zum Bauteilschutz</li>
+<li>Aussetzererkennung je Zylinder, mit Schlechtwegerkennung und Pause bei leerem Tank</li>
+<li>Katalysatorprüfung und Plausibilitätsprüfungen für Sensoren, Schalter, CAN und Endstufen</li>
+<li>Fehlerspeicher mit 49 Fehlercodes, Motorkontrollleuchte mit Fahrzyklen</li>
+<li>OBD über K-Line: Dienste 01 bis 07 und 09 mit Fahrgestellnummer</li>
+<li>Stellgliedtest bei stehendem Motor</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Speichern und Daten</b></summary>
+
+<ul>
+<li>Ganze Motorkonfigurationen laden und speichern, eigene Motoren als Vorlage merken</li>
+<li>Speicher im Flash mit Platz für 35 Stände nacheinander. Bricht das Speichern ab, gilt der vorige</li>
+<li>Prüfung jeder Datei auf Version, Länge und Grenzen vor dem Schreiben</li>
+<li>Live-Werte und Verstellen im Betrieb über K-Line</li>
+<li>Log-Datei für TunerPro, dort noch nicht ausprobiert</li>
+</ul>
+</details>
+
+<p><sub>¹ Eingebaut, aber noch ohne eigenen Test.</sub></p>
+</article><article class="article" data-page="stand" data-title="Entwicklungsstand" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Entwicklungsstand</div><h1>Entwicklungsstand</h1><p><strong>Version 29</strong> vom 31.12.2026. Neuerungen: <a href="https://github.com/DanielF1978/MS45.2/blob/main/CHANGELOG.md">Änderungen</a></p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Baustein</th>
+<th style="text-align: center;">Umgesetzt</th>
+<th style="text-align: center;">Simuliert geprüft</th>
+<th style="text-align: center;">Am Steuergerät</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Zündung, Einspritzung, Geberräder</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Modell und Emulator</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="even">
+<td>Start ohne BMW-Programm, Speichern im Flash</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Modell und Emulator</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="odd">
+<td>VANOS, E-Gas, Lambda, Klopfen, Oktanfaktor</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Modell</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="even">
+<td>Rev-Match, Moment, Tempomat</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Modell</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="odd">
+<td>Sport, Ladedruck, Flex Fuel</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Modell</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="even">
+<td>CAN, Kombi, Getriebe</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Modell</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="odd">
+<td>Nebenaggregate, Schutz, Diagnose, OBD</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Modell</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="even">
+<td>MS45.2 Tuner</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Demo; Windows-Laufzeittest zu bestätigen</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Modell</strong> heißt: Die Firmware läuft am PC gegen einen gerechneten Motor. <strong>Emulator</strong> heißt: Der fertige Maschinencode läuft in einem nachgebildeten PowerPC-Prozessor.</p>
+<details>
+<summary><b>Laufzeit im Emulator</b></summary>
+
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Fall</th>
+<th style="text-align: center;">3000/min</th>
+<th style="text-align: center;">7000/min</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>6 Zylinder, 60-2, Grundeinstellung</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+<tr class="even">
+<td>6 Zylinder, 60-2, viele Funktionen zugleich</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+<tr class="odd">
+<td>dazu Serienfunktionen und Diagnosen</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+<tr class="even">
+<td>4 Zylinder, 36-1, viele Funktionen zugleich</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">99,6 %</td>
+</tr>
+<tr class="odd">
+<td>8 und 12 Zylinder, experimentell</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+<tr class="even">
+<td>Klopfregelung und Oktanfaktor aktiv</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicherzeiten sind angenommen und am Gerät noch nicht gemessen. Mit vielen Funktionen zugleich laufen die langsamen Regler bei 7000/min nur noch mit 50 bis 81 % ihres Takts.</p>
+</details>
+
+<p><strong>Noch offen</strong></p>
+<ul>
+<li>Pegel der Zünd- und Einspritzausgänge, Kurbelflanke und einige Pinzuordnungen messen</li>
+<li>E-Gas, VANOS, Lambda und Klopfen an echten Bauteilen prüfen</li>
+<li>Verbindung zwischen Tuner und Steuergerät ausprobieren</li>
+<li>Alle Startwerte am Motor abstimmen</li>
+</ul>
+</article><article class="article" data-page="ausprobieren" data-title="Demo &amp; Werkbank" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Demo &amp; Werkbank</div><h1>Demo & Werkbank</h1><p><strong>Ohne Steuergerät – zuerst die Demo:</strong> <a href="MS45.2_Tuner_Windows.zip" download><code>MS45.2_Tuner_Windows.zip</code></a> herunterladen, ganz entpacken und <code>Tuner_Demo_starten.bat</code> doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Der Windows-Laufzeittest ist noch zu bestätigen; die ECU-Verbindung ist ungeprüft.</p>
+<p><strong>Auf der Werkbank,</strong> nur mit Ersatzgerät und BDM-Adapter:</p>
+<ol type="1">
+<li>Externen Flash, MPC-Flash und EEPROM per BDM sichern.</li>
+<li><a href="MS45.2_Abbild_bauen.html"><code>MS45.2_Abbild_bauen.html</code></a> herunterladen, im Browser öffnen und den eigenen Dump wählen (Stand 0044570LO02S). Die Seite baut das Abbild auf deinem Rechner, es wird nichts hochgeladen.</li>
+<li>Abbild per BDM schreiben. Über K-Line geht das erste Aufspielen nicht.</li>
+<li>Im Tuner den Assistenten (<strong>F4</strong>) und danach die Checkliste (<strong>F3</strong>) durchgehen.</li>
+</ol>
+<blockquote>
+<p><strong>Achtung</strong></p>
+<p>Keine Zündspulen anschließen, bevor die Pegel am Oszilloskop gemessen sind. Falsch gepolt stehen sie dauernd unter Strom.</p>
+</blockquote>
+<p>Ausführlich, mit Prüfplan und Sollwerten: <a href="docs/Anleitung.html">Anleitung</a> (herunterladen und im Browser öffnen).</p>
+</article><article class="article" data-page="wege" data-title="Zwei Wege" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Zwei Wege</div><h1>Zwei Wege</h1><div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><a href="#bmw">BMW M54</a></th>
+<th><a href="#frei">Eigener Motor</a></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>325i und 330i mit MS45.1</td>
+<td>1 bis 6 Zylinder, 8 und 12 experimentell, Auto oder Motorrad</td>
+</tr>
+<tr class="even">
+<td>Startwerte selbst eingeben, Abstimmungen für M54B25 und M54B30 sind nicht enthalten</td>
+<td>Tuner rechnet vorsichtige Startwerte zum ersten Anlassen</td>
+</tr>
+<tr class="odd">
+<td>VANOS, E-Gas, Kombi und Getriebe über CAN</td>
+<td>Geber, Ausgänge, Sensoren und Schalter frei zuordnen</td>
+</tr>
+</tbody>
+</table></div>
+</article><article class="article" data-page="aufbau" data-title="Architektur" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Architektur</div><h1>Architektur</h1><p align="center"><img src="assets/aufbau.svg" alt="Aufbau: Sensoren und Schalter gehen in die MS45.2-Firmware, diese steuert Zündung, Einspritzung und Aggregate; CAN zum Fahrzeug, K-Line zum Tuner" width="100%"></p>
+</article><article class="article" data-page="fahrplan" data-title="Fahrplan" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Fahrplan</div><h1>Fahrplan</h1><ul class="task-list">
+<li><p><label><input type="checkbox" checked="" />Eigener Motorkern, Treiber und Start ohne BMW-Programm</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Funktionen der MS45.1 mit eigenen Verfahren nachgebaut</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Sportfunktionen, Rev-Match und freie Motorauswahl</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Tuner mit Assistent, Checkliste und Demo, Deutsch und Englisch</label></p></li>
+<li><p><label><input type="checkbox" />Werkbank: Ersatzgerät mit Geberrad und Oszilloskop, ohne Spulen und Düsen</label></p></li>
+<li><p><label><input type="checkbox" />Erster Motorlauf</label></p></li>
+<li><p><label><input type="checkbox" />Abstimmung am Motor</label></p></li>
+<li><p><label><input type="checkbox" />Getriebe und CAN am Fahrzeug</label></p></li>
+</ul>
+</article><article class="article" data-page="mitarbeiten" data-title="Mitarbeiten" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Mitarbeiten</div><h1>Mitarbeiten</h1><div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Ordner</th>
+<th>Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="MS45.2_Tuner_Windows.zip" download><code>MS45.2_Tuner_Windows.zip</code></a></td>
+<td>Tuner für Windows, startfertig, mit eigenem Python</td>
+</tr>
+<tr class="even">
+<td><a href="MS45.2_Abbild_bauen.html"><code>MS45.2_Abbild_bauen.html</code></a></td>
+<td>baut aus dem eigenen Dump das Flashabbild, läuft nur auf deinem Rechner</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/DanielF1978/MS45.2/tree/main/docs"><code>docs/</code></a></td>
+<td><a href="docs/Anleitung.html">Anleitung</a>, <a href="#funktionen">Funktionen</a>, <a href="#hardware">Hardware</a>, <a href="#vergleich">Vergleich</a></td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/DanielF1978/MS45.2/tree/main/firmware"><code>firmware/</code></a></td>
+<td>Quellcode der Firmware (C) und des Tuners (Python)</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/DanielF1978/MS45.2/tree/main/tests"><code>tests/</code></a></td>
+<td>Prüfungen gegen Modell und Emulator</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="sh"><code>sh firmware/absichern.sh      # alles bauen, Größen, Version und Grenzen prüfen
+sh tests/alle_tests.sh        # alle Tests, einzelne: sh tests/alle_tests.sh can klopf</code></pre>
+<p>Gebaut wird unter Linux oder WSL mit <code>gcc</code>, <code>clang</code>, <code>lld</code>, <code>llvm</code> und Python 3, für den Emulator zusätzlich <code>unicorn</code>.</p>
+<p>Wer das BMW-Programm behalten und erweitern will, findet das passende Projekt unter <a href="https://github.com/DanielF1978/MS45X">MS45X</a>.</p>
+<hr />
+</article><article class="article" data-page="support" data-title="Kaffeekasse" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Kaffeekasse</div><h1>Kaffeekasse</h1><p>Wenn dir das Projekt hilft, kannst du freiwillig etwas in die Kaffeekasse geben: <a href="https://paypal.me/DanielF1978">paypal.me/DanielF1978</a>. Es gibt dafür keine Gegenleistung und keine Spendenquittung.</p>
+</article><article class="article" data-page="lizenz" data-title="Lizenz" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Lizenz</div><h1>Lizenz</h1><p><a href="https://github.com/DanielF1978/MS45.2/tree/main/LICENSE">PolyForm Noncommercial 1.0.0</a>: private und andere nicht gewerbliche Nutzung ist erlaubt, gewerbliche nicht. Fremde Bestandteile: <a href="https://github.com/DanielF1978/MS45.2/blob/main/LIZENZEN_DRITTER.md">LIZENZEN_DRITTER.md</a>.</p>
+<p><sub>Nicht enthalten sind BMW-Programme, Dumps, Kennfelder und daraus abgeleitete Abstimmungen. Wie das Steuergerät angesteuert wird, ist durch Analyse eines Geräts ermittelt, der Code ist selbst geschrieben. Das Projekt steht in keiner Verbindung zu BMW, Siemens oder Bosch. Alle Marken gehören ihren Inhabern.</sub></p>
+</article><article class="article" data-page="bmw" data-title="BMW &amp; M54" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / BMW &amp; M54</div><h1 id="für-bmw-ms452-im-m54-mit-ms451">Für BMW: MS45.2 im M54 mit MS45.1</h1>
+<p>Für alle, die den Serienmotor und das Fahrzeugumfeld behalten und die Steuerung selbst in der Hand haben wollen. <strong>Nichts davon ist am Fahrzeug erprobt.</strong></p>
+<h2 id="de-bmw-s1" data-anchor="s1">Start und Rückweg</h2>
+<ul>
+<li>Auf dem Gerät läuft nur die eigene Software. Den früheren Doppelstart mit Wahlsignal gibt es seit Version 21 nicht mehr, ein automatisches Zurückfallen auf die BMW-Software also auch nicht.</li>
+<li>Aufspielen nur per BDM. Zurück zu BMW per BDM oder, bisher nur im Emulator, über den Programmiermodus und K-Line.</li>
+<li>Abstimmungen für M54B25 und M54B30 sind nicht enthalten, weil sie aus BMW-Kennfeldern abgeleitet wären. Der Assistent (F4) rechnet vorsichtige Startwerte, abgestimmt wird am Motor.</li>
+</ul>
+<h2 id="de-bmw-s2" data-anchor="s2">Was der M54 mitbringt</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>Stand in der Firmware</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Doppel-VANOS</td>
+<td>Regelung mit Sollkennfeldern, Ruhelage wird gelernt</td>
+</tr>
+<tr class="even">
+<td>E-Gas</td>
+<td>Lageregler mit eigenen Vorschlagswerten, eigene Überwachung</td>
+</tr>
+<tr class="odd">
+<td>HFM</td>
+<td>Kennlinien für fünf Bosch-Sensoren nach Datenblatt. Die Kennlinie des M54-Sensors ist nicht enthalten und muss gemessen werden</td>
+</tr>
+<tr class="even">
+<td>2 × Breitband</td>
+<td>über die Bausteine CJ120 auf der Platine. Nur LSU 4.2</td>
+</tr>
+<tr class="odd">
+<td>Klopfen, Oktanfaktor</td>
+<td>zwei Verfahren wählbar, Werte sind Vorschläge, ab Werk aus. Reihenfolge zum Einschalten: <a href="docs/Anleitung.html#klopf">Anleitung</a></td>
+</tr>
+<tr class="even">
+<td>Rev-Match</td>
+<td>Zwischengas beim Runterschalten, nur mit E-Gas, ab Werk aus</td>
+</tr>
+<tr class="odd">
+<td>Thermostat</td>
+<td>Ansteuerung am Serienpin</td>
+</tr>
+<tr class="even">
+<td>Kupplung, Bremse</td>
+<td>als Schalter für Launch, Flatshift und Tempomat nutzbar</td>
+</tr>
+<tr class="odd">
+<td>Tankentlüftung, Sekundärluft, E-Box-Lüfter, Kühlerklappe, Klima</td>
+<td>Ansteuerung an den Serienpins, ab Werk aus</td>
+</tr>
+<tr class="even">
+<td>Tempomat</td>
+<td>Bedienung über die Lenkradtasten der Serie, Schalter oder CAN</td>
+</tr>
+<tr class="odd">
+<td>Wegfahrsperre</td>
+<td>eigene Freigabe über Schalter oder CAN, <strong>kein EWS-Wechselcode</strong> (bewusst nicht nachgebaut)</td>
+</tr>
+<tr class="even">
+<td>Generator (BSD)</td>
+<td>Spannung, Lastaufnahme und Auslastung, ab Werk aus</td>
+</tr>
+<tr class="odd">
+<td>Ölzustandssensor (BSD)</td>
+<td>Telegramm entschlüsselt, <strong>nicht eingebaut</strong> (M54 im E46 nutzt den Ölstandsgeber)</td>
+</tr>
+<tr class="even">
+<td>Ölstand, Geschwindigkeit, Umgebungsdruck</td>
+<td>an den Serieneingängen, nicht gemessen</td>
+</tr>
+<tr class="odd">
+<td>Diagnose</td>
+<td>eigene Verfahren, OBD-Dienste mit genormten Fehlercodes, kein BMW-Protokoll</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="de-bmw-s3" data-anchor="s3">Momentenmodell</h2>
+<p>Enthalten ist eine allgemeine Vorlage nach Hubraum. Sie ist an keinem Motor abgeglichen.</p>
+<h2 id="de-bmw-s4" data-anchor="s4">Kombi</h2>
+<p>Vorlage für das E46-Kombi (0x316, 0x329, 0x545). Kennungen und Skalierung stammen aus Forenangaben.</p>
+<h2 id="de-bmw-s5" data-anchor="s5">Getriebe</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Vorlage</th>
+<th>Getriebe</th>
+<th>Eingriff</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gs20</code></td>
+<td>GM 5L40E / 5L50E</td>
+<td>Momentenbegrenzung</td>
+</tr>
+<tr class="even">
+<td><code>gs860</code></td>
+<td>ZF 5HP (GS8.60.x)</td>
+<td>Momentenbegrenzung</td>
+</tr>
+<tr class="odd">
+<td><code>6hp-can11h</code></td>
+<td>ZF 6HP, CAN11H</td>
+<td>Momentenbegrenzung</td>
+</tr>
+<tr class="even">
+<td><code>ssg</code></td>
+<td>BMW SSG / SMG (nicht M3)</td>
+<td>Reduzierung und Zwischengas</td>
+</tr>
+<tr class="odd">
+<td><code>gs860-smg</code></td>
+<td>ZF 5HP, SMG-Simulation</td>
+<td>Reduzierung und Zwischengas</td>
+</tr>
+<tr class="even">
+<td><code>6hp-bn2000</code></td>
+<td>ZF 6HP, BN2000</td>
+<td>Reduzierung und Zwischengas</td>
+</tr>
+<tr class="odd">
+<td><code>dsg-dq250-pq35</code></td>
+<td>VW DSG DQ250 (PQ35/PQ46)</td>
+<td>Zwischengas über Zieldrehzahl</td>
+</tr>
+<tr class="even">
+<td><code>dkg</code></td>
+<td>BMW DKG</td>
+<td>nur Anzeige</td>
+</tr>
+<tr class="odd">
+<td><code>8hp</code></td>
+<td>ZF 8HP (F-Serie)</td>
+<td>keiner</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Zwischengas geht nur mit E-Gas.</li>
+<li><code>6hp-bn2000</code> bildet zusätzlich Botschaften nach, die das Getriebe sonst von CAS, DSC und DME bekommt.</li>
+<li>Getestet nur gegen eine CAN-Nachbildung, <strong>an keinem Getriebesteuergerät</strong>.</li>
+<li><strong>SMG II im E46 M3 wird nicht unterstützt.</strong> Es nutzt einen eigenen, nur teilweise bekannten Bus.</li>
+</ul>
+</article><article class="article" data-page="frei" data-title="Andere Motoren" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Andere Motoren</div><h1 id="frei-anpassen-anderer-motor-anderes-fahrzeug">Frei anpassen: anderer Motor, anderes Fahrzeug</h1>
+<p>Für alle, die die MS45.1 als günstige Hardware für ein freies Steuergerät nutzen wollen. Alles nur im Modell oder Emulator geprüft.</p>
+<p>Einstieg im Tuner: <strong>Assistent</strong> mit F4. Er fragt den Motor in 7 Schritten ab und rechnet vorsichtige Startwerte. Neu flashen ist dafür nicht nötig.</p>
+<h2 id="de-frei-s1" data-anchor="s1">1. Motor festlegen (im Tuner, gilt nach Neustart)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Einstellung</th>
+<th>Möglich</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Zylinder</td>
+<td>1–6 mit eigenen Ausgängen</td>
+</tr>
+<tr class="even">
+<td>8 und 12 Zylinder</td>
+<td>experimentell, Wasted Spark und Batch, zwei Zylinder je Ausgang</td>
+</tr>
+<tr class="odd">
+<td>Geberrad</td>
+<td>Zähne und Lücke wählbar, geprüft: 12-1, 24-1, 36-2, 36-1, 60-2</td>
+</tr>
+<tr class="even">
+<td>Nockengeber</td>
+<td>optional, ohne ihn Wasted Spark</td>
+</tr>
+<tr class="odd">
+<td>Ausgänge</td>
+<td>je Zylinder und Aggregat zuordenbar</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="de-frei-s2" data-anchor="s2">2. Last und Kraftstoff</h2>
+<ul>
+<li>HFM, MAP (Speed Density) oder Alpha-N, im Lauf umschaltbar oder über der Drehzahl gemischt</li>
+<li>Lambda aus dem eigenen Baustein, einem fertigen Breitbandregler, einer Sprungsonde oder vom CAN</li>
+<li>Frequenzeingang für Ethanolsensor oder Geschwindigkeitsgeber</li>
+<li>Einspritzrechnung aus Düsendurchfluss, Hubraum, Kraftstoffdaten und Wunsch-Lambda</li>
+<li>Zündkennfelder 20 × 16, Füllung 12 × 12, Wandfilmkorrektur, Flex Fuel</li>
+</ul>
+<h2 id="de-frei-s3" data-anchor="s3">3. Abstimmen</h2>
+<ul>
+<li>Eigener PC-Tuner über K-Line: Kennfelder, Kurven, Live-Werte, AutoTune auf Wunsch-Lambda</li>
+<li>Speichern im Flash des Geräts, ganze Motoren als Datei. <strong>Vor dem ersten Einschalten Flash, MPC und EEPROM sichern.</strong></li>
+</ul>
+<h2 id="de-frei-s4" data-anchor="s4">4. Erweitern</h2>
+<ul>
+<li>CAN frei belegen: 16 Botschaften und 72 Signale mit Skalierung, Zähler und Prüfsummen</li>
+<li>Momentenmodell mit allgemeiner Vorlage nach Hubraum</li>
+<li>Ladedruck je Gang, zweites Zündkennfeld, Schaltlampe</li>
+<li>Sechs frei programmierbare Ausgänge mit Bedingungen und PWM, Drehzahlmesser-Signal</li>
+<li>Schaltausgänge für Abgasklappe oder Schaltsaugrohr</li>
+<li>14 Schalterfunktionen, je wahlweise Pin, Analogeingang oder CAN</li>
+<li>Leerlaufsteller als PWM, Schrittmotor oder über das E-Gas</li>
+<li>Korrektur von Menge und Zündwinkel je Zylinder</li>
+</ul>
+<h2 id="de-frei-s5" data-anchor="s5">Vorher prüfen</h2>
+<ul>
+<li>Die Zündendstufen schalten die Spule direkt. Spulen mit eingebautem Zündmodul passen vermutlich nicht.</li>
+<li>Einspritzdüsen hochohmig. Bei 8 und 12 Zylindern hängen zwei an einer Endstufe, ob sie das verträgt, ist offen.</li>
+<li>Nur eine H-Brücke, also eine elektronische Drosselklappe.</li>
+<li>Sensortyp des Kurbelgebers klären und Pinbelegung nachmessen, siehe <a href="#hardware">Hardware</a>.</li>
+</ul>
+</article><article class="article" data-page="hardware" data-title="Hardware &amp; Pinbelegung" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Hardware &amp; Pinbelegung</div><h1 id="hardware">Hardware</h1>
+<p>Zuordnung aus eigener Analyse und dem MS4X-Wiki. <strong>Nichts nachgemessen. Vor dem Verdrahten messen.</strong></p>
+<p>Messplan mit Sollwerten und Abbruchgrenzen: <a href="docs/Anleitung.html#tisch">Anleitung, Tischprüfung</a>.</p>
+<h2 id="de-hardware-s1" data-anchor="s1">Zylinder M54 (Zündfolge 1-5-3-6-2-4)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Zylinder</th>
+<th>Einspritzung</th>
+<th>Zündung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>X60003-13</td>
+<td>X60005-6</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>X60003-6</td>
+<td>X60005-7</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>X60003-26</td>
+<td>X60005-4</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>X60003-7</td>
+<td>X60005-8</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>X60003-11</td>
+<td>X60005-1</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>X60003-8</td>
+<td>X60005-9</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="de-hardware-s2" data-anchor="s2">Zylinder (Vorgabe für 4 Zylinder, Zündfolge 1-3-4-2)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Zylinder</th>
+<th>Einspritzung</th>
+<th>Zündung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>X60003-13</td>
+<td>X60005-6</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>X60003-11</td>
+<td>X60005-1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>X60003-26</td>
+<td>X60005-4</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>X60003-8</td>
+<td>X60005-9</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="de-hardware-s3" data-anchor="s3">Frei nutzbare Ausgänge mit PWM (Auswahl)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Pin</th>
+<th>In der Serie</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>X60004-10</td>
+<td>Kraftstoffpumpe</td>
+</tr>
+<tr class="even">
+<td>X60004-3</td>
+<td>Sekundärluftpumpe</td>
+</tr>
+<tr class="odd">
+<td>X60004-4</td>
+<td>E-Lüfter</td>
+</tr>
+<tr class="even">
+<td>X60003-21</td>
+<td>Tankentlüftung</td>
+</tr>
+<tr class="odd">
+<td>X60003-22 / 23</td>
+<td>Leerlaufsteller</td>
+</tr>
+<tr class="even">
+<td>X60003-10 / 9</td>
+<td>VANOS</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="de-hardware-s4" data-anchor="s4">Sensorik und Stellglieder auf der Platine</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>In der Firmware</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2 × Breitbandbaustein CJ120</td>
+<td>eingebaut, nur emuliert</td>
+</tr>
+<tr class="even">
+<td>Klopfbaustein</td>
+<td>eingebaut, nur emuliert</td>
+</tr>
+<tr class="odd">
+<td>H-Brücke für die Drosselklappe (X60003-42 / 43)</td>
+<td>eingebaut, nur emuliert</td>
+</tr>
+<tr class="even">
+<td>Nockengeber-Eingänge (X60003-29 / 30)</td>
+<td>eingebaut, Kanalzuordnung offen</td>
+</tr>
+<tr class="odd">
+<td>HFM-Signal (X60003-1)</td>
+<td>eingebaut, nur gegen Modell</td>
+</tr>
+<tr class="even">
+<td>CAN A (X60004-36 / 37) und CAN B (X60004-35 / 31)</td>
+<td>eingebaut, Transceiver am Gerät nicht geprüft</td>
+</tr>
+<tr class="odd">
+<td>Thermostat (X60003-12)</td>
+<td>eingebaut, nur gegen Modell</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="de-hardware-s5" data-anchor="s5">Zu beachten</h2>
+<ul>
+<li>An den serienmäßigen CJ120 nur die LSU 4.2 anschließen. Eine LSU 4.9 würde überhitzen, die Firmware erkennt sie nicht.</li>
+<li>Die Zündendstufen schalten die Spule direkt. Spulen mit eingebautem Zündmodul passen vermutlich nicht.</li>
+<li>Einspritzdüsen hochohmig.</li>
+<li>Sensortyp des Kurbelgebers vorab klären.</li>
+</ul>
+</article><article class="article" data-page="vergleich" data-title="ECU-Vergleich" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / ECU-Vergleich</div><h1 id="vergleich-mit-anderen-steuergeräten">Vergleich mit anderen Steuergeräten</h1>
+<p>Herstellerangaben, abgerufen am 26.12.2026. Firmware-Stand: Version 29, 31.12.2026. Preise sind Händlerpreise und schwanken. Die Spalte MS45.2 beschreibt die vorhandene Hardware und den Firmware-Stand, nichts davon ist am Gerät gemessen.</p>
+<h2 id="de-vergleich-s1" data-anchor="s1">Hardware</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>MS45.2 (auf MS45.1)</strong></th>
+<th>ECUMaster EMU Black</th>
+<th>MS3Pro Evo</th>
+<th>Speeduino 0.4</th>
+<th>rusEFI uaEFI / Proteus</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Einspritzausgänge</td>
+<td>6</td>
+<td>6 ¹</td>
+<td>10 (gesättigt)</td>
+<td>4</td>
+<td>uaEFI bis 6 Zyl. / Proteus 16 Low-Side</td>
+</tr>
+<tr class="even">
+<td>Zündung</td>
+<td>6, Spule direkt</td>
+<td>6, Spule direkt oder Logik</td>
+<td>8 Logik</td>
+<td>4 Logik</td>
+<td>Proteus 12 Logik</td>
+</tr>
+<tr class="odd">
+<td>Breitband</td>
+<td>auf der Platine</td>
+<td>ja</td>
+<td>extern</td>
+<td>extern</td>
+<td>uaEFI ja</td>
+</tr>
+<tr class="even">
+<td>E-Gas</td>
+<td>H-Brücke vorhanden</td>
+<td>ja</td>
+<td>–</td>
+<td>–</td>
+<td>ja</td>
+</tr>
+<tr class="odd">
+<td>CAN</td>
+<td>2</td>
+<td>ja</td>
+<td>ja</td>
+<td>–</td>
+<td>Proteus 2</td>
+</tr>
+<tr class="even">
+<td>SD-Logger</td>
+<td>nein</td>
+<td>–</td>
+<td>ja</td>
+<td>–</td>
+<td>Proteus ja</td>
+</tr>
+<tr class="odd">
+<td>Anschluss</td>
+<td>K-Line (38400 Baud)</td>
+<td>USB</td>
+<td>USB, seriell</td>
+<td>USB</td>
+<td>USB</td>
+</tr>
+<tr class="even">
+<td>Preis</td>
+<td>gebrauchtes Seriengerät</td>
+<td>ca. 1.299 US$</td>
+<td>ca. 1.150–1.300 US$</td>
+<td>ca. 186 £ (bestückt)</td>
+<td>Proteus ab 800 US$</td>
+</tr>
+</tbody>
+</table></div>
+<p>– = nicht vorhanden oder in den gelesenen Quellen nicht genannt. ¹ Ein US-Händler nennt 8, ECUMaster selbst 6.</p>
+<h2 id="de-vergleich-s2" data-anchor="s2">Firmware heute</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th><strong>MS45.2</strong></th>
+<th>Fertige Geräte</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HFM / MAP / Alpha-N</td>
+<td>🟡 emuliert, umschaltbar und mischbar</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>Kennfelder</td>
+<td>Zündung 20×16, Füllung 12×12</td>
+<td>EMU Black: Zündung 16×20</td>
+</tr>
+<tr class="odd">
+<td>Sequentiell mit Nockengeber</td>
+<td>🟡 emuliert</td>
+<td>je nach Gerät ✅</td>
+</tr>
+<tr class="even">
+<td>8 und 12 Zylinder (Wasted Spark / Batch)</td>
+<td>🟡 experimentell</td>
+<td>je nach Gerät</td>
+</tr>
+<tr class="odd">
+<td>Lambda- und Klopfregelung</td>
+<td>🟡 emuliert</td>
+<td>✅ / je nach Gerät</td>
+</tr>
+<tr class="even">
+<td>E-Gas</td>
+<td>🟡 emuliert, Überwachung im selben Rechner</td>
+<td>je nach Gerät</td>
+</tr>
+<tr class="odd">
+<td>Nockenwellenverstellung</td>
+<td>🟡 emuliert</td>
+<td>je nach Gerät</td>
+</tr>
+<tr class="even">
+<td>Launch Control, Flatshift</td>
+<td>🟡 emuliert</td>
+<td>✅</td>
+</tr>
+<tr class="odd">
+<td>Tempomat, OBD, Aussetzererkennung</td>
+<td>🟡 emuliert</td>
+<td>je nach Gerät</td>
+</tr>
+<tr class="even">
+<td>Frei programmierbare Ausgänge</td>
+<td>🟡 6, emuliert</td>
+<td>je nach Gerät</td>
+</tr>
+<tr class="odd">
+<td>PC-Software</td>
+<td>🟡 Tuner mit Assistent, 3D und Log, Verbindung zum Gerät nie geprüft</td>
+<td>✅ ausgereift</td>
+</tr>
+<tr class="even">
+<td>Erprobt am Motor</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="de-vergleich-s3" data-anchor="s3">Fazit</h2>
+<p>Wer nur einen Motor zum Laufen bringen will, ist mit einem fertigen Gerät viel schneller. Die MS45.2 ist reizvoll, weil Endstufen, Breitband und Gehäuse in einem gebrauchten Seriengerät schon vorhanden sind. Die Arbeit steckt in der Firmware.</p>
+<h2 id="de-vergleich-s4" data-anchor="s4">Quellen</h2>
+<ul>
+<li><a href="https://www.ecumaster.com/products/emu-black/">https://www.ecumaster.com/products/emu-black/</a></li>
+<li><a href="https://ecumasterusa.com/products/ecumaster-emu-black-standalone-ecu">https://ecumasterusa.com/products/ecumaster-emu-black-standalone-ecu</a></li>
+<li><a href="https://mcgeeracing.com/products/ms3pro-evo-standalone-engine-management-system-ecu-only">https://mcgeeracing.com/products/ms3pro-evo-standalone-engine-management-system-ecu-only</a></li>
+<li><a href="https://fuelinjectorconnection.com/products/ms3pro-evo-standalone-engine-management-system">https://fuelinjectorconnection.com/products/ms3pro-evo-standalone-engine-management-system</a></li>
+<li><a href="https://wiki.speeduino.com/en/boards/V04">https://wiki.speeduino.com/en/boards/V04</a></li>
+<li><a href="https://diy-efi.co.uk/product/speeduino_0-4-4_assembled">https://diy-efi.co.uk/product/speeduino_0-4-4_assembled</a></li>
+<li><a href="https://rusefi.com/">https://rusefi.com/</a></li>
+<li><a href="https://www.shop.rusefi.com/shop/p/spring-blade-cyy7n">https://www.shop.rusefi.com/shop/p/spring-blade-cyy7n</a></li>
+</ul>
+</article><footer class="pagefooter">MS45.2 · Unabhängiges Entwicklungsprojekt · <a href="https://github.com/DanielF1978/MS45.2">Repository</a></footer></main><aside class="toc" aria-label="Contents"></aside></div></div><div class="language-view" data-lang="en" lang="en"><header class="top"><button class="menu" aria-label="Open navigation" aria-expanded="false">Menu</button><a class="wordmark" href="#home">MS45.<span>2</span><small>WIKI</small></a><div class="search"><input type="search" placeholder="Search documentation…" aria-label="Search documentation"><span class="key">/</span><div class="search-results" hidden></div></div><div class="languages" role="group" aria-label="Language"><button data-set-lang="de" lang="de">DE</button><button data-set-lang="en" lang="en">EN</button></div><a class="git" href="https://github.com/DanielF1978/MS45.2">GitHub ↗</a></header><div class="layout"><aside class="sidebar"><nav aria-label="Wiki"><h2>Getting started</h2><a href="#home" data-page="home">Overview</a><a href="#tuner" data-page="tuner">Tuner</a><a href="#ausprobieren" data-page="ausprobieren">Demo & bench</a><a href="#bmw" data-page="bmw">BMW & M54</a><a href="#frei" data-page="frei">Other engines</a><h2>Engineering</h2><a href="#funktionen" data-page="funktionen">Features</a><a href="#hardware" data-page="hardware">Hardware & pinout</a><a href="#aufbau" data-page="aufbau">Architecture</a><a href="#vergleich" data-page="vergleich">ECU comparison</a><h2>Development</h2><a href="#stand" data-page="stand">Development status</a><a href="#fahrplan" data-page="fahrplan">Roadmap</a><a href="#mitarbeiten" data-page="mitarbeiten">Contributing</a><a href="#support" data-page="support">Coffee fund</a><a href="#lizenz" data-page="lizenz">License</a></nav><p class="sidebar-note">Experimental firmware · hardware tests pending</p></aside><main class="workspace"><article class="article" data-page="home" data-title="Overview"><div class="breadcrumb"><a href="#home">Wiki</a> / Overview</div><section class="hero full"><img src="assets/evolution.svg" alt="MS45.1 → MS45.2 · Universal Programmable Engine Management"><div class="hero-copy"><div><h1>OEM hardware. Your engine.</h1><p>Standalone firmware and its own tuner for the Siemens MS45.1.</p></div><a href="#tuner">Explore the tuner →</a></div></section><div class="warning"><p><strong>Experimental firmware – no hardware validation.</strong> Model and emulator tests only; no verified engine calibration. Not for road use. <a href="https://github.com/DanielF1978/MS45.2/blob/main/HAFTUNG.md">Liability & use</a></p></div><p>The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. <strong>MS45.2</strong> replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.</p>
+<p>MS45.2 is a project name, not a BMW or Siemens designation. Public project scope: original MS45.1 hardware with its factory CJ120 wideband controllers. Source available under a noncommercial license.</p>
+<h2 id="en-home-s1" data-anchor="s1">Meet the tuner</h2><a href="#tuner"><img class="tuner-shot" src="assets/tuner-3d-en.png" alt="MS45.2 Tuner – 3D map"></a><p><a class="cta" href="#tuner">Screenshots & workflow →</a><a href="#ausprobieren">Try demo →</a></p><h2 id="en-home-s2" data-anchor="s2">Version 29 at a glance</h2><p class="facts"><span>515 settings</span><span>154 live values</span><span>27 firing orders</span><span>49 DTC</span><span>1191 reported checks</span></p><h2 id="en-home-s3" data-anchor="s3">Your next project</h2><p>Concepts for future experiments, not validated builds.</p><div class="projects"><a href="#bmw"><img src="assets/presentation/project-turbo.svg" alt="M54 turbo concept"><span>M54 turbo concept</span></a><a href="#frei"><img src="assets/presentation/project-swap.svg" alt="Custom engine swaps"><span>Custom engine swaps</span></a><a href="#funktionen"><img src="assets/presentation/project-race.svg" alt="Motorsport concepts"><span>Motorsport concepts</span></a><a href="#stand"><img src="assets/presentation/project-bench.svg" alt="Firmware & bench testing"><span>Firmware & bench testing</span></a></div><h2 id="en-home-s4" data-anchor="s4">Explore the firmware</h2><div class="features"><a href="#funktionen"><img src="assets/presentation/en/feature-trigger.svg" alt="trigger"></a><a href="#funktionen"><img src="assets/presentation/en/feature-boost.svg" alt="boost"></a><a href="#funktionen"><img src="assets/presentation/en/feature-launch.svg" alt="launch"></a><a href="#funktionen"><img src="assets/presentation/en/feature-flex.svg" alt="flex"></a><a href="#funktionen"><img src="assets/presentation/en/feature-can.svg" alt="can"></a><a href="#funktionen"><img src="assets/presentation/en/feature-tuning.svg" alt="tuning"></a></div><p><a href="#funktionen">All features →</a></p></article><article class="article" data-page="tuner" data-title="Tuner" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Tuner</div><h1>Tuner</h1><p align="center"><img src="assets/tuner-3d-en.png" alt="MS45.2 Tuner with ignition map in 3D, live values and graph log" width="100%"></p>
+
+<div class="table-wrap"><table>
+<tr>
+<td width="50%"><img src="assets/tuner-assistent-en.png" alt="Set up engine assistant with firing order selection"></td>
+<td width="50%"><img src="assets/tuner-checkliste-en.png" alt="Checklist before the first start"></td>
+</tr>
+<tr>
+<td><b>“Set up engine” assistant</b><br>A base configuration in 7 steps, also for your own engine.</td>
+<td><b>Checklist before the first start</b><br>What must be measured before coils and injectors are connected.</td>
+</tr>
+</table></div>
+
+<ul>
+<li><strong>Three levels:</strong> Beginner, Pro and Expert show 111, 297 or all 515 settings.</li>
+<li><strong>Explains itself:</strong> Every setting comes with help, permitted limits and the origin of its value.</li>
+<li><strong>German and English,</strong> switchable at any time.</li>
+<li><strong>Maps</strong> as a table and in 3D, graph log, CSV export, undo, autotune.</li>
+<li><strong>Windows package without installation,</strong> with a demo mode that needs no ECU.</li>
+</ul>
+</article><article class="article" data-page="funktionen" data-title="Features" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Features</div><h1>Features</h1><div class="table-wrap"><table>
+<tr><td width="50%"><b>1 to 6, 8 and 12 cylinders</b><br>Up to 6 with their own ignition and injection output each. 8 and 12 are experimental, two cylinders per output. 27 firing orders, including V-twin and crossplane</td><td width="50%"><b>Air mass, MAP or Alpha-N</b><br>switchable and blendable, 5 Bosch air mass meters included</td></tr>
+<tr><td width="50%"><b>Double VANOS</b><br>intake and exhaust, each with its own target map</td><td width="50%"><b>E-throttle and rev-match</b><br>throttle blip on downshifts, cruise control, torque-based control</td></tr>
+<tr><td width="50%"><b>Lambda and knock</b><br>two wideband sensors, knock control per cylinder, learning octane factor</td><td width="50%"><b>Boost and flex fuel</b><br>control per gear, ethanol content from a sensor</td></tr>
+<tr><td width="50%"><b>Launch, flat shift, traction</b><br>plus pit limiter, anti-lag and a second ignition map</td><td width="50%"><b>Freely assignable CAN</b><br>two buses, 16 messages, 72 signals, 9 gearbox templates</td></tr>
+</table></div>
+
+<p><sub>Most additional functions are off by default and are switched on one by one.</sub></p>
+<h3 id="en-funktionen-s1" data-anchor="s1">All features</h3>
+<details open>
+<summary><b>Engine, ignition and injection</b></summary>
+
+<ul>
+<li>1 to 6 cylinders with their own ignition and injection output, the MS45.1 has six of each</li>
+<li>8 and 12 cylinders with two cylinders per output: wasted spark with dual-spark coils, paired injection (experimental)</li>
+<li>27 firing orders with example engines, plus free entry of firing order and firing intervals</li>
+<li>Trigger wheels 12-1, 24-1, 36-1, 36-2 and 60-2 checked, others with one gap can be configured</li>
+<li>Sequential with a cam sensor, wasted spark without one</li>
+<li>Two ignition maps 20 × 16, filling maps 12 × 12, lambda target 8 × 8</li>
+<li>Fuel quantity from injector flow, fuel pressure, fuel type and target lambda</li>
+<li>Cranking, warm-up, after-start, acceleration enrichment or wall film model</li>
+<li>Overrun fuel cut with delay and enrichment afterwards</li>
+<li>Dwell time and injector dead time vs. battery voltage</li>
+<li>Fuel and ignition trim per cylinder, multiple sparks at low engine speed</li>
+<li>Rev limit via fuel, ignition or both, hard or soft, for a cold engine and per gear</li>
+<li>Fixed ignition angle for checking with a timing light</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Load and sensors</b></summary>
+
+<ul>
+<li>Air mass meter, MAP sensor (speed density) or Alpha-N</li>
+<li>Second load source blendable over engine speed, fallback on failure</li>
+<li>Intake manifold model, continuously matched to the air mass meter</li>
+<li>Curves for five Bosch HFM5 from the datasheet, custom curve possible</li>
+<li>Altitude correction from ambient pressure</li>
+<li>Frequency input for ethanol sensor or vehicle speed</li>
+</ul>
+</details>
+
+<details>
+<summary><b>VANOS, lambda and knock</b></summary>
+
+<ul>
+<li>VANOS for intake and exhaust, rest position is learned after every start</li>
+<li>Two wideband sensors (Bosch LSU 4.2) with heater and control per bank</li>
+<li>Factory CJ120 wideband controller; Bosch LSU 4.2 only. Do not connect LSU 4.9.</li>
+<li>Chip ID check: with the wrong selection the sensor stays off</li>
+<li>Alternatively an external wideband controller, a narrowband sensor or lambda via CAN</li>
+<li>Post-cat sensors with limited correction</li>
+<li>Test for swapped lambda sensors</li>
+<li>Knock control with threshold map, measuring window over engine speed and the method of the original ECU, per cylinder with a cam sensor, otherwise per cylinder pair</li>
+<li>Preventive ignition retard on throttle tip-in</li>
+<li>Octane factor between the 91 and 98 RON maps, learning, can be reset after refuelling or by hand</li>
+<li>Mixture and idle adaptation, knock adaptation coarse or fine with a learned value per cylinder</li>
+</ul>
+</details>
+
+<details>
+<summary><b>E-throttle, torque and rev-match</b></summary>
+
+<ul>
+<li>Position controller with two pedal sensors and two throttle potentiometers, limp mode and brake override</li>
+<li>Rev-match: throttle blip on downshifts, triggered by the brake or a pedal tap, also in listen-only mode</li>
+<li>Torque model based on air mass, torque-based load control</li>
+<li>Torque monitoring in the same processor. It does not replace the safety concept of the original ECU</li>
+<li>Cruise control and speed limiter</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Idle and driveability</b></summary>
+
+<ul>
+<li>Idle open-loop or closed-loop, with PWM valve, stepper motor or via the e-throttle</li>
+<li>Idle-up for A/C, low battery, automatic in gear ¹ and catalyst heating</li>
+<li>Pull-away assist when the clutch is pressed</li>
+<li>Ignition angle controller, torque reserve and dashpot air</li>
+<li>Anti-jerk and load change damping</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Sport, boost and flex fuel</b></summary>
+
+<ul>
+<li>Launch control, flat shift and pit limiter</li>
+<li>Traction control using four wheel speeds from CAN</li>
+<li>Anti-lag with time and temperature limits</li>
+<li>Switchover to a second ignition map with its own rev limit and boost level</li>
+<li>Boost control with feed-forward, target per gear and overboost cut</li>
+<li>Flex fuel: quantity, ignition, start, warm-up and boost by ethanol content</li>
+<li>Gear detection and shift light</li>
+</ul>
+</details>
+
+<details>
+<summary><b>CAN and gearboxes</b></summary>
+
+<ul>
+<li>Two CAN buses, 125 to 1000 kbit/s, 11- and 29-bit identifiers, counters and checksums</li>
+<li>Template for the E46 cluster, rpm and oil temperature lights of the M3 cluster ¹</li>
+<li>Torque intervention: GM 5L40E, ZF 5HP, ZF 6HP, BMW SSG</li>
+<li>Throttle blip on gearbox request: SSG, 5HP with SMG simulation, 6HP (BN2000), VW DSG DQ250 (PQ35/PQ46)</li>
+<li>DCT is display only so far, 8HP is just a basic framework without intervention</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Production car auxiliaries</b></summary>
+
+<ul>
+<li>Starter with automatic start, A/C compressor, fan with run-on, radiator shutter, E-box fan</li>
+<li>Tank purge, secondary air, catalyst heating, electric thermostat</li>
+<li>Fuel pump via relay or PWM</li>
+<li>Alternator via BSD, oil level sensor, steering wheel buttons, rev counter</li>
+<li>Own start enable via switch or CAN. The EWS immobiliser is deliberately not replicated</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Free inputs and outputs</b></summary>
+
+<ul>
+<li>Six freely programmable outputs with conditions, hysteresis, delay and PWM</li>
+<li>Optionally acting on ignition angle and fuel quantity, for example for water injection</li>
+<li>Three more switched outputs for exhaust flap or variable intake manifold</li>
+<li>14 switch functions, each via pin, analogue input, steering wheel button or CAN</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Engine protection and diagnosis</b></summary>
+
+<ul>
+<li>Lean cut, oil pressure and oil temperature protection, ignition retard with hot intake air</li>
+<li>Exhaust temperature model with enrichment for component protection</li>
+<li>Misfire detection per cylinder, with rough road detection and a pause when the tank is empty</li>
+<li>Catalyst check and plausibility checks for sensors, switches, CAN and output stages</li>
+<li>Fault memory with 49 fault codes, check engine light with driving cycles</li>
+<li>OBD via K-Line: services 01 to 07 and 09 with vehicle identification number</li>
+<li>Actuator test with the engine stopped</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Saving and data</b></summary>
+
+<ul>
+<li>Load and save complete engine configurations, keep your own engines as templates</li>
+<li>Flash storage with room for 35 consecutive saves. If a save is interrupted, the previous one stays valid</li>
+<li>Every file is checked for version, length and limits before writing</li>
+<li>Live values and adjustment while running via K-Line</li>
+<li>Log definition for TunerPro, not tried there yet</li>
+</ul>
+</details>
+
+<p><sub>¹ Built in, but without its own test so far.</sub></p>
+</article><article class="article" data-page="stand" data-title="Development status" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Development status</div><h1>Development status</h1><p><strong>Version 29,</strong> 31 December 2026. What is new: <a href="https://github.com/DanielF1978/MS45.2/blob/main/CHANGELOG.md">changelog</a> (German)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th style="text-align: center;">Implemented</th>
+<th style="text-align: center;">Checked in simulation</th>
+<th style="text-align: center;">On the ECU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ignition, injection, trigger wheels</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Model and emulator</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="even">
+<td>Start without the BMW program, saving to flash</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Model and emulator</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="odd">
+<td>VANOS, e-throttle, lambda, knock, octane factor</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Model</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="even">
+<td>Rev-match, torque, cruise control</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Model</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="odd">
+<td>Sport, boost, flex fuel</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Model</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="even">
+<td>CAN, cluster, gearbox</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Model</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="odd">
+<td>Auxiliaries, protection, diagnosis, OBD</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Model</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+<tr class="even">
+<td>MS45.2 Tuner</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ Demo; Windows runtime test to confirm</td>
+<td style="text-align: center;">⬜</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Model</strong> means the firmware runs on a PC against a simulated engine. <strong>Emulator</strong> means the finished machine code runs in an emulated PowerPC processor.</p>
+<details>
+<summary><b>Run time in the emulator</b></summary>
+
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Case</th>
+<th style="text-align: center;">3000 rpm</th>
+<th style="text-align: center;">7000 rpm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>6 cylinders, 60-2, basic setup</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+<tr class="even">
+<td>6 cylinders, 60-2, many functions at once</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+<tr class="odd">
+<td>plus production functions and diagnosis</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+<tr class="even">
+<td>4 cylinders, 36-1, many functions at once</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">99.6 %</td>
+</tr>
+<tr class="odd">
+<td>8 and 12 cylinders, experimental</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+<tr class="even">
+<td>Knock control and octane factor active</td>
+<td style="text-align: center;">100 %</td>
+<td style="text-align: center;">100 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Share of correctly placed sparks, without loss of sync. Memory timings are assumed and not yet measured on the ECU. With many functions at once, the slow controllers run at only 50 to 81 % of their rate at 7000 rpm.</p>
+</details>
+
+<p><strong>Still open</strong></p>
+<ul>
+<li>Measure the levels of the ignition and injection outputs, the crank edge and some pin assignments</li>
+<li>Check e-throttle, VANOS, lambda and knock with real components</li>
+<li>Try the connection between tuner and ECU</li>
+<li>Tune all starting values on the engine</li>
+</ul>
+</article><article class="article" data-page="ausprobieren" data-title="Demo &amp; bench" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Demo &amp; bench</div><h1>Demo & bench</h1><p><strong>Without an ECU – start with the demo:</strong> Download <a href="MS45.2_Tuner_Windows.zip" download><code>MS45.2_Tuner_Windows.zip</code></a>, unpack all of it and double-click <code>Tuner_Demo_starten.bat</code>. The tuner then runs against a simulated engine. A Windows runtime test still needs confirmation; the ECU connection is untested.</p>
+<p><strong>On the bench,</strong> only with a spare ECU and a BDM adapter:</p>
+<ol type="1">
+<li>Back up external flash, MPC flash and EEPROM via BDM.</li>
+<li>Download <a href="MS45.2_Abbild_bauen.html"><code>MS45.2_Abbild_bauen.html</code></a>, open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.</li>
+<li>Write the image via BDM. The first flash is not possible via K-Line.</li>
+<li>In the tuner, go through the assistant (<strong>F4</strong>) and then the checklist (<strong>F3</strong>).</li>
+</ol>
+<blockquote>
+<p><strong>Caution</strong></p>
+<p>Do not connect any ignition coils before the levels have been measured with an oscilloscope. With the wrong polarity they are permanently energised.</p>
+</blockquote>
+<p>In detail, with test plan and target values: <a href="docs/Anleitung.html">guide</a> (German, download it and open it in your browser).</p>
+</article><article class="article" data-page="wege" data-title="Two paths" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Two paths</div><h1>Two paths</h1><div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><a href="#bmw">BMW M54</a></th>
+<th><a href="#frei">Your own engine</a></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>325i and 330i with MS45.1</td>
+<td>1 to 6 cylinders, 8 and 12 experimental, car or motorcycle</td>
+</tr>
+<tr class="even">
+<td>Enter the starting values yourself, tunes for M54B25 and M54B30 are not included</td>
+<td>Tuner calculates cautious values for the first start</td>
+</tr>
+<tr class="odd">
+<td>VANOS, e-throttle, cluster and gearbox via CAN</td>
+<td>Assign trigger, outputs, sensors and switches freely</td>
+</tr>
+</tbody>
+</table></div>
+</article><article class="article" data-page="aufbau" data-title="Architecture" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Architecture</div><h1>Architecture</h1><p align="center"><img src="assets/aufbau-en.svg" alt="Structure: sensors and switches feed the MS45.2 firmware, which controls ignition, injection and auxiliaries; CAN to the vehicle, K-Line to the tuner" width="100%"></p>
+</article><article class="article" data-page="fahrplan" data-title="Roadmap" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Roadmap</div><h1>Roadmap</h1><ul class="task-list">
+<li><p><label><input type="checkbox" checked="" />Own engine core, drivers and start without the BMW program</label></p></li>
+<li><p><label><input type="checkbox" checked="" />MS45.1 functions rebuilt with own methods</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Sport functions, rev-match and free engine selection</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Tuner with assistant, checklist and demo, in German and English</label></p></li>
+<li><p><label><input type="checkbox" />Bench: spare ECU with trigger wheel and oscilloscope, without coils and injectors</label></p></li>
+<li><p><label><input type="checkbox" />First engine run</label></p></li>
+<li><p><label><input type="checkbox" />Tuning on the engine</label></p></li>
+<li><p><label><input type="checkbox" />Gearbox and CAN in the vehicle</label></p></li>
+</ul>
+</article><article class="article" data-page="mitarbeiten" data-title="Contributing" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Contributing</div><h1>Contributing</h1><div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Folder</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="MS45.2_Tuner_Windows.zip" download><code>MS45.2_Tuner_Windows.zip</code></a></td>
+<td>Tuner for Windows, ready to run, brings its own Python</td>
+</tr>
+<tr class="even">
+<td><a href="MS45.2_Abbild_bauen.html"><code>MS45.2_Abbild_bauen.html</code></a></td>
+<td>builds the flash image from your own dump, runs on your computer only</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/DanielF1978/MS45.2/tree/main/docs"><code>docs/</code></a></td>
+<td><a href="docs/Anleitung.html">Guide (German)</a>, <a href="#features">features</a>, <a href="#hardware">hardware</a>, <a href="#vergleich">comparison</a></td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/DanielF1978/MS45.2/tree/main/firmware"><code>firmware/</code></a></td>
+<td>Source code of the firmware (C) and the tuner (Python)</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/DanielF1978/MS45.2/tree/main/tests"><code>tests/</code></a></td>
+<td>Checks against model and emulator</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="sh"><code>sh firmware/absichern.sh      # build everything, check sizes, version and limits
+sh tests/alle_tests.sh        # all tests, or only some: sh tests/alle_tests.sh can klopf</code></pre>
+<p>It is built on Linux or WSL with <code>gcc</code>, <code>clang</code>, <code>lld</code>, <code>llvm</code> and Python 3, plus <code>unicorn</code> for the emulator.</p>
+<p>If you want to keep and extend the BMW program, see the sister project <a href="https://github.com/DanielF1978/MS45X">MS45X</a>.</p>
+<hr />
+</article><article class="article" data-page="support" data-title="Coffee fund" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Coffee fund</div><h1>Coffee fund</h1><p>If this project helps you, you can chip in for a coffee: <a href="https://paypal.me/DanielF1978">paypal.me/DanielF1978</a>. This is entirely voluntary. You get nothing in return and no donation receipt.</p>
+</article><article class="article" data-page="lizenz" data-title="License" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / License</div><h1>License</h1><p><a href="https://github.com/DanielF1978/MS45.2/tree/main/LICENSE">PolyForm Noncommercial 1.0.0</a>: private and other noncommercial use is allowed, commercial use is not. Third-party parts: <a href="https://github.com/DanielF1978/MS45.2/blob/main/LIZENZEN_DRITTER.md">LIZENZEN_DRITTER.md</a> (German).</p>
+<p><sub>BMW programs, dumps, maps and tunes derived from them are not included. How the ECU hardware is driven was found by analysing a unit, the code itself was written from scratch. This project is not affiliated with BMW, Siemens or Bosch. All trademarks belong to their owners.</sub></p>
+</article><article class="article" data-page="bmw" data-title="BMW &amp; M54" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / BMW &amp; M54</div><h1 id="bmw-m54-on-ms451">BMW M54 on MS45.1</h1>
+<p>For owners keeping the original M54 and vehicle environment while calibrating their own engine management. Nothing has been tested in a vehicle.</p>
+<h2 id="en-bmw-s1" data-anchor="s1">Start and recovery</h2>
+<ul>
+<li>Since v21 the standalone firmware replaces the BMW program; no dual boot or automatic fallback.</li>
+<li>Initial installation via BDM only. Recovery via BDM, or via programming mode and K-Line (emulator only).</li>
+<li>M54B25/B30 calibrations are not included. The F4 assistant calculates initial values, not verified tunes.</li>
+</ul>
+<h2 id="en-bmw-s2" data-anchor="s2">Vehicle integration</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Firmware status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Double VANOS</td>
+<td>Target maps, learns rest position</td>
+</tr>
+<tr class="even">
+<td>Electronic throttle</td>
+<td>Position control with its own initial values and monitoring</td>
+</tr>
+<tr class="odd">
+<td>HFM</td>
+<td>Five Bosch curves from datasheets; the M54 sensor curve must be measured</td>
+</tr>
+<tr class="even">
+<td>Dual wideband</td>
+<td>Factory CJ120, LSU 4.2 only</td>
+</tr>
+<tr class="odd">
+<td>Knock / octane</td>
+<td>Two methods, initial values only, disabled by default</td>
+</tr>
+<tr class="even">
+<td>Rev-match</td>
+<td>E-throttle only, disabled by default</td>
+</tr>
+<tr class="odd">
+<td>Thermostat</td>
+<td>Original pin</td>
+</tr>
+<tr class="even">
+<td>Clutch / brake</td>
+<td>Switch inputs for launch, flatshift and cruise</td>
+</tr>
+<tr class="odd">
+<td>Auxiliaries</td>
+<td>Purge, secondary air, E-box fan, radiator flap and A/C: original pins, disabled by default</td>
+</tr>
+<tr class="even">
+<td>Cruise</td>
+<td>Steering wheel buttons, switches or CAN</td>
+</tr>
+<tr class="odd">
+<td>Start authorisation</td>
+<td>Switch or CAN; no EWS rolling code</td>
+</tr>
+<tr class="even">
+<td>BSD alternator</td>
+<td>Voltage, load, duty; disabled by default</td>
+</tr>
+<tr class="odd">
+<td>BSD oil condition</td>
+<td>Message decoded, not implemented; E46 M54 uses an oil-level sensor</td>
+</tr>
+<tr class="even">
+<td>Oil level, speed, ambient pressure</td>
+<td>Original inputs, not measured</td>
+</tr>
+<tr class="odd">
+<td>Diagnostics</td>
+<td>Own methods and standard OBD codes; not BMW protocol</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="en-bmw-s3" data-anchor="s3">Torque model and cluster</h2>
+<p>Generic displacement-based model, not matched to an engine. E46 cluster template (0x316, 0x329, 0x545) uses community-reported identifiers and scaling.</p>
+<h2 id="en-bmw-s4" data-anchor="s4">Gearbox</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Template</th>
+<th>Transmission</th>
+<th>Intervention</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>gs20</td>
+<td>GM 5L40E / 5L50E</td>
+<td>Torque limit</td>
+</tr>
+<tr class="even">
+<td>gs860</td>
+<td>ZF 5HP</td>
+<td>Torque limit</td>
+</tr>
+<tr class="odd">
+<td>6hp-can11h</td>
+<td>ZF 6HP CAN11H</td>
+<td>Torque limit</td>
+</tr>
+<tr class="even">
+<td>ssg</td>
+<td>BMW SSG / SMG (not M3)</td>
+<td>Reduction and rev-match</td>
+</tr>
+<tr class="odd">
+<td>gs860-smg</td>
+<td>ZF 5HP SMG simulation</td>
+<td>Reduction and rev-match</td>
+</tr>
+<tr class="even">
+<td>6hp-bn2000</td>
+<td>ZF 6HP BN2000</td>
+<td>Reduction and rev-match</td>
+</tr>
+<tr class="odd">
+<td>dsg-dq250-pq35</td>
+<td>VW DSG DQ250 PQ35/PQ46</td>
+<td>Target rpm rev-match</td>
+</tr>
+<tr class="even">
+<td>dkg</td>
+<td>BMW DKG</td>
+<td>Display only</td>
+</tr>
+<tr class="odd">
+<td>8hp</td>
+<td>ZF 8HP F-series</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rev-match requires electronic throttle. BN2000 also emulates messages normally sent by CAS, DSC and DME. Only simulated CAN tests; no transmission controller tested. E46 M3 SMG II is not supported.</p>
+</article><article class="article" data-page="frei" data-title="Other engines" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Other engines</div><h1 id="configure-a-different-engine">Configure a different engine</h1>
+<p>A used MS45.1 is the hardware basis. Model/emulator tests only. Use the F4 assistant for seven steps and calculated initial values; no reflashing is needed for configuration.</p>
+<h2 id="en-frei-s1" data-anchor="s1">1. Engine setup (applied after restart)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cylinders</td>
+<td>1–6, dedicated outputs</td>
+</tr>
+<tr class="even">
+<td>8 and 12</td>
+<td>Experimental wasted spark / batch, two cylinders per output</td>
+</tr>
+<tr class="odd">
+<td>Trigger wheel</td>
+<td>Teeth and gap configurable; tested patterns: 12-1, 24-1, 36-1, 36-2, 60-2 in simulation</td>
+</tr>
+<tr class="even">
+<td>Cam sensor</td>
+<td>Optional; wasted spark without it</td>
+</tr>
+<tr class="odd">
+<td>Outputs</td>
+<td>Assign by cylinder and auxiliary</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="en-frei-s2" data-anchor="s2">2. Load and fuel</h2>
+<ul>
+<li>HFM, MAP (speed density) or alpha-N; switch or blend by rpm.</li>
+<li>Lambda via factory controller, external wideband, narrowband or CAN.</li>
+<li>Frequency input for ethanol or speed sensor.</li>
+<li>Calculate fuel from injector flow, displacement, fuel properties and target lambda.</li>
+<li>Ignition 20 × 16, VE 12 × 12, wall film correction and flex fuel.</li>
+</ul>
+<h2 id="en-frei-s3" data-anchor="s3">3. Calibration</h2>
+<ul>
+<li>PC tuner via K-Line: maps, curves, live values and target-lambda autotune. ECU connection not yet tested.</li>
+<li>Save configuration to flash or file. Back up external flash, MPC and EEPROM before installation.</li>
+</ul>
+<h2 id="en-frei-s4" data-anchor="s4">4. Extend</h2>
+<ul>
+<li>Configurable CAN: 16 messages, 72 signals with scaling, counters and checksums.</li>
+<li>Displacement-based torque model; boost by gear; second ignition map and shift light.</li>
+<li>Six programmable outputs with conditions and PWM, tachometer signal.</li>
+<li>Switched outputs for exhaust flap or variable intake.</li>
+<li>14 switch functions via pin, analogue input or CAN.</li>
+<li>PWM idle valve, stepper or e-throttle; fuel and ignition trim by cylinder.</li>
+</ul>
+<h2 id="en-frei-s5" data-anchor="s5">Check first</h2>
+<p>Direct ignition drivers may not suit smart coils. Use high-impedance injectors; paired loads for 8/12 cylinders are unverified. One throttle H-bridge only. Check crank sensor type and verify the pinout with measurements.</p>
+</article><article class="article" data-page="hardware" data-title="Hardware &amp; pinout" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Hardware &amp; pinout</div><h1 id="hardware-and-pinout">Hardware and pinout</h1>
+<p>Derived from analysis and the MS4X wiki, not measured. Verify before wiring. See the <a href="docs/Anleitung.html#tisch">German bench guide</a> for measurement plan and stop limits.</p>
+<h2 id="en-hardware-s1" data-anchor="s1">M54 cylinder assignments (1-5-3-6-2-4)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Cylinder</th>
+<th>Injection</th>
+<th>Ignition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>X60003-13</td>
+<td>X60005-6</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>X60003-6</td>
+<td>X60005-7</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>X60003-26</td>
+<td>X60005-4</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>X60003-7</td>
+<td>X60005-8</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>X60003-11</td>
+<td>X60005-1</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>X60003-8</td>
+<td>X60005-9</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="en-hardware-s2" data-anchor="s2">Four-cylinder default (1-3-4-2)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Cylinder</th>
+<th>Injection</th>
+<th>Ignition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>X60003-13</td>
+<td>X60005-6</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>X60003-11</td>
+<td>X60005-1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>X60003-26</td>
+<td>X60005-4</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>X60003-8</td>
+<td>X60005-9</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="en-hardware-s3" data-anchor="s3">Selected PWM outputs</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Pin</th>
+<th>Original function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>X60004-10</td>
+<td>Fuel pump</td>
+</tr>
+<tr class="even">
+<td>X60004-3</td>
+<td>Secondary air pump</td>
+</tr>
+<tr class="odd">
+<td>X60004-4</td>
+<td>Electric fan</td>
+</tr>
+<tr class="even">
+<td>X60003-21</td>
+<td>Purge</td>
+</tr>
+<tr class="odd">
+<td>X60003-22 / 23</td>
+<td>Idle valve</td>
+</tr>
+<tr class="even">
+<td>X60003-10 / 9</td>
+<td>VANOS</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="en-hardware-s4" data-anchor="s4">On-board hardware</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Firmware status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2 × CJ120 wideband</td>
+<td>Implemented, emulator only</td>
+</tr>
+<tr class="even">
+<td>Knock chip</td>
+<td>Implemented, emulator only</td>
+</tr>
+<tr class="odd">
+<td>Throttle bridge (X60003-42 / 43)</td>
+<td>Implemented, emulator only</td>
+</tr>
+<tr class="even">
+<td>Cam inputs (X60003-29 / 30)</td>
+<td>Implemented, channel assignment open</td>
+</tr>
+<tr class="odd">
+<td>HFM (X60003-1)</td>
+<td>Model only</td>
+</tr>
+<tr class="even">
+<td>CAN A (X60004-36 / 37), CAN B (X60004-35 / 31)</td>
+<td>Implemented, transceivers untested</td>
+</tr>
+<tr class="odd">
+<td>Thermostat (X60003-12)</td>
+<td>Model only</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="en-hardware-s5" data-anchor="s5">Important</h2>
+<p>Factory CJ120: Bosch LSU 4.2 only; LSU 4.9 is incompatible and can overheat. Direct ignition drivers may not suit smart coils. High-impedance injectors only. Confirm crank sensor type.</p>
+</article><article class="article" data-page="vergleich" data-title="ECU comparison" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / ECU comparison</div><h1 id="compare-engine-controllers">Compare engine controllers</h1>
+<p>The German <a href="#vergleich">comparison</a> lists supplier specifications and prices recorded by the project on 26 December 2026. They are indicative, not a current market survey. MS45.2 v29 has never been tested on hardware.</p>
+<h2 id="en-vergleich-s1" data-anchor="s1">Hardware</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>MS45.2 (MS45.1)</th>
+<th>EMU Black</th>
+<th>MS3Pro Evo</th>
+<th>Speeduino 0.4</th>
+<th>rusEFI uaEFI / Proteus</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Injection</td>
+<td>6</td>
+<td>6¹</td>
+<td>10 saturated</td>
+<td>4</td>
+<td>uaEFI up to 6 / Proteus 16 low-side</td>
+</tr>
+<tr class="even">
+<td>Ignition</td>
+<td>6 direct</td>
+<td>6 direct or logic</td>
+<td>8 logic</td>
+<td>4 logic</td>
+<td>Proteus 12 logic</td>
+</tr>
+<tr class="odd">
+<td>Wideband</td>
+<td>On board</td>
+<td>Yes</td>
+<td>External</td>
+<td>External</td>
+<td>uaEFI yes</td>
+</tr>
+<tr class="even">
+<td>E-throttle</td>
+<td>H-bridge present</td>
+<td>Yes</td>
+<td>—</td>
+<td>—</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>CAN</td>
+<td>2</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>—</td>
+<td>Proteus 2</td>
+</tr>
+<tr class="even">
+<td>SD logger</td>
+<td>No</td>
+<td>—</td>
+<td>Yes</td>
+<td>—</td>
+<td>Proteus yes</td>
+</tr>
+<tr class="odd">
+<td>Connection</td>
+<td>K-Line 38400 baud</td>
+<td>USB</td>
+<td>USB, serial</td>
+<td>USB</td>
+<td>USB</td>
+</tr>
+<tr class="even">
+<td>Price</td>
+<td>Used OEM ECU</td>
+<td>~US$1299</td>
+<td>~US$1150–1300</td>
+<td>~£186 assembled</td>
+<td>Proteus from US$800</td>
+</tr>
+</tbody>
+</table></div>
+<p>— means absent or not stated in the project's sources. ¹ A US dealer says eight; ECUMaster specifies six.</p>
+<h2 id="en-vergleich-s2" data-anchor="s2">Firmware and maturity</h2>
+<p>MS45.2 has model/emulator implementations of HFM/MAP/alpha-N, sequential control, lambda and knock, throttle, cam adjustment, launch/flatshift, cruise, OBD, misfire detection and six configurable outputs. Eight and twelve cylinders are experimental. The tuner offers an assistant, 3D maps and logs; the ECU connection is untested. Established commercial systems vary by model and have real engine experience, unlike MS45.2.</p>
+<h2 id="en-vergleich-s3" data-anchor="s3">Conclusion</h2>
+<p>A proven controller is the faster path to a running engine. MS45.2 is an experimental route to reuse original drivers, wideband electronics and enclosure. See the German comparison for the original sources and detailed feature table.</p>
+</article><footer class="pagefooter">MS45.2 · Independent development project · <a href="https://github.com/DanielF1978/MS45.2">Repository</a></footer></main><aside class="toc" aria-label="Contents"></aside></div></div><script>(()=>{
+'use strict';
+const views=[...document.querySelectorAll('.language-view')];
+const strings={de:{toc:'Auf dieser Seite',none:'Keine Treffer. Versuche einen anderen Suchbegriff.'},en:{toc:'On this page',none:'No results. Try a different search term.'}};
+let lang=document.documentElement.lang==='de'?'de':'en';
+const getView=()=>views.find(v=>v.dataset.lang===lang);
+function route(scroll=true){
+  let [id,anchor]= (location.hash.slice(1)||'home').split('/');
+  try{anchor=decodeURIComponent(anchor||'')}catch(_){anchor=''}
+  for(const view of views){
+    const pages=[...view.querySelectorAll('article[data-page]')], nav=[...view.querySelectorAll('nav a[data-page]')], sidebar=view.querySelector('.sidebar'), toggle=view.querySelector('.menu'), toc=view.querySelector('.toc'), results=view.querySelector('.search-results');
+    const target=pages.find(p=>p.dataset.page===id)||pages[0];
+    for(const p of pages)p.hidden=p!==target;
+    const exact=nav.find(a=>a.getAttribute('href')==='#'+target.dataset.page+'/'+anchor);
+    for(const a of nav){const active=exact?a===exact:a.dataset.page===target.dataset.page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+    for(const b of view.querySelectorAll('[data-set-lang]'))b.setAttribute('aria-pressed',String(b.dataset.setLang===lang));
+    toc.replaceChildren();let label=document.createElement('strong');label.textContent=strings[view.dataset.lang].toc;toc.append(label);
+    for(const h of target.querySelectorAll('h2[data-anchor],h3[data-anchor]')){let a=document.createElement('a');a.textContent=h.textContent;a.href='#'+target.dataset.page+'/'+encodeURIComponent(h.dataset.anchor);if(h.tagName==='H3')a.style.paddingLeft='23px';toc.append(a)}
+    sidebar.classList.remove('open');toggle.setAttribute('aria-expanded','false');results.hidden=true;
+    if(view.dataset.lang===lang){
+      document.title=target.dataset.title+' | MS45.2 Wiki';
+      const elem=anchor?[...target.querySelectorAll('[data-anchor]')].find(e=>e.dataset.anchor===anchor):null;
+      if(scroll)requestAnimationFrame(()=>{if(elem)elem.scrollIntoView({block:'start'});else window.scrollTo({top:0,behavior:'instant'})});
+    }
+  }
+}
+function setLanguage(next){
+  if(next!=='de'&&next!=='en')return;
+  lang=next;document.documentElement.lang=lang;
+  try{localStorage.setItem('ms45-wiki-language',lang)}catch(_){}
+  try{const url=new URL(location.href);if(url.searchParams.has('lang')){url.searchParams.set('lang',lang);history.replaceState(null,'',url)}}catch(_){}
+  route();
+}
+for(const view of views){
+  const sidebar=view.querySelector('.sidebar'),toggle=view.querySelector('.menu'),input=view.querySelector('input[type="search"]'),results=view.querySelector('.search-results');
+  for(const button of view.querySelectorAll('[data-set-lang]'))button.addEventListener('click',()=>setLanguage(button.dataset.setLang));
+  toggle.addEventListener('click',()=>{let open=sidebar.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open))});
+  const index=[...view.querySelectorAll('article[data-page]')].flatMap(p=>{let title=p.dataset.title,id=p.dataset.page,items=[{id,title,anchor:'',text:p.textContent}];for(const h of p.querySelectorAll('h2[data-anchor],h3[data-anchor]')){let s=h.nextElementSibling,body='';while(s&&!/^H[23]$/.test(s.tagName)){body+=' '+s.textContent;s=s.nextElementSibling}items.push({id,title:title+' · '+h.textContent,anchor:h.dataset.anchor,text:body})}return items});
+  const norm=s=>s.toLocaleLowerCase(view.dataset.lang).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  function search(){
+    const q=norm(input.value),words=q.split(/\s+/).filter(Boolean);results.replaceChildren();if(!q){results.hidden=true;return}
+    const found=index.filter(x=>words.every(w=>norm(x.title+' '+x.text).includes(w))).map(x=>({...x,score:words.filter(w=>norm(x.title).includes(w)).length*5+(x.anchor?1:0)})).sort((a,b)=>b.score-a.score).slice(0,10);
+    for(const x of found){let a=document.createElement('a');a.href='#'+x.id+(x.anchor?'/'+encodeURIComponent(x.anchor):'');a.textContent=x.title;let small=document.createElement('small');small.textContent=x.text.replace(/\s+/g,' ').trim().slice(0,140)+'…';a.append(small);a.addEventListener('click',()=>{results.hidden=true;input.blur()});results.append(a)}
+    if(!found.length){let p=document.createElement('p');p.textContent=strings[view.dataset.lang].none;results.append(p)}results.hidden=false;
+  }
+  input.addEventListener('input',search);input.addEventListener('focus',search);input.addEventListener('keydown',e=>{if(e.key==='Escape'){results.hidden=true;input.blur()}else if(e.key==='Enter'){let a=results.querySelector('a');if(a){e.preventDefault();a.click()}}});
+  document.addEventListener('click',e=>{if(!e.target.closest('.search'))results.hidden=true});
+}
+window.addEventListener('hashchange',()=>route());
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();getView().querySelector('input[type="search"]').focus()}});
+route();
+})();
+</script></body></html>
