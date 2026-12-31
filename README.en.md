@@ -199,7 +199,11 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 
 ## Status
 
-**Version 29,** 31 December 2026. What is new: [changelog](CHANGELOG.md) (German)
+**Current development: Version 30 (v0.30.0 release candidate), 31 December 2026.** PowerPC build, all 42 regression groups, package integrity and Windows demo backend passed. [Build results](https://github.com/DanielF1978/MS45.2/actions/runs/53004934012) · [Changelog](https://github.com/DanielF1978/MS45.2/blob/release-prep-v30/CHANGELOG.md) (German).
+
+The current `main` branch still contains Version 29; [Version 30 candidate](https://github.com/DanielF1978/MS45.2/tree/release-prep-v30) is available separately. The table below describes Version 29.
+
+Visual Windows acceptance and ECU/engine validation remain pending.
 
 | Component | Implemented | Checked in simulation | On the ECU |
 |---|:---:|:---:|:---:|

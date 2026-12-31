@@ -199,7 +199,11 @@ MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfan
 
 ## Stand
 
-**Version 29** vom 31.12.2026. Neuerungen: [Änderungen](CHANGELOG.md)
+**Aktueller Entwicklungsstand: Version 30 (v0.30.0 – Release-Kandidat), 31.12.2026.** PowerPC-Build, alle 42 Testgruppen, Paketprüfung und Windows-Demo-Backend bestanden. [Build-Ergebnisse](https://github.com/DanielF1978/MS45.2/actions/runs/53004934012) · [Änderungen](https://github.com/DanielF1978/MS45.2/blob/release-prep-v30/CHANGELOG.md).
+
+Der Branch `main` enthält weiterhin Version 29; der [Release-Kandidat 30](https://github.com/DanielF1978/MS45.2/tree/release-prep-v30) liegt separat vor. Die folgende Tabelle beschreibt Version 29.
+
+Visuelle Windows-Abnahme und Erprobung am Steuergerät bzw. Motor stehen noch aus.
 
 | Baustein | Umgesetzt | Simuliert geprüft | Am Steuergerät |
 |---|:---:|:---:|:---:|
