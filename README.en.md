@@ -1,0 +1,320 @@
+<p align="center"><img src="assets/banner-en.svg" alt="MS45.2: the evolution of the MS45.1" width="100%"></p>
+
+<p align="center"><a href="README.md">Deutsch</a> · <b>English</b></p>
+
+<p align="center">
+<b>Free firmware and its own tuner for the Siemens MS45.1.</b><br>
+From the BMW M54 down to a single cylinder, on a used production ECU.
+</p>
+
+<p align="center">
+<a href="#tuner">Tuner</a> · <a href="#features">Features</a> · <a href="#status">Status</a> · <a href="#try-it">Try it</a> · <a href="#two-paths">Two paths</a> · <a href="#roadmap">Roadmap</a> · <a href="#contributing">Contributing</a>
+</p>
+
+<p align="center"><img src="assets/zahlen-en.svg" alt="Version 29 in numbers: 1 to 12 cylinders, 515 settings, 154 live values, 27 firing orders, 49 fault codes, 1191 individual checks passed" width="100%"></p>
+
+> [!WARNING]
+> **In development.** Everything here has been checked in a computer model and in an emulator, but never on an ECU, an engine or in a vehicle. Not for use on public roads. Please read [liability and use](HAFTUNG.md) first.
+
+## What is MS45.2?
+
+The MS45.1 from the E46 already has what a free engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
+
+MS45.2 is a project name, not a BMW or Siemens designation.
+
+## Tuner
+
+<p align="center"><img src="assets/tuner-3d-en.png" alt="MS45.2 Tuner with ignition map in 3D, live values and graph log" width="100%"></p>
+
+<table>
+<tr>
+<td width="50%"><img src="assets/tuner-assistent-en.png" alt="Set up engine assistant with firing order selection"></td>
+<td width="50%"><img src="assets/tuner-checkliste-en.png" alt="Checklist before the first start"></td>
+</tr>
+<tr>
+<td><b>“Set up engine” assistant</b><br>A base configuration in 7 steps, also for your own engine.</td>
+<td><b>Checklist before the first start</b><br>What must be measured before coils and injectors are connected.</td>
+</tr>
+</table>
+
+- **Three levels:** Beginner, Pro and Expert show 111, 297 or all 515 settings.
+- **Explains itself:** Every setting comes with help, permitted limits and the origin of its value.
+- **German and English,** switchable at any time.
+- **Maps** as a table and in 3D, graph log, CSV export, undo, autotune.
+- **Windows package without installation,** with a demo mode that needs no ECU.
+
+## Features
+
+<table>
+<tr><td width="50%"><b>1 to 6, 8 and 12 cylinders</b><br>Up to 6 with their own ignition and injection output each. 8 and 12 are experimental, two cylinders per output. 27 firing orders, including V-twin and crossplane</td><td width="50%"><b>Air mass, MAP or Alpha-N</b><br>switchable and blendable, 5 Bosch air mass meters included</td></tr>
+<tr><td width="50%"><b>Double VANOS</b><br>intake and exhaust, each with its own target map</td><td width="50%"><b>E-throttle and rev-match</b><br>throttle blip on downshifts, cruise control, torque-based control</td></tr>
+<tr><td width="50%"><b>Lambda and knock</b><br>two wideband sensors, knock control per cylinder, learning octane factor</td><td width="50%"><b>Boost and flex fuel</b><br>control per gear, ethanol content from a sensor</td></tr>
+<tr><td width="50%"><b>Launch, flat shift, traction</b><br>plus pit limiter, anti-lag and a second ignition map</td><td width="50%"><b>Freely assignable CAN</b><br>two buses, 16 messages, 72 signals, 9 gearbox templates</td></tr>
+</table>
+
+<sub>Most additional functions are off by default and are switched on one by one.</sub>
+
+### All features
+
+<details open>
+<summary><b>Engine, ignition and injection</b></summary>
+
+- 1 to 6 cylinders with their own ignition and injection output, the MS45.1 has six of each
+- 8 and 12 cylinders with two cylinders per output: wasted spark with dual-spark coils, paired injection (experimental)
+- 27 firing orders with example engines, plus free entry of firing order and firing intervals
+- Trigger wheels 12-1, 24-1, 36-1, 36-2 and 60-2 checked, others with one gap can be configured
+- Sequential with a cam sensor, wasted spark without one
+- Two ignition maps 20 × 16, filling maps 12 × 12, lambda target 8 × 8
+- Fuel quantity from injector flow, fuel pressure, fuel type and target lambda
+- Cranking, warm-up, after-start, acceleration enrichment or wall film model
+- Overrun fuel cut with delay and enrichment afterwards
+- Dwell time and injector dead time vs. battery voltage
+- Fuel and ignition trim per cylinder, multiple sparks at low engine speed
+- Rev limit via fuel, ignition or both, hard or soft, for a cold engine and per gear
+- Fixed ignition angle for checking with a timing light
+
+</details>
+
+<details>
+<summary><b>Load and sensors</b></summary>
+
+- Air mass meter, MAP sensor (speed density) or Alpha-N
+- Second load source blendable over engine speed, fallback on failure
+- Intake manifold model, continuously matched to the air mass meter
+- Curves for five Bosch HFM5 from the datasheet, custom curve possible
+- Altitude correction from ambient pressure
+- Frequency input for ethanol sensor or vehicle speed
+
+</details>
+
+<details>
+<summary><b>VANOS, lambda and knock</b></summary>
+
+- VANOS for intake and exhaust, rest position is learned after every start
+- Two wideband sensors (Bosch LSU 4.2) with heater and control per bank
+- Lambda chip selectable: CJ120 (factory) or a retrofitted CJ125, see [CJ125 and MS45.0](#cj125-and-ms450)
+- Chip ID check: with the wrong selection the sensor stays off
+- Alternatively an external wideband controller, a narrowband sensor or lambda via CAN
+- Post-cat sensors with limited correction
+- Test for swapped lambda sensors
+- Knock control with threshold map, measuring window over engine speed and the method of the original ECU, per cylinder with a cam sensor, otherwise per cylinder pair
+- Preventive ignition retard on throttle tip-in
+- Octane factor between the 91 and 98 RON maps, learning, can be reset after refuelling or by hand
+- Mixture and idle adaptation, knock adaptation coarse or fine with a learned value per cylinder
+
+</details>
+
+<details>
+<summary><b>E-throttle, torque and rev-match</b></summary>
+
+- Position controller with two pedal sensors and two throttle potentiometers, limp mode and brake override
+- Rev-match: throttle blip on downshifts, triggered by the brake or a pedal tap, also in listen-only mode
+- Torque model based on air mass, torque-based load control
+- Torque monitoring in the same processor. It does not replace the safety concept of the original ECU
+- Cruise control and speed limiter
+
+</details>
+
+<details>
+<summary><b>Idle and driveability</b></summary>
+
+- Idle open-loop or closed-loop, with PWM valve, stepper motor or via the e-throttle
+- Idle-up for A/C, low battery, automatic in gear ¹ and catalyst heating
+- Pull-away assist when the clutch is pressed
+- Ignition angle controller, torque reserve and dashpot air
+- Anti-jerk and load change damping
+
+</details>
+
+<details>
+<summary><b>Sport, boost and flex fuel</b></summary>
+
+- Launch control, flat shift and pit limiter
+- Traction control using four wheel speeds from CAN
+- Anti-lag with time and temperature limits
+- Switchover to a second ignition map with its own rev limit and boost level
+- Boost control with feed-forward, target per gear and overboost cut
+- Flex fuel: quantity, ignition, start, warm-up and boost by ethanol content
+- Gear detection and shift light
+
+</details>
+
+<details>
+<summary><b>CAN and gearboxes</b></summary>
+
+- Two CAN buses, 125 to 1000 kbit/s, 11- and 29-bit identifiers, counters and checksums
+- Template for the E46 cluster, rpm and oil temperature lights of the M3 cluster ¹
+- Torque intervention: GM 5L40E, ZF 5HP, ZF 6HP, BMW SSG
+- Throttle blip on gearbox request: SSG, 5HP with SMG simulation, 6HP (BN2000), VW DSG DQ250 (PQ35/PQ46)
+- DCT is display only so far, 8HP is just a basic framework without intervention
+
+</details>
+
+<details>
+<summary><b>Production car auxiliaries</b></summary>
+
+- Starter with automatic start, A/C compressor, fan with run-on, radiator shutter, E-box fan
+- Tank purge, secondary air, catalyst heating, electric thermostat
+- Fuel pump via relay or PWM
+- Alternator via BSD, oil level sensor, steering wheel buttons, rev counter
+- Own start enable via switch or CAN. The EWS immobiliser is deliberately not replicated
+
+</details>
+
+<details>
+<summary><b>Free inputs and outputs</b></summary>
+
+- Six freely programmable outputs with conditions, hysteresis, delay and PWM
+- Optionally acting on ignition angle and fuel quantity, for example for water injection
+- Three more switched outputs for exhaust flap or variable intake manifold
+- 14 switch functions, each via pin, analogue input, steering wheel button or CAN
+
+</details>
+
+<details>
+<summary><b>Engine protection and diagnosis</b></summary>
+
+- Lean cut, oil pressure and oil temperature protection, ignition retard with hot intake air
+- Exhaust temperature model with enrichment for component protection
+- Misfire detection per cylinder, with rough road detection and a pause when the tank is empty
+- Catalyst check and plausibility checks for sensors, switches, CAN and output stages
+- Fault memory with 49 fault codes, check engine light with driving cycles
+- OBD via K-Line: services 01 to 07 and 09 with vehicle identification number
+- Actuator test with the engine stopped
+
+</details>
+
+<details>
+<summary><b>Saving and data</b></summary>
+
+- Load and save complete engine configurations, keep your own engines as templates
+- Flash storage with room for 35 consecutive saves. If a save is interrupted, the previous one stays valid
+- Every file is checked for version, length and limits before writing
+- Live values and adjustment while running via K-Line
+- Log definition for TunerPro, not tried there yet
+
+</details>
+
+<sub>¹ Built in, but without its own test so far.</sub>
+
+## Status
+
+**Version 29,** 31 December 2026. What is new: [changelog](CHANGELOG.md) (German)
+
+| Component | Implemented | Checked in simulation | On the ECU |
+|---|:---:|:---:|:---:|
+| Ignition, injection, trigger wheels | ✅ | ✅ Model and emulator | ⬜ |
+| Start without the BMW program, saving to flash | ✅ | ✅ Model and emulator | ⬜ |
+| VANOS, e-throttle, lambda, knock, octane factor | ✅ | ✅ Model | ⬜ |
+| CJ125 instead of CJ120 | ✅ | ✅ Model based on the datasheet, emulator | ⬜ |
+| Rev-match, torque, cruise control | ✅ | ✅ Model | ⬜ |
+| Sport, boost, flex fuel | ✅ | ✅ Model | ⬜ |
+| CAN, cluster, gearbox | ✅ | ✅ Model | ⬜ |
+| Auxiliaries, protection, diagnosis, OBD | ✅ | ✅ Model | ⬜ |
+| MS45.2 Tuner | ✅ | ✅ Demo, started on Windows | ⬜ |
+
+**Model** means the firmware runs on a PC against a simulated engine. **Emulator** means the finished machine code runs in an emulated PowerPC processor.
+
+<details>
+<summary><b>Run time in the emulator</b></summary>
+
+| Case | 3000 rpm | 7000 rpm |
+|---|:---:|:---:|
+| 6 cylinders, 60-2, basic setup | 100 % | 100 % |
+| 6 cylinders, 60-2, many functions at once | 100 % | 100 % |
+| plus production functions and diagnosis | 100 % | 100 % |
+| 4 cylinders, 36-1, many functions at once | 100 % | 99.6 % |
+| 8 and 12 cylinders, experimental | 100 % | 100 % |
+| Knock control and octane factor active | 100 % | 100 % |
+
+Share of correctly placed sparks, without loss of sync. Memory timings are assumed and not yet measured on the ECU. With many functions at once, the slow controllers run at only 50 to 81 % of their rate at 7000 rpm.
+
+</details>
+
+**Still open**
+
+- CJ125 and MS45.0: inspect and measure the board, package, pinout and external components
+- Measure the levels of the ignition and injection outputs, the crank edge and some pin assignments
+- Check e-throttle, VANOS, lambda and knock with real components
+- Try the connection between tuner and ECU
+- Tune all starting values on the engine
+
+## Try it
+
+**Without an ECU, in two minutes:** Download [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine.
+
+**On the bench,** only with a spare ECU and a BDM adapter:
+
+1. Back up external flash, MPC flash and EEPROM via BDM.
+2. Download [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.
+3. Write the image via BDM. The first flash is not possible via K-Line.
+4. In the tuner, go through the assistant (**F4**) and then the checklist (**F3**).
+
+> [!CAUTION]
+> Do not connect any ignition coils before the levels have been measured with an oscilloscope. With the wrong polarity they are permanently energised.
+
+In detail, with test plan and target values: [guide](docs/Anleitung.html) (German, download it and open it in your browser).
+
+## CJ125 and MS45.0
+
+The CJ120 is hardly available any more. The tuner therefore also offers the CJ125, intended as a retrofit for an MS45.0, which has no wideband support from the factory.
+
+> [!WARNING]
+> Checked only against the datasheet, in the model and in the emulator. Neither a CJ125 nor an MS45.0 has been connected.
+
+- **Connect an LSU 4.2 only.** An LSU 4.9 would overheat, and the firmware cannot detect it.
+- **Pinout:** Very likely the same as the CJ120, but not proven. Package and components on the MS45.0 are open.
+- **BMW software:** It will probably reject the CJ125.
+- **MS45.0:** You need the external and internal flash of the same MS45.1 dump (0044570LO02S). The MS45.0's own dump cannot be used as a base.
+
+Details: [guide](docs/Anleitung.html), chapter 8 (German)
+
+## Two paths
+
+| [BMW M54](docs/BMW.md) | [Your own engine](docs/Frei.md) |
+|---|---|
+| 325i and 330i with MS45.1 | 1 to 6 cylinders, 8 and 12 experimental, car or motorcycle |
+| Enter the starting values yourself, tunes for M54B25 and M54B30 are not included | Tuner calculates cautious values for the first start |
+| VANOS, e-throttle, cluster and gearbox via CAN | Assign trigger, outputs, sensors and switches freely |
+
+## How it is built
+
+<p align="center"><img src="assets/aufbau-en.svg" alt="Structure: sensors and switches feed the MS45.2 firmware, which controls ignition, injection and auxiliaries; CAN to the vehicle, K-Line to the tuner" width="100%"></p>
+
+## Roadmap
+
+- [x] Own engine core, drivers and start without the BMW program
+- [x] MS45.1 functions rebuilt with own methods
+- [x] Sport functions, rev-match and free engine selection
+- [x] Tuner with assistant, checklist and demo, in German and English
+- [ ] Bench: spare ECU with trigger wheel and oscilloscope, without coils and injectors
+- [ ] First engine run
+- [ ] Tuning on the engine
+- [ ] Gearbox and CAN in the vehicle
+
+## Contributing
+
+| Folder | Contents |
+|---|---|
+| [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) | Tuner for Windows, ready to run, brings its own Python |
+| [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) | builds the flash image from your own dump, runs on your computer only |
+| [`docs/`](docs/) | [Guide](docs/Anleitung.html), [features](docs/Funktionen.md), [hardware](docs/Hardware.md), [comparison](docs/Vergleich.md) (German) |
+| [`firmware/`](firmware/) | Source code of the firmware (C) and the tuner (Python) |
+| [`tests/`](tests/) | Checks against model and emulator |
+
+```sh
+sh firmware/absichern.sh      # build everything, check sizes, version and limits
+sh tests/alle_tests.sh        # all tests, or only some: sh tests/alle_tests.sh can klopf
+```
+
+It is built on Linux or WSL with `gcc`, `clang`, `lld`, `llvm` and Python 3, plus `unicorn` for the emulator.
+
+If you want to keep and extend the BMW program, see the sister project [MS45X](https://github.com/DanielF1978/MS45X).
+
+---
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE): private and other noncommercial use is allowed, commercial use is not. Third-party parts: [LIZENZEN_DRITTER.md](LIZENZEN_DRITTER.md) (German).
+
+<sub>BMW programs, dumps, maps and tunes derived from them are not included. How the ECU hardware is driven was found by analysing a unit, the code itself was written from scratch. This project is not affiliated with BMW, Siemens or Bosch. All trademarks belong to their owners.</sub>
