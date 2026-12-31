@@ -1,10 +1,11 @@
-name: Candidate firmware and tuner build
+name: Candidate firmware and tuner package
 on:
   push:
     branches: [release-prep-v30]
     paths:
       - 'firmware/**'
       - 'tests/**'
+      - 'release/**'
       - '.github/workflows/candidate-build.yml'
   workflow_dispatch:
 permissions:
@@ -23,26 +24,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc clang lld llvm gcc-mingw-w64-x86-64
           python -m pip install unicorn==2.1.4
-      - name: PowerPC firmware and native libraries
-        run: sh firmware/absichern.sh
-      - name: Full regression suite
-        run: JOBS=4 sh tests/alle_tests.sh
-      - name: Windows x64 native libraries
-        working-directory: firmware
+      - name: Obtain exact upstream dependencies
         run: |
-          x86_64-w64-mingw32-gcc -O2 -shared engine.c -o winbuild/libengine.dll -lm
-          x86_64-w64-mingw32-gcc -O2 -DSIMULATE -DFEAT_KSP=1 -DFEAT_BMW_DIAG=1 -shared engine.c hw/tpu.c hw/fw.c hw/adc.c hw/io.c hw/out.c hw/func.c hw/etc.c hw/lambda.c hw/knock.c hw/kline.c hw/can.c hw/save.c hw/ksp.c hw/protect.c hw/nk.c hw/gpo.c hw/serie.c hw/fahr.c hw/diag.c hw/obd.c hw/bus.c hw/saugrohr.c hw/revmatch.c hw/model.c -lm -o winbuild/libfw.dll
-      - name: Stage private build artifacts
-        run: |
-          mkdir -p candidate
-          cp MS45.2_Abbild_bauen.html candidate/MS45.2_ImageBuilder_v0.30.0.html
-          cp firmware/winbuild/libengine.dll firmware/winbuild/libfw.dll candidate/
-          cp LICENSE LIZENZEN_DRITTER.md HAFTUNG.md release/WINDOWS_TEST.md candidate/
-          (cd candidate && sha256sum * > SHA256SUMS.txt)
+          mkdir -p dependencies
+          curl --fail --location --retry 3 'https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only.tar.gz' -o dependencies/python.tar.gz
+          python -m pip download --only-binary=:all: --no-deps --dest dependencies pyserial==3.5
+          echo 'b5bd28026facbca690b9bd546d98e638a1fa9351298de0896f0d31073c4e7a81  dependencies/python.tar.gz' | sha256sum -c -
+          echo 'c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0  dependencies/pyserial-3.5-py2.py3-none-any.whl' | sha256sum -c -
+      - name: Build, full regression suite and versioned package
+        run: JOBS=4 sh release/build.sh dependencies/python.tar.gz b5bd28026facbca690b9bd546d98e638a1fa9351298de0896f0d31073c4e7a81 dependencies/pyserial-3.5-py2.py3-none-any.whl c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0
       - uses: actions/upload-artifact@v4
         with:
           name: MS45.2-v0.30.0-candidate-not-release
-          path: candidate/
+          path: release/dist/v0.30.0/
+          if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
@@ -51,3 +46,22 @@ jobs:
           path: tests/ergebnis/
           if-no-files-found: ignore
           retention-days: 7
+  windows-smoke:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MS45.2-v0.30.0-candidate-not-release
+          path: candidate
+      - name: Verify and run packaged Windows demo backend
+        shell: pwsh
+        run: |
+          $zip = Get-Item candidate/MS45.2_Tuner_v0.30.0_Windows.zip
+          $line = Get-Content candidate/SHA256SUMS.txt | Where-Object { $_ -match 'MS45.2_Tuner_v0.30.0_Windows.zip$' }
+          if ((Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower() -ne ($line -split ' ')[0]) { throw 'Checksum mismatch' }
+          Expand-Archive $zip.FullName -DestinationPath package
+          Set-Location package
+          & ./python/python.exe -c "import serial, demo_sim, tune, tuner, grenzen; assert serial.__version__=='3.5'; e=tune.Ecu(demo_sim.SimEcu()); e.big=False; info=e.info(); assert info[1]==grenzen.VERSION==30; a=tuner.App(e,info,True); a.poll(); assert a.live; print('Actual packaged Windows runtime, DLLs and demo backend: OK')"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows smoke test failed' }
