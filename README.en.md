@@ -18,7 +18,7 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 
 ## What is MS45.2?
 
-> **Source revision 30 – release candidate only.** No new PowerPC or Windows binaries are available yet. Version 29 screenshots and reported test metrics are historical. See [release preparation](release/README.md).
+> **Source revision 30 – release candidate only.** The automated PowerPC build, all 42 test groups, package integrity and Windows demo backend passed. [Candidate artifacts](https://github.com/DanielF1978/MS45.2/actions/runs/53004934012). Version 29 screenshots and reported test metrics are historical. See [release preparation](https://github.com/DanielF1978/MS45.2/blob/release-prep-v30/release/README.md).
 
 The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
 
@@ -201,7 +201,9 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 
 ## Status
 
-**Version 29,** 31 December 2026. What is new: [changelog](CHANGELOG.md) (German)
+**Current development: Version 30 (v0.30.0 release candidate), 31 December 2026.** PowerPC build, all 42 regression groups, package integrity and Windows demo backend passed. [Build results](https://github.com/DanielF1978/MS45.2/actions/runs/53004934012) · [Changelog](https://github.com/DanielF1978/MS45.2/blob/release-prep-v30/CHANGELOG.md) (German).
+
+Visual Windows acceptance and ECU/engine validation remain pending.
 
 | Component | Implemented | Checked in simulation | On the ECU |
 |---|:---:|:---:|:---:|
@@ -212,12 +214,12 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 | Sport, boost, flex fuel | ✅ | ✅ Model | ⬜ |
 | CAN, cluster, gearbox | ✅ | ✅ Model | ⬜ |
 | Auxiliaries, protection, diagnosis, OBD | ✅ | ✅ Model | ⬜ |
-| MS45.2 Tuner | ✅ | ✅ Demo; Windows runtime test to confirm | ⬜ |
+| MS45.2 Tuner | ✅ | ✅ Demo backend tested on Windows | ⬜ |
 
 **Model** means the firmware runs on a PC against a simulated engine. **Emulator** means the finished machine code runs in an emulated PowerPC processor.
 
 <details>
-<summary><b>Run time in the emulator</b></summary>
+<summary><b>Run time in the emulator (Version 29 reference)</b></summary>
 
 | Case | 3000 rpm | 7000 rpm |
 |---|:---:|:---:|
@@ -234,6 +236,7 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 **Still open**
 
+- Visual Windows acceptance of the tuner
 - Measure the levels of the ignition and injection outputs, the crank edge and some pin assignments
 - Check e-throttle, VANOS, lambda and knock with real components
 - Try the connection between tuner and ECU
@@ -241,12 +244,12 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 ## Try it
 
-**Without an ECU – start with the demo:** Download [Windows package (after build)](release/README.md), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. A Windows runtime test still needs confirmation; the ECU connection is untested.
+**Without an ECU – start with the demo:** Download [Windows package v0.30.0](https://github.com/DanielF1978/MS45.2/actions/runs/53004934012), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; visual acceptance and the ECU connection remain untested.
 
 **On the bench,** only with a spare ECU and a BDM adapter:
 
 1. Back up external flash, MPC flash and EEPROM via BDM.
-2. Download [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.
+2. Download `MS45.2_ImageBuilder_v0.30.0.html` from the [candidate artifacts](https://github.com/DanielF1978/MS45.2/actions/runs/53004934012) (the checked-in HTML is only a disabled build template), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.
 3. Write the image via BDM. The first flash is not possible via K-Line.
 4. In the tuner, go through the assistant (**F4**) and then the checklist (**F3**).
 
@@ -283,7 +286,7 @@ In detail, with test plan and target values: [guide](docs/Anleitung.html) (Germa
 | Folder | Contents |
 |---|---|
 | [Windows package (after build)](release/README.md) | Tuner for Windows, ready to run, brings its own Python |
-| [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) | builds the flash image from your own dump, runs on your computer only |
+| [ImageBuilder v0.30.0](https://github.com/DanielF1978/MS45.2/actions/runs/53004934012) | builds the flash image from your own dump, runs on your computer only |
 | [`docs/`](docs/) | [Guide (German)](docs/Anleitung.html), [features](#features), [hardware](docs/en/Hardware.md), [comparison](docs/en/Vergleich.md) |
 | [`firmware/`](firmware/) | Source code of the firmware (C) and the tuner (Python) |
 | [`tests/`](tests/) | Checks against model and emulator |
