@@ -313,6 +313,10 @@ Wer das BMW-Programm behalten und erweitern will, findet das passende Projekt un
 
 ---
 
+## Kaffeekasse
+
+Wenn dir das Projekt hilft, kannst du freiwillig etwas in die Kaffeekasse geben: [paypal.me/DanielF1978](https://paypal.me/DanielF1978). Es gibt dafür keine Gegenleistung und keine Spendenquittung.
+
 ## Lizenz
 
 [PolyForm Noncommercial 1.0.0](LICENSE): private und andere nicht gewerbliche Nutzung ist erlaubt, gewerbliche nicht. Fremde Bestandteile: [LIZENZEN_DRITTER.md](LIZENZEN_DRITTER.md).

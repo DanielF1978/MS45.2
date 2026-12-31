@@ -313,6 +313,10 @@ If you want to keep and extend the BMW program, see the sister project [MS45X](h
 
 ---
 
+## Coffee fund
+
+If this project helps you, you can chip in for a coffee: [paypal.me/DanielF1978](https://paypal.me/DanielF1978). This is entirely voluntary. You get nothing in return and no donation receipt.
+
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE): private and other noncommercial use is allowed, commercial use is not. Third-party parts: [LIZENZEN_DRITTER.md](LIZENZEN_DRITTER.md) (German).
