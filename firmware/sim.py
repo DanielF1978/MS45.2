@@ -82,16 +82,16 @@ class Cfg(C.Structure): _fields_=[('tooth0_btdc',i16),('load_mode',u8),('fix_on'
  ('sm_on',u8),('sm_abgl',u8),('sm_vol',u16),('sm_isa',u16),('sm_area',Curve),('swe_on',u8),('swe_n',u8),('sm_ruhe',u8),('ve_ruhe',Map),('ll_cs_n10',u8),('ll_cs_s',u8),('ll_cs_vss',u8),('aus_tank_ch',u8),('aus_tank_min',u8),('vin',u8*17),('lt_on',u8),('lt_amp',u8),('lt_ds',u8),('tev_iat',C.c_int8),
  ('rm_nmax',u16),('rm_on',u8),('rm_trig',u8),('rm_gaenge',u8),('rm_zu',u8),('rm_tipp',u8),('rm_t_tipp',u8),('rm_t_kuppl',u8),('rm_t_max',u8),('rm_t_bremse',u8),('rm_t_pruef',u8),('rm_t_nach',u8),('rm_t_vor',u8),('rm_n_pruef',u8),('rm_vmin',u8),('rm_vmax',u8),('rm_nmin',u8),('rm_clt',C.c_int8),('rm_band',u8),('rm_ueber',u8),('rm_nm',u8),('rm_halt',u8),('rm_reserve',u8),('zyl_paar',u8),('tq_up_nm',u8),
  ('knk_kf',u8),('knk_win',u8),('knk_thr_kf',Kf),('knk_zyl',C.c_int8*6),('knk_win_a',Curve),('knk_win_l',Curve),('knk_dyn_last',u8),('knk_dyn_tps',u8),('knk_dyn_ms10',u8),('knk_dyn_thr',u8),('knk_nachf',u8),('kal_zyl',u8),('ron_on',u8),('ron_start',u8),('ron_last',u8),('ron_s',u8),
- ('knk_gp',u8),('knk_gp_n',u8),('knk_gp_dyn',u8),('gst_on',u8),('knk_dyn_n',Curve),('knk_dyn_l',K4),('knk_dyn_z',K4),('gst_gas',K4),('gst_druck',K4),('gst_zw',Kf),('gst_iat98',K4),('gst_iat91',K4),('gst_v',K4),('gst_dly',K4),('gst_act',K4),('gst_wait',K4),('gst_inc',K4),('sw_ron',Sw),('ron_tank_l',u8),('ron_tank_ds',u8)]
+ ('knk_gp',u8),('knk_gp_n',u8),('knk_gp_dyn',u8),('gst_on',u8),('knk_dyn_n',Curve),('knk_dyn_l',K4),('knk_dyn_z',K4),('gst_gas',K4),('gst_druck',K4),('gst_zw',Kf),('gst_iat98',K4),('gst_iat91',K4),('gst_v',K4),('gst_dly',K4),('gst_act',K4),('gst_wait',K4),('gst_inc',K4),('sw_ron',Sw),('ron_tank_l',u8),('ron_tank_ds',u8),('gear_rpm78',u16*2),('boost_gear78',u8*2),('rev_gang78',u8*2),('tq_adv_on',u8),('tq_adv_kf',Kf),('tq_up_lim',Curve)]
 class Sens(C.Structure): _fields_=[('map_kpa',u16),('vbat_mv',u16),('clt_c',i16),('iat_c',i16),('tps_pct',u8),('pedal_pct',u8),('etc_fault',u8),('hfm_fail',u8),('maf_mg',u16),('load_pct',u16),('sw',u16),('vss_ok',u8),('map_fail',u8),('vss',u16),
- ('gear_can',u8),('eth_ok',u8),('eth',u8),('whl_ok',u8),('egt_ok',u8),('egt',i16),('whl',u16*4),('tq_ok',u8),('tq_val',i16),('tq_up_ok',u8),('tq_up_val',i16)]
+ ('gear_can',u8),('eth_ok',u8),('eth',u8),('whl_ok',u8),('egt_ok',u8),('egt',i16),('whl',u16*4),('tq_ok',u8),('tq_val',i16),('tq_up_ok',u8),('tq_up_val',i16),('tq_air_ok',u8),('tq_air_val',i16)]
 class Chan(C.Structure): _fields_=[('state',u8),('t_on',u32),('t_off',u32),('target',u32)]
 class Eng(C.Structure): _fields_=[('cfg',C.c_void_p),('sync',u8),('idx',u8),('limit',u8),('dfco',u8),('ocut',u8),('rej',u8),('wasgap',u8),('early',u8),('t_prev',u32),
  ('tang',u16),('present',u8),('missing',u8),('slow_per',u32),('edges',u16),
  ('t_last',u32),('per',u32),('angle',u32),('sync_losses',u32),('noise',u32),('run_ms',u32),('t_gap',u32),('rev_ticks',u32),('rpm',u16),('pw_us',u16),
  ('dwell_us',u16),('dead_us',u16),('duty',u8),('adv',i16),('tps_old',u8),('tps_ms',u8),('ae_us',u16),('ae_ms',u16),('fuel_pump',u8),
  ('ncyl',u8),('zyl',u8),('retard',i16*6),('trim',i16*6),('ign',Chan*6),('inj',Chan*6),
- ('rev',u8),('cam_ok',u8),('cam_age',u8),('seq',u8),('seq_ok',u8),('iseq',u8*6),('last_ang',u16),('cam_edge',u16),('cam_count',u16),('win_early',u16),('win_late',u16),('scut',u16),('lfsr',u16),('cuts',u16),('lim',u8),('hard',u8),('lc_on',u8),('fs_on',u8),('sw_old',u16),
+ ('rev',u8),('cam_ok',u8),('cam_age',u8),('seq',u8),('seq_ok',u8),('iseq',u8*6),('last_ang',u16),('cam_edge',u16),('cam_count',u16),('win_early',u16),('win_late',u16),('scut',u16),('fcut',u8),('fsum',u16),('lfsr',u16),('cuts',u16),('lim',u8),('hard',u8),('lc_on',u8),('fs_on',u8),('sw_old',u16),
  ('lc_ms',u16),('fs_ms',u16),('fs_lim',u16),
  ('gear',u8),('gear_new',u8),('gear_ms',u8),('eth',u8),('eth_seen',u8),('eth_ramp',u16),('eth_bonus',u8),('eth_tick',u8),('boost_pct',u8),
  ('map2',u8),('als_on',u8),('ron',u8),('gst',u8),('tc_slip',i16),('als_ms',u16),('als_wait',u16),
@@ -143,6 +143,20 @@ def klopf_vorgabe(c):
     c.knk_dyn_last=c.knk_dyn_tps=0; c.knk_dyn_ms10,c.knk_dyn_thr=30,60; c.knk_nachf=0
     c.kal_zyl=30; c.ron_on=0; c.ron_start=0; c.ron_last=70; c.ron_s=10
     serie_vorgabe(c)
+def tq_vorgabe(c):
+    """Spaetester Zuendwinkel beim Momenteneingriff ab Version 31: ausgeschaltet, Vorschlag -8 Grad."""
+    c.tq_adv_on=0; c.tq_adv_kf=mkkf(lambda r,l:(-8+16)*4)
+
+# Seriengrenze des Zwischengas-Moments (BMW MS45.1, ip_tq_max_tq_gs_inc): (1/min, Nm)
+ZG_SERIE=((1000,50),(2000,50),(3000,40),(4000,30),(5000,20),(6000,10))
+def zg_vorgabe(c):
+    """Grenze nach Drehzahl ab Version 32: ohne Wirkung (250 Nm)."""
+    c.tq_up_lim=curve([(n,250) for n,_ in ZG_SERIE])
+
+def gang_vorgabe(c):
+    """Gang 7/8 ab Version 30: Ladedruck und Drehzahlgrenze wie der 6. Gang, keine Erkennung aus der Drehzahl."""
+    c.gear_rpm78[:]=(0,0); c.boost_gear78[:]=(c.boost_gear[6],)*2; c.rev_gang78[:]=(c.rev_gang[6],)*2
+
 def serie_vorgabe(c):
     """Felder ab Version 28 neutral vorbelegen: erweiterte Klopfverfahren aus, dahinter Vorschlagswerte."""
     N=(1000,2000,3500,5000)
@@ -252,7 +266,7 @@ def config(teeth=36,missing=1):
     c.fs_cut,c.fs_tps_min,c.fs_rpm_min,c.fs_drop,c.fs_window,c.fs_max_ms,c.fs_adv=2,70,3500,500,200,500,0
     c.pit_cut,c.pit_rpm,c.pit_window=2,3500,300
     # Gang, Kennfeldumschaltung, TC, Flex, Anti-Lag: ab Werk ohne Wirkung; Zahlen sind Vorschlaege
-    c.gear_tol=7; c.boost_gear[:]=(100,)*7; c.map2_boost=100; c.adv2=c.adv
+    c.gear_tol=7; c.boost_gear[:]=(100,)*7; c.boost_gear78[:]=(100,)*2; c.map2_boost=100; c.adv2=c.adv
     c.tc_slip,c.tc_vss_min,c.tc_ret,c.tc_ret_max,c.tc_cut,c.tc_cut_max=10,10,10,150,5,80
     c.ff_sub,c.ff_adc0,c.ff_adc100,c.ff_boost=30,102,921,100
     c.ff_fac=curve([(0,100),(10,104),(20,109),(40,119),(60,132),(70,139),(85,152),(100,163)])
@@ -275,8 +289,10 @@ def config(teeth=36,missing=1):
     c.inj_flow,c.stoich,c.fuel_dens,c.disp_ccm,c.inj_ref_kpa,c.sys_kpa=0,1440,745,1998,300,350
     # Moment und Nachkat ab Werk aus; Zahlen sind Vorschlaege
     c.tq_max_nm,c.tq_ret_max,c.tq_max_ms,c.tq_rpm_min=300,250,2000,1200
+    tq_vorgabe(c)
     # Zwischengas ab Werk aus; vorsichtige Vorschlaege, am Fahrzeug abstimmen
     c.tq_up_nm=50
+    zg_vorgabe(c)
     c.tq_up_pedal,c.tq_up_max_ms,c.tq_up_pause_ms,c.tq_up_rpm_min,c.tq_up_rpm_max=10,600,400,1200,6000
     c.tq_up_tps=curve([(0,0),(5,4),(10,6),(20,9),(30,12),(50,16),(70,20),(100,25)])
     c.tq_eff=curve([(0,100),(50,95),(100,87),(150,76),(200,63),(250,50),(300,40),(400,25)])
@@ -304,7 +320,7 @@ def config(teeth=36,missing=1):
     c.la_max,c.la_last,c.la_clt,c.kal_max=15,35,70,60
     c.ve_ruhe=c.ve; c.sm_vol=900; c.sm_abgl=8; c.swe_n=6; c.sm_isa=230
     c.ll_cs_n10=0; c.ll_cs_s=3; c.ll_cs_vss=10; c.lt_on=0; c.lt_amp=4; c.lt_ds=10; c.tev_iat=-40          # Anfahrhilfe ab Werk aus
-    c.rm_nmax=5984; c.rm_on=0; c.rm_trig=3; c.rm_gaenge=30; c.rm_zu=31; c.rm_tipp=102          # Rev-Match ab Werk aus
+    c.rm_nmax=5984; c.rm_on=0; c.rm_trig=3; c.rm_gaenge=126; c.rm_zu=31; c.rm_tipp=102          # Rev-Match ab Werk aus
     c.rm_t_tipp,c.rm_t_kuppl,c.rm_t_max,c.rm_t_bremse,c.rm_t_pruef,c.rm_t_nach,c.rm_t_vor=40,200,150,10,40,20,25
     c.rm_n_pruef,c.rm_vmin,c.rm_vmax,c.rm_nmin,c.rm_clt,c.rm_band,c.rm_ueber=12,30,250,80,60,192,160
     c.rm_nm,c.rm_halt,c.rm_reserve=40,5,10

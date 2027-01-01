@@ -410,63 +410,63 @@ HELP = {
  },
  "lam_on": {
   "t": "lam_ctl 1 = Gemisch nachregeln",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ctl": {
   "t": "lam_ctl 1 = Gemisch nachregeln",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "ch_lam": {
   "t": "Kanaele wie ch_tps",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "ch_ri": {
   "t": "Kanaele wie ch_tps",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_heat_out": {
   "t": "Heizungsausgang OUT_..., 0 = keiner",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_bank2": {
   "t": "Bit je Zylinder (Bit 0 = Zyl 1): gehoert zu Bank 2",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ri_ofs": {
   "t": "Offset (4x Wandlerwert), Ohm, Ohm",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ri_target": {
   "t": "Offset (4x Wandlerwert), Ohm, Ohm",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ri_ready": {
   "t": "Offset (4x Wandlerwert), Ohm, Ohm",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_pre_s": {
   "t": "Vorheizen mit 2 V, Sekunden",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_limit_pct": {
   "t": "groesste Korrektur %, Promille je s bei 0,01 Lambda",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_ki": {
   "t": "groesste Korrektur %, Promille je s bei 0,01 Lambda",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_min_clt": {
   "t": "",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_map": {
   "t": "Lambda-Sollwert ueber Drehzahl x Last, Rohwert = Lambda * 200",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "lam_curve": {
   "t": "Wandlerwert -> Lambda * 1024",
-  "s": "Breitband (CJ120, CJ125), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
+  "s": "Breitband (CJ120), lam_on 0 = aus, 1 = Bank 1, 2 = beide Baenke"
  },
  "knk_on": {
   "t": "",
@@ -1093,7 +1093,7 @@ HELP = {
   "s": "Momentenschaetzung und Momentenreduzierung"
  },
  "tq_cut": {
-  "t": "1 = reicht die Zuendung nicht, Funken auslassen",
+  "t": "reicht die Zuendung nicht: 1 = Funken auslassen, 2 = Einspritzung ausblenden (nur sequentiell)",
   "s": "Momentenschaetzung und Momentenreduzierung"
  },
  "tq_max_nm": {
@@ -2059,5 +2059,29 @@ HELP = {
  "ron_tank_ds": {
   "t": "so lange muss der Tankinhalt dafuer ruhig stehen, 0,1 s",
   "s": "Klopfverfahren wie in der Serie (Version 28). Alles 0 = Verhalten wie Version 27"
+ },
+ "gear_rpm78": {
+  "t": "",
+  "s": "Gang 7 und 8 (ab Version 30, am Ende angehaengt, damit aeltere Dateien passen); Bedeutung wie gear_rpm, boost_gear, rev_gang"
+ },
+ "boost_gear78": {
+  "t": "",
+  "s": "Gang 7 und 8 (ab Version 30, am Ende angehaengt, damit aeltere Dateien passen); Bedeutung wie gear_rpm, boost_gear, rev_gang"
+ },
+ "rev_gang78": {
+  "t": "",
+  "s": "Gang 7 und 8 (ab Version 30, am Ende angehaengt, damit aeltere Dateien passen); Bedeutung wie gear_rpm, boost_gear, rev_gang"
+ },
+ "tq_adv_on": {
+  "t": "",
+  "s": "ab Version 31: spaetester Zuendwinkel beim Momenteneingriff ueber Drehzahl und Last, (Grad + 16) * 4 wie tq_mbt"
+ },
+ "tq_adv_kf": {
+  "t": "",
+  "s": "ab Version 31: spaetester Zuendwinkel beim Momenteneingriff ueber Drehzahl und Last, (Grad + 16) * 4 wie tq_mbt"
+ },
+ "tq_up_lim": {
+  "t": "",
+  "s": "ab Version 32: Grenze des Zwischengas-Moments ueber CAN nach Drehzahl, Nm (zusaetzlich zu tq_up_nm, 250 = ohne)"
  }
 }

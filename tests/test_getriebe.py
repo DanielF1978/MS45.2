@@ -66,6 +66,86 @@ for cid,ident,ms in ((0x0A5,9,20),(0x0D9,0x43,20),(0x0F3,0xA6,20),(0x3F9,0x37,10
     check('8HP: 0x%03X CRC8 und Alive'%cid,len(d)>=3 and all(x[0]==crc(ident,x) for x in d) and all((x[1]&15)<=14 for x in d),'%d Stueck %s'%(len(d),d[-1].hex()))
 a=last(0x0A5); b=last(0x0D9); f=last(0x0F3)
 check('8HP: Moment, Drehzahl, Pedal',u12(a,2)==u12h(a,3) and abs(u12(a,2)/2-1023.5-v['moment_nm'])<=2 and abs((a[5]|a[6]<<8)/4-v['rpm'])<=2 and abs(u12(b,2)*0.025-v['tps_pct'])<=1.5 and abs(u12h(f,1)*10-v['rpm'])<=20,'%s %s %s'%(a.hex(),b.hex(),f.hex()))
+for roh,soll in ((5,1),(10,6),(11,7),(12,8),(2,0),(0,0)):
+    v=anf(e,0x0BA,[roh,0,0,0,0,0,0,0],10); L.sim_go(150.0); v=anf(e,0x0BA,[roh,0,0,0,0,0,0,0],15)
+    gang=soll
+    check('8HP: 0x0BA Rohwert %d = CAN-Gang %d, Motorkern %d'%(roh,roh-4,gang),v['gear']==roh-4 and v['gang']==gang,'gear %d gang %d'%(v['gear'],v['gang']))
+# ---- 8HP: Momenteneingriff ueber 0x0B0 (Aufbau nach 8HP-TCU, Pruefsumme hier unabhaengig nachgerechnet) --------
+def crck(k,d):                                  # CRC8 0x1D ueber Byte 1.., Endwert xor k
+    x=0
+    for b in d[1:]:
+        x^=b
+        for _ in range(8): x=((x<<1)^0x1D)&255 if x&128 else (x<<1)&255
+    return x^k
+def b0(i,art,luft=None,zuend=None,falsch=False):
+    l=0xFFF if luft is None else int((luft+1023.5)*2); z=0xFFF if zuend is None else int((zuend+1023.5)*2)
+    d=bytearray([0,(i%15)|(l&15)<<4,l>>4,z&255,z>>8&15,0x80,art,0])
+    d[0]=crck(0x65,d)^(1 if falsch else 0); return bytes(d)
+def eingriff(e,ms=200,**kw):
+    for i in range(ms//10): rx(0,0x0B0,b0(i,**kw)); L.sim_go(10.0)
+    return e.live()
+cfg,e=mit('8hp',warte=3500)
+check('8HP: Vorlage schaltet Anforderung in Nm, Einspritzausblendung und Winkelkennfeld ein',(cfg.tq_req,cfg.tq_cut,cfg.tq_adv_on)==(2,2,1),'%d %d %d'%(cfg.tq_req,cfg.tq_cut,cfg.tq_adv_on))
+v=eingriff(e,art=0,luft=None,zuend=None); nm=v['moment_nm']; zw=v['adv_01']; c0=v['cuts']
+check('8HP: ohne Anforderung kein Eingriff',v['tq_ret_01']==0 and v['tqred']<0,'ret %d tqred %d'%(v['tq_ret_01'],v['tqred']))
+v=eingriff(e,art=2,luft=nm*0.85,zuend=nm*0.85)
+check('8HP: kleine Reduzierung nur ueber die Zuendung',v['tq_ret_01']>0 and abs(v['tqred']-nm*0.85)<=2 and v['cuts']==c0 and v['moment_nm']<=nm*0.9,'%d -> %d Nm, %d/10 Grad'%(nm,v['moment_nm'],v['tq_ret_01']))
+v=eingriff(e,ms=300,art=0); c0=v['cuts']
+v=eingriff(e,ms=300,art=2,luft=0,zuend=0)
+# mit Nockensignal (sequentiell): Einspritz- und Zuendimpulse an den Ausgaengen zaehlen
+L.sim_cam.argtypes=[C.c_int,D,D]
+def seqstart(mod=None):
+    t_=(D*1)(0); r=(D*1)(3000); k=sim.config(); k.ase_ms=0; k.cam_on=1; k.cam_ch=10; k.cam_rising=1; k.cam_angle=900; k.can_on[0]=1
+    candef.getriebe(k,'8hp',0)
+    if mod: mod(k)
+    seqstart.keep=(t_,r,k); L.sim_reset(t_,r,1,0,0,1); T.apply(k,20,60,80,20); L.sim_cam(10,90,180); L.sim_begin(C.byref(k)); L.sim_go(3500.0); return k,Modell(Draht())
+def pulse(k,ab):                                # Einspritzungen und Funken seit ab
+    n=C.c_int.in_dll(L,'nev').value; ev=(T.Ev*n).in_dll(L,'ev')
+    return tuple(sum(1 for x in ev if x.us>=ab and x.level and x.mod==m and x.ch in list(ch)[:k.ncyl]) for m,ch in ((0,k.ch_inj),(1,k.ch_ign)))
+def messen(k,e,**kw):
+    v=eingriff(e,ms=100,**kw); ab=L.sim_time(); v=eingriff(e,ms=300,**kw); return v,pulse(k,ab)
+cfg2,e2=seqstart(); ohne,(i0,z0)=messen(cfg2,e2,art=0); v,(i1,z1)=messen(cfg2,e2,art=2,luft=0,zuend=0)
+check('8HP: grosse Reduzierung: volle Ruecknahme, der Rest faellt als Einspritzung aus, alle Funken bleiben',
+      v['seq']==1 and v['tq_ret_01']==cfg2.tq_ret_max and abs(ohne['adv_01']-v['adv_01']-cfg2.tq_ret_max)<=10 and i1<i0/2 and abs(z1-z0)<=2,
+      'Einspritzungen %d -> %d, Funken %d -> %d, Winkel %d -> %d'%(i0,i1,z0,z1,ohne['adv_01'],v['adv_01']))
+def funke(k): k.tq_cut=1
+cfg2,e2=seqstart(funke); _,(i0,z0)=messen(cfg2,e2,art=0); v,(i1,z1)=messen(cfg2,e2,art=2,luft=0,zuend=0)
+check('8HP: wahlweise Funken auslassen: Einspritzung bleibt',z1<z0/2 and abs(i1-i0)<=2,'Einspritzungen %d -> %d, Funken %d -> %d'%(i0,i1,z0,z1))
+def spaet(k): k.tq_adv_kf=sim.mkkf(lambda r,l:(10+16)*4)
+cfg2,e2=seqstart(spaet); v,_=messen(cfg2,e2,art=2,luft=0,zuend=0)
+check('8HP: Kennfeld begrenzt den spaetesten Winkel auf 10 Grad',abs(v['adv_01']-100)<=10 and v['cuts']>5,'adv %d, ausgelassen %d'%(v['adv_01'],v['cuts']))
+# Zwischengas-Grenze nach Drehzahl (Serienwerte BMW)
+cfg=sim.config(); candef.getriebe(cfg,'8hp',0)
+kurve=lambda n: sim.L.curve_get(C.byref(cfg.tq_up_lim),n)
+sim.L.curve_get.restype=C.c_int16
+check('8HP: Vorlage traegt die Seriengrenze des Zwischengases ein',[kurve(n) for n in (1200,2000,3000,4000,5000,6000,6500)]==[50,50,40,30,20,10,10],str([kurve(n) for n in (1200,2000,3000,4000,5000,6000,6500)]))
+cfg=sim.config()
+check('Ab Werk begrenzt die Kennlinie nicht',list(cfg.tq_up_lim.y)==[250]*8)
+cfg,e=mit('8hp',warte=3500)
+v=eingriff(e,art=2,luft=0,zuend=0,falsch=True)
+check('8HP: falsche Pruefsumme wird verworfen, Eingriff endet',v['tq_ret_01']==0,'ret %d'%v['tq_ret_01'])
+for art in (8,9): 
+    v=eingriff(e,art=0); v=eingriff(e,art=art,luft=nm*0.5,zuend=nm*0.5)
+    check('8HP: Art %d = Reduzierung'%art,v['tq_ret_01']>0)
+for art in (3,4,5,10,11):
+    v=eingriff(e,art=0); v=eingriff(e,art=art,luft=nm*0.5,zuend=nm*0.5)
+    check('8HP: unbekannte Art %d greift nicht ein'%art,v['tq_ret_01']==0 and v['tqred']<0 and v['tqup']<0,'tqred %d tqup %d'%(v['tqred'],v['tqup']))
+v=eingriff(e,art=0); v=eingriff(e,art=1,luft=120,zuend=120)
+check('8HP: Art 1 = Erhoehung (Zwischengas), keine Reduzierung',v['tqup']==120 and v['tqred']<0 and v['tq_ret_01']==0,'tqup %d tqred %d'%(v['tqup'],v['tqred']))
+v=eingriff(e,art=0); v=eingriff(e,art=7,luft=90)
+check('8HP: Art 7 = Erhoehung nur ueber Luft',v['tqup']==90 and v['tq_ret_01']==0,'tqup %d'%v['tqup'])
+# Gang aus 0x1AF, weil das 8HP in den Mitschnitten kein 0x0BA sendet
+def n1af(e,turb,ab,anz=0x80,n=25):
+    for i in range(n):
+        d=bytearray([0,i%15,0,0,0,0,0,0]); d[3:5]=(turb+2000).to_bytes(2,'little'); d[5:7]=(ab+2000).to_bytes(2,'little'); d[0]=crck(0x43,d); rx(0,0x1AF,bytes(d))
+        p=bytearray([0,i%15,anz,0,0]); p[0]=crck(0x70,p); rx(0,0x3FD,bytes(p)); L.sim_go(20.0)
+    return e.live()
+cfg,e=mit('8hp',warte=3500)
+for satz in ((4.714,3.143,2.106,1.667,1.285,1.000,0.839,0.667),(5.000,3.200,2.143,1.720,1.314,1.000,0.822,0.640)):
+    ist=[n1af(e,int(1500*i),1500)['gang'] for i in satz]
+    check('8HP: Gang aus Turbine/Abtrieb, 1. Gang %.2f'%satz[0],ist==[1,2,3,4,5,6,7,8],str(ist))
+check('8HP: in N und R kein Gang',n1af(e,3000,1500,0x60)['gang']==0 and n1af(e,3000,1500,0x40)['gang']==0)
+check('8HP: im Stand kein Gang',n1af(e,700,0)['gang']==0)
 # Vorlage ueber die K-Line in das laufende Geraet
 cfg,e=start(lambda k:k.can_on.__setitem__(0,1),warte=600)
 candef.getriebe(e,'gs860'); L.sim_go(300.0)
@@ -240,7 +320,7 @@ def dsg(e,ms,a=None,b=None):
         if b: rx(0,0x540,b(i))
         L.sim_go(10.0); v=e.live(); v['t']=(L.sim_time()-t0)/1000; w.append(v); i+=1
     return w
-for roh,soll in ((3,3),(6,1),(7,0),(8,6),(9,0)):
+for roh,soll in ((3,3),(6,1),(7,0),(8,6),(9,7)):
     cfg,e=mitgas('dsg-dq250-pq35'); w=dsg(e,1500,lambda i:g1(i,gang=roh)); check('Getriebe 1: Gangcode %d'%roh,w[-1]['gang']==soll,'Gang %d'%w[-1]['gang'])
 w=dsg(e,200,g1,lambda i:g2(i)); check('Ruhewerte wie im Mitschnitt: kein Eingriff',all(x['tq_ret_01']==0 and x['blip_pct']==0 for x in w))
 def modell(k):

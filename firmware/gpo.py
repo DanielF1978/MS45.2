@@ -11,7 +11,7 @@ ein/aus/max in Sekunden (hoechstens 25,5). Ein Wechsel von out, pwm oder tacho w
 import re, sim, candef
 from types import SimpleNamespace
 
-VAR = {k: v for k, v in candef.GROESSEN.items() if k not in ('none', 'const', 'counter', 'checksum', 'gate', 'gateup')}
+VAR = {k: v for k, v in candef.GROESSEN.items() if k not in ('none', 'const', 'counter', 'checksum', 'gate', 'gateup', 'tqair', 'nturb', 'nabtr')}
 VAR.update(gang=100, eingang=101)
 AUS = ('off X4_10 X4_3 X3_6 X3_7 X4_4 X3_21 ISA_A ISA_B VANOS0 VANOS1 X2_1 X2_2 X2_6 X2_12 '
        'X3_40 X3_39 X4_18 X4_19 X4_2 X4_20 X4_30 X4_29 X4_21 X3_12 X4_17').split()

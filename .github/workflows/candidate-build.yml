@@ -1,0 +1,67 @@
+name: Firmware and tuner package
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firmware/**'
+      - 'tests/**'
+      - 'release/**'
+      - '.github/workflows/candidate-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc clang lld llvm gcc-mingw-w64-x86-64
+          python -m pip install unicorn==2.1.4
+      - name: Obtain exact upstream dependencies
+        run: |
+          mkdir -p dependencies
+          curl --fail --location --retry 3 'https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only.tar.gz' -o dependencies/python.tar.gz
+          python -m pip download --only-binary=:all: --no-deps --dest dependencies pyserial==3.5
+          echo 'b5bd28026facbca690b9bd546d98e638a1fa9351298de0896f0d31073c4e7a81  dependencies/python.tar.gz' | sha256sum -c -
+          echo 'c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0  dependencies/pyserial-3.5-py2.py3-none-any.whl' | sha256sum -c -
+      - name: Build, full regression suite and versioned package
+        run: JOBS=4 sh release/build.sh dependencies/python.tar.gz b5bd28026facbca690b9bd546d98e638a1fa9351298de0896f0d31073c4e7a81 dependencies/pyserial-3.5-py2.py3-none-any.whl c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MS45.2-v0.32.0-prerelease
+          path: release/dist/v0.32.0/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-logs
+          path: tests/ergebnis/
+          if-no-files-found: ignore
+          retention-days: 7
+  windows-smoke:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MS45.2-v0.32.0-prerelease
+          path: candidate
+      - name: Verify and run packaged Windows demo backend
+        shell: pwsh
+        run: |
+          $zip = Get-Item candidate/MS45.2_Tuner_v0.32.0_Windows.zip
+          $line = Get-Content candidate/SHA256SUMS.txt | Where-Object { $_ -match 'MS45.2_Tuner_v0.32.0_Windows.zip$' }
+          if ((Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower() -ne ($line -split ' ')[0]) { throw 'Checksum mismatch' }
+          Expand-Archive $zip.FullName -DestinationPath package
+          Set-Location package
+          & ./python/python.exe -c "import serial, demo_sim, tune, tuner, grenzen; assert serial.__version__=='3.5'; e=tune.Ecu(demo_sim.SimEcu()); e.big=False; info=e.info(); assert info[1]==grenzen.VERSION==32; a=tuner.App(e,info,True); a.poll(); assert a.live; print('Actual packaged Windows runtime, DLLs and demo backend: OK')"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows smoke test failed' }

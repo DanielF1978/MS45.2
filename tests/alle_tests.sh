@@ -19,7 +19,7 @@ kern() {      # Motorkern als PowerPC-Code gegen das PC-Ergebnis
   clang --target=powerpc-none-eabi -mcpu=601 -msoft-float -Os -ffreestanding -fno-builtin -nostdlib -c ../firmware/engine.c -o /tmp/engine_ppc.o &&
   ld.lld -Ttext=0x10000 -e ec_init /tmp/engine_ppc.o -o /tmp/engine_ppc.elf && llvm-objcopy -O binary -j .text -j .ftext -j .ramtext /tmp/engine_ppc.elf /tmp/engine_ppc.bin && python3 ppc_bench.py
 }
-ALLE="hw io cyl kline paar etc lk klopf cam vvt hfm can getriebe zwischengas sport gang aus sv schutz nk serie bus fahr diag saugrohr revmatch ksp ui gpo tausch adx sprache flash standalone bench fuel sim torture recover wheels kern"
+ALLE="hw io cyl kline paar etc lk klopf cam vvt hfm can getriebe zwischengas sport gang aus sv schutz nk serie bus fahr diag saugrohr revmatch ksp ui gpo tausch adx sprache release_scope flash standalone bench fuel sim torture recover wheels kern"
 if [ "$1" != --eins ]; then      # vier Tests zugleich
   rm -f $O/fehler
   echo ${@:-$ALLE} | tr ' ' '\n' | xargs -P ${JOBS:-4} -n 1 sh alle_tests.sh --eins

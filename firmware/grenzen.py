@@ -1,6 +1,6 @@
 """Aus der Firmware erzeugt (werkzeug/gen_grenzen.py), nicht von Hand aendern.
 GRENZEN: Rohwerte. START: gilt erst nach einem Neustart, nur mit der ganzen Konfiguration zu aendern."""
-VERSION = 29
+VERSION = 32
 GRENZEN = {
  'tooth0_btdc': [0, 3599],
  'load_mode': [0, 2],
@@ -104,7 +104,7 @@ GRENZEN = {
  'lam_fuel': [0, 1],
  'tq_on': [0, 2],
  'tq_req': [0, 2],
- 'tq_cut': [0, 1],
+ 'tq_cut': [0, 2],
  'tq_max_nm': [0, 2000],
  'tq_ret_max': [0, 400],
  'tq_max_ms': [0, 5000],
@@ -168,7 +168,7 @@ GRENZEN = {
  'zyl_ti': [-40, 40],
  'zyl_zw': [-100, 50],
  'last2_mix': [0, 100],
- 'lam_src': [0, 4],
+ 'lam_src': [0, 3],
  'vvt_mehr': [0, 1],
  'bsd_ug': [106, 160],
  'bsd_on': [0, 1],
@@ -193,7 +193,7 @@ GRENZEN = {
  'rm_nmax': [1500, 8000],
  'rm_on': [0, 3],
  'rm_trig': [1, 3],
- 'rm_gaenge': [0, 31],
+ 'rm_gaenge': [0, 127],
  'rm_zu': [5, 100],
  'rm_tipp': [50, 250],
  'rm_t_tipp': [5, 100],
@@ -242,6 +242,8 @@ GRENZEN = {
  'gst_wait': [0, 200],
  'gst_inc': [0, 1000],
  'ron_tank_l': [0, 60],
+ 'tq_adv_on': [0, 1],
+ 'tq_up_lim': [0, 250],
 }
 START = {
  'teeth',

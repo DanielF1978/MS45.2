@@ -136,6 +136,7 @@ rev_cut|Was am Begrenzer abgeschaltet wird. Mit Katalysator nur Kraftstoff: ausg
 rev_window|Unterhalb der Grenze fallen schon einzelne Funken aus, dadurch wird der Begrenzer weicher. 0 = hart.
 rev_kalt|Niedrigere Drehzahlgrenze, solange der Motor kalt ist.
 rev_gang|Eigene Drehzahlgrenze je Gang. 0 = keine.
+rev_gang78|Eigene Drehzahlgrenze im 7. und 8. Gang. 0 = keine.
 vmax|Höchstgeschwindigkeit. 0 = keine. Braucht ein Geschwindigkeitssignal.
 fp_out|Ausgang des Kraftstoffpumpenrelais.
 fp_pwm|Ein/aus für das Serienrelais, PWM für eine geregelte Pumpe.
@@ -208,7 +209,7 @@ rm_ueber|So weit über dem Ziel wird kein Zuschlag mehr gegeben.
 dk_lern|Prüft beim Einschalten der Zündung Nullpunkt und Rückstellfeder der Klappe.
 lam_on|Breitbandsonden vor dem Katalysator auswerten.
 lam_ctl|Gemisch nach den Sonden nachregeln. Erst einschalten, wenn die Sonden plausible Werte zeigen.
-lam_src|Woher das Lambdasignal kommt. CJ120: die Breitbandsonde Bosch LSU 4.2 des M54 am Baustein der MS45.1. CJ125: dieselbe Sonde am nachgerüsteten Baustein, zum Beispiel in einer MS45.0. Die Auswahl muss zum bestückten Baustein passen, sonst bleibt die Sonde aus. Eine LSU 4.9 passt an beide nicht. Regler: ein eigenes Gerät mit Breitbandsonde, das 0 bis 5 V ausgibt.
+lam_src|Woher das Lambdasignal kommt. CJ120: die Breitbandsonde Bosch LSU 4.2 des M54 am Baustein der MS45.1. Bei falscher Bausteinkennung bleibt die Sonde aus. Keine LSU 4.9 anschließen. Regler: ein eigenes Gerät mit Breitbandsonde, das 0 bis 5 V ausgibt.
 lam_v0|Lambda, das der externe Regler bei 0 V meint.
 lam_v5|Lambda, das der externe Regler bei 5 V meint.
 lam_limit_pct|Um so viel darf der Regler die Menge höchstens ändern.
@@ -345,6 +346,7 @@ pit_cut|Was der Pit Limiter abschaltet.
 map2_boost|Ladedruck bei Kennfeld 2 in Prozent des Überdrucks.
 map2_rev|Drehzahlgrenze bei Kennfeld 2. 0 = normale Grenze.
 gear_rpm|Motordrehzahl je km/h für jeden Gang. Damit erkennt das Steuergerät den Gang, auch für Rev-Match. Bei jedem Fahrzeug anders, am besten messen. 0 = Gang unbenutzt.
+gear_rpm78|Motordrehzahl je km/h im 7. und 8. Gang. Nur für die Erkennung aus der Drehzahl, bei CAN-Gang nicht nötig. 0 = Gang unbenutzt.
 gear_tol|Zulässige Abweichung bei der Gangerkennung.
 tc_on|Begrenzt durchdrehende Räder. Braucht die Raddrehzahlen vom CAN.
 tc_front|Welche Achse angetrieben ist.
@@ -401,9 +403,11 @@ mon_tol|Zulässige Überschreitung.
 mon_ds|So lange darf die Überschreitung dauern.
 tq_on|Schätzt das Motormoment, für Getriebe, Momentenanforderung und Anzeige.
 tq_req|Wie ein Getriebe weniger Moment anfordert.
-tq_cut|Reicht spätere Zündung nicht, werden Funken ausgelassen.
+tq_cut|Was passiert, wenn spätere Zündung nicht reicht. Einspritzung ausblenden geht nur sequentiell, sonst fallen Funken aus.
 tq_max_nm|Moment, das 100 % entspricht.
 tq_ret_max|Größte Zündrücknahme bei einer Anforderung.
+tq_adv_on|Begrenzt die Zündrücknahme zusätzlich je Drehzahl und Last.
+tq_adv_kf|Später als dieser Winkel wird beim Momenteneingriff nicht gezündet.
 tq_max_ms|Längste Dauer einer Anforderung.
 tq_rpm_min|Anforderungen gelten erst ab dieser Drehzahl.
 mf_on|Das Pedal fordert ein Moment statt einer Klappenstellung. Braucht E-Gas und Momentenschätzung.
@@ -431,11 +435,13 @@ tev_iat|Gespült wird erst ab dieser Ansauglufttemperatur. −40 = keine Grenze.
 lt_on|Prüft einmal je Fahrt, ob die Stecker der beiden Vorkatsonden vertauscht sind: eine Bank wird kurz etwas fetter, die andere um denselben Betrag magerer gestellt. Antworten die Sonden über Kreuz, wird Fehler P0040 gesetzt. Greift im Betrieb kurz ins Gemisch ein, deshalb ab Werk aus. Braucht beide Breitbandsonden.
 lt_amp|Um so viel wird eine Bank fetter und die andere magerer. Größer = eindeutiger, aber eher spürbar.
 lt_ds|Dauer einer Halbperiode. Der Test läuft über drei Perioden, also sechs mal diese Zeit.
-lam_curve|Rechnet das Signal der Breitbandsonde LSU 4.2 (Baustein CJ120 oder CJ125) in Lambda um. Vorgabe aus den Bosch-Datenblättern gerechnet, mit einer unabhängigen Anzeige vergleichen.
+lam_curve|Rechnet das Signal der Breitbandsonde LSU 4.2 (Baustein CJ120) in Lambda um. Vorgabe aus den Bosch-Datenblättern gerechnet, mit einer unabhängigen Anzeige vergleichen.
 knk_freq|Frequenz, auf die der Klopffilter hört, als Code des Klopfbausteins. 42 entspricht 7,27 kHz.
 boost_gear|Ladedruck je Gang in Prozent des Überdrucks. Die erste Spalte gilt, solange der Gang unbekannt ist.
+boost_gear78|Ladedruck im 7. und 8. Gang in Prozent des Überdrucks.
 tq_eff|Wie viel Moment übrig bleibt, wenn später als optimal gezündet wird.
 tq_map|Moment bei Grundzündwinkel in Prozent des Bezugsmoments. Nur bei Momentenschätzung „Kennfeld“.
+tq_up_lim|Zusätzliche Grenze für das Zwischengas je Drehzahl. 250 Nm heißt ohne Wirkung. Die 8HP-Vorlage trägt die Serienwerte von BMW ein.
 tq_up_tps|Wie weit die Klappe für das angeforderte Moment öffnet.
 tq_eta|Anteil der Kraftstoffenergie, der bei optimaler Zündung am Kolben ankommt. Nur für die Momentenschätzung.
 tq_mbt|Zündwinkel mit dem größten Moment. Nur für die Momentenschätzung, der Motor zündet nach dem Zündkennfeld.

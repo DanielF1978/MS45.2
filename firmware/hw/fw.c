@@ -184,6 +184,20 @@ IN_FLASH static int sw_read(const fw_t *f, const sw_t *w)
     return x ^ (w->inv & 1);
 }
 
+/* Gang eines ZF 8HP aus Turbinen- und Abtriebsdrehzahl. Die Schwellen liegen zwischen den Uebersetzungen beider
+ * Generationen (4,71 3,14 2,11 1,67 1,29 1,00 0,84 0,67 bzw. 5,00 3,20 2,14 1,72 1,31 1,00 0,82 0,64).
+ * anzeige: Byte 2 aus 0x3FD; nur D (0x8x) ergibt einen Vorwaertsgang. */
+IN_FLASH static int gang_8hp(int turbine, int abtrieb, int anzeige)
+{
+    static const uint16_t ab[7] = { 3900, 2600, 1900, 1490, 1150, 915, 745 };
+    if ((anzeige & 0xE0) != 0x80 || abtrieb < 150 || turbine <= 0) return 0;
+    int32_t r = (int32_t)turbine * 1000 / abtrieb;
+    if (r > 6000 || r < 500) return 0;
+    int g = 1;
+    while (g < 8 && r <= ab[g - 1]) g++;
+    return g;
+}
+
 IN_FLASH static void switches(fw_t *f)
 {
     const cfg_t *g = f->e.cfg;
@@ -216,10 +230,15 @@ IN_FLASH static void switches(fw_t *f)
 
     f->s.tq_ok = GOT(CH_TQRED) != 0; f->s.tq_val = VAL(CH_TQRED);
     f->s.tq_up_ok = GOT(CH_TQUP) != 0; f->s.tq_up_val = VAL(CH_TQUP);
+#define SPEZ(ch) (f->can.spez_ok >> ((ch) - CH_TQAIR) & 1)
+    f->s.tq_air_ok = SPEZ(CH_TQAIR); f->s.tq_air_val = f->can.spez[0];
+    if (!f->s.gear_can && SPEZ(CH_NTURB) && SPEZ(CH_NABTR))     /* 8HP: Gang aus Turbine / Abtrieb */
+        f->s.gear_can = gang_8hp(f->can.spez[CH_NTURB - CH_TQAIR], f->can.spez[CH_NABTR - CH_TQAIR],
+                                 GOT(CH_WAHL) ? VAL(CH_WAHL) : 0x80);
     if (g->tq_up_on == 2) {                            /* VW: Momente indiziert, 6 = erster ohne Freilauf, 7 = R, 8 = sechster, 9 = siebter */
         if (f->s.tq_val > 0) { int nm = f->s.tq_val - (int)f->e.tql_nm; f->s.tq_val = nm < 0 ? 0 : nm; }
         unsigned x = f->s.gear_can;
-        f->s.gear_can = x < 6 ? x : x == 6 ? 1 : x == 8 ? 6 : 0;
+        f->s.gear_can = x < 6 ? x : x == 6 ? 1 : x == 8 ? 6 : x == 9 ? 7 : 0;
     }
 
     int32_t eth = -1;                                  /* Ethanolanteil */

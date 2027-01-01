@@ -10,8 +10,8 @@ AUS = gpo.AUS
 JN = 'o=aus,ein'
 SWQ = 'aus,Kupplung,Bremslicht,Bremstest,Analog 1,Analog 2,CAN,immer,Lenkradtasten,Pin'
 TANK = {0: 'aus', **{v: k for k, v in candef.GROESSEN.items() if 32 <= v < 50}}      # empfangbare CAN-Werte
-_S = ('2 → 1', '3 → 2', '4 → 3', '5 → 4', '6 → 5')
-RMG = {0: 'keine', 31: 'alle', 30: 'alle außer 2 → 1', **{m: ', '.join(t for i, t in enumerate(_S) if m >> i & 1) for m in range(1, 30)}}
+_S = ('2 → 1', '3 → 2', '4 → 3', '5 → 4', '6 → 5', '7 → 6', '8 → 7')
+RMG = {0: 'keine', 127: 'alle', 126: 'alle außer 2 → 1', **{m: ', '.join(t for i, t in enumerate(_S) if m >> i & 1) for m in range(1, 126)}}
 CUT = 'o=-,Kraftstoff,Funken,beides'
 OUT = 'o=' + ','.join(AUS)
 
@@ -165,6 +165,7 @@ rev_cut|1|Art der Abschaltung|||CUT
 rev_window|2|Weiches Fenster darunter|1/min
 rev_kalt|2|Grenze bei kaltem Motor|1/min|1|x=°C:1
 rev_gang|3|Grenze je Gang|1/min|100
+rev_gang78|3|Grenze Gang 7 und 8|1/min|100
 vmax|3|Höchstgeschwindigkeit|km/h
 @Nebenaggregate|fan|Kraftstoffpumpe
 fp_out|1|Ausgang|||OUT
@@ -244,7 +245,7 @@ rm_ueber|3|Zuschlag aus über dem Ziel|1/min
 @Lambda|lambda|Breitband vor Kat
 lam_on|2|Breitbandsonden|||o=aus,Bank 1,beide Bänke
 lam_ctl|2|Lambdaregelung|||o=aus,ein
-lam_src|2|Lambdaquelle|||o=LSU 4.2 mit CJ120 (Serie),Regler 0–5 V,Sprungsonde,CAN,LSU 4.2 mit CJ125
+lam_src|2|Lambdaquelle|||o=LSU 4.2 mit CJ120 (Serie),Regler 0–5 V,Sprungsonde,CAN
 lam_v0|2|Analog: Lambda bei 0 V|λ|0.001
 lam_v5|2|Analog: Lambda bei 5 V|λ|0.001
 lam_limit_pct|2|Größte Korrektur|%
@@ -359,6 +360,7 @@ boost_duty_max|2|Maximaler Tastgrad|%
 boost_freq_hz|2|PWM-Frequenz|Hz
 boost_cut_kpa|2|Overboost-Abschaltung ab|kPa
 boost_gear|2|Überdruck je Gang (0 = unbekannt)|%
+boost_gear78|2|Überdruck Gang 7 und 8|%
 @Sport|sport|Schalter
 sw_lc|2|Schalter Launch Control|
 sw_fs|2|Schalter Flatshift|
@@ -392,6 +394,7 @@ adv2|2|Zündwinkel Kennfeld 2|° v.OT|0.5
 map2_boost|2|Kennfeld 2: Überdruck|%
 map2_rev|2|Kennfeld 2: Drehzahlgrenze|1/min
 gear_rpm|2|Drehzahl je km/h je Gang|1/min|0.1
+gear_rpm78|2|Drehzahl je km/h Gang 7 und 8|1/min|0.1
 gear_tol|2|Gangerkennung Toleranz|%
 tc_on|2|Traktionskontrolle|||o=aus,ein
 tc_front|2|Antrieb|||o=Heck,Front
@@ -453,11 +456,13 @@ mon_ds|3|Verzögerung|s|0.1
 @Moment|torque|Momentenschätzung
 tq_on|3|Momentenschätzung|||o=aus,Kennfeld,Modell aus Luftmasse
 tq_req|3|Momentenanforderung|||o=aus,Prozent,Nm
-tq_cut|3|Funken auslassen wenn nötig|||o=nein,ja
+tq_cut|3|Wenn Zündung nicht reicht|||o=nichts,Funken auslassen,Einspritzung ausblenden
 tq_max_nm|3|Bezugsmoment|Nm
 tq_map|3|Moment bei Grundzündwinkel|%
 tq_eff|3|Restmoment über Zündrücknahme|%|1|x=° zurück:0.1
 tq_ret_max|3|Rücknahme max|°|0.1
+tq_adv_on|3|Spätester Winkel aus Kennfeld|||o=aus,ein
+tq_adv_kf|3|Spätester Zündwinkel beim Eingriff|° v.OT|0.25|off=-16
 tq_max_ms|3|Längstens|s|0.001
 tq_rpm_min|3|Aktiv ab|1/min
 tq_eta|3|Indizierter Wirkungsgrad|%|0.2
@@ -474,6 +479,7 @@ mf_ki|3|Regler I|
 mf_max|3|Größtes Moment|%
 tq_up_on|2|Zwischengas|||o=aus,Moment in Nm,Zieldrehzahl (VW DSG)
 tq_up_nm|2|Höchstes Moment beim Zwischengas|Nm
+tq_up_lim|2|Zwischengas: Grenze nach Drehzahl|Nm|1|x=1/min:1
 tq_up_tps|2|Zwischengas: Moment → Klappe|%|1|x=% Moment:1
 tq_up_pedal|2|Nur bis Fahrpedal|%
 tq_up_max_ms|2|Längstens|s|0.001

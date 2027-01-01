@@ -1,4 +1,4 @@
-# Funktionen der Version 29
+# Funktionen der Version 32
 
 [← Startseite](../README.md) · [Für BMW](BMW.md) · [Anderer Motor](Frei.md)
 
@@ -17,7 +17,7 @@ Alles nur im Modell oder Emulator geprüft. Die meisten Zusatzfunktionen sind ab
 - Schubabschaltung mit Verzögerung und Anfettung danach
 - Ladezeit und Düsentotzeit über Batteriespannung
 - Menge und Zündwinkel je Zylinder trimmbar, Mehrfachzündung bei niedriger Drehzahl
-- Drehzahlgrenze über Kraftstoff, Zündung oder beides, hart oder weich, bei kaltem Motor und je Gang
+- Drehzahlgrenze über Kraftstoff, Zündung oder beides, hart oder weich, bei kaltem Motor und je Gang (1. bis 8.)
 - Fester Zündwinkel zum Abblitzen
 
 </details>
@@ -79,7 +79,7 @@ Alles nur im Modell oder Emulator geprüft. Die meisten Zusatzfunktionen sind ab
 - Traktionskontrolle über vier Raddrehzahlen vom CAN
 - Anti-Lag mit Zeit- und Temperaturgrenzen
 - Umschaltung auf zweites Zündkennfeld mit eigener Drehzahlgrenze und eigenem Ladedruck
-- Ladedruckregelung mit Vorsteuerung, Sollwert je Gang und Überdruckabschaltung
+- Ladedruckregelung mit Vorsteuerung, Sollwert je Gang (1. bis 8.) und Überdruckabschaltung
 - Flex Fuel: Menge, Zündung, Start, Warmlauf und Ladedruck nach Ethanolanteil
 - Gangerkennung und Schaltlampe
 
@@ -91,8 +91,9 @@ Alles nur im Modell oder Emulator geprüft. Die meisten Zusatzfunktionen sind ab
 - Zwei CAN-Busse, 125 bis 1000 kbit/s, 11- und 29-Bit-Kennungen, Zähler und Prüfsummen
 - Vorlage für das E46-Kombi, Drehzahl- und Öltemperaturleuchten des M3-Kombis ¹
 - Momenteneingriff: GM 5L40E, ZF 5HP, ZF 6HP, BMW SSG
-- Zwischengas auf Anforderung des Getriebes: SSG, 5HP mit SMG-Simulation, 6HP (BN2000), VW DSG DQ250 (PQ35/PQ46)
-- DKG bisher nur Anzeige, 8HP nur als Grundgerüst ohne Eingriff
+- Zwischengas auf Anforderung des Getriebes: SSG, 5HP mit SMG-Simulation, 6HP (BN2000), 8HP, VW DSG DQ250 (PQ35/PQ46), mit Grenze nach Drehzahl
+- ZF 8HP (unerprobt): Momenteneingriff mit Zündwinkel-Kennfeld, Einspritzausblendung oder Luftpfad, Gang aus den Getriebedrehzahlen
+- DKG bisher nur Anzeige; dem 8HP fehlen noch Botschaften, ohne die es vermutlich keinen Gang einlegt
 
 </details>
 

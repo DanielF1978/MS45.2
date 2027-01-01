@@ -18,7 +18,7 @@
 #define KL_MAX  255                    /* groesste Datenlaenge */
 #define KL_UPMAX 128                   /* Block beim Laden einer ganzen Konfiguration */
 #define KL_WMAX 72                     /* groesster Schreibblock */
-#define KL_VERSION 29                  /* bei jeder Aenderung an cfg_t erhoehen */
+#define KL_VERSION 32                  /* bei jeder Aenderung an cfg_t erhoehen */
 #define KL_LIVE 253                     /* Laenge des Live-Blocks */
 
 typedef struct {

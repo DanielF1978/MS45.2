@@ -11,16 +11,28 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 <a href="#tuner">Tuner</a> · <a href="#features">Features</a> · <a href="#status">Status</a> · <a href="#try-it">Try it</a> · <a href="#two-paths">Two paths</a> · <a href="#roadmap">Roadmap</a> · <a href="#contributing">Contributing</a>
 </p>
 
-<p align="center"><img src="assets/zahlen-en.svg" alt="Version 29 in numbers: 1 to 12 cylinders, 515 settings, 154 live values, 27 firing orders, 49 fault codes, 1191 individual checks passed" width="100%"></p>
+<p align="center"><img src="assets/zahlen-en.svg" alt="Version 32 in numbers: 1 to 12 cylinders, 521 settings, 154 live values, 27 firing orders, 49 fault codes, 1232 individual checks passed" width="100%"></p>
 
 > [!WARNING]
 > **In development.** Everything here has been checked in a computer model and in an emulator, but never on an ECU, an engine or in a vehicle. Not for use on public roads. Please read [liability and use](HAFTUNG.md) first.
 
 ## What is MS45.2?
 
+> **Source revision 32 – pre-release, not validated on hardware.** [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0). Screenshots and some test metrics are from version 29.
+
 The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
 
 MS45.2 is a project name, not a BMW or Siemens designation. Public project scope: original MS45.1 hardware with its factory CJ120 wideband controllers. Source available under a noncommercial license.
+
+### New in versions 30 to 32
+
+| Version | New |
+|---|---|
+| **32** | Blip requested over CAN can additionally be limited by engine speed; the 8HP template enters BMW's stock values |
+| **31** | Torque intervention for ZF 8HP: ignition by map on upshifts, remainder by injection cut or air path; throttle blip on downshifts; gear detection from the transmission speeds |
+| **30** | 8 gears: boost, rev limit and rev-match up to 8th gear, cruise control tested in 7th and 8th |
+
+Model tested only. The air path needs torque-based load control (`mf_on`); the 8HP still lacks further messages. Details: [changelog](CHANGELOG.md) (German), [8HP](docs/en/BMW.md).
 
 ## Tuner
 
@@ -37,7 +49,7 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 </tr>
 </table>
 
-- **Three levels:** Beginner, Pro and Expert show 111, 297 or all 515 settings.
+- **Three levels:** Beginner, Pro and Expert show 111, 300 or all 521 settings.
 - **Explains itself:** Every setting comes with help, permitted limits and the origin of its value.
 - **German and English,** switchable at any time.
 - **Maps** as a table and in 3D, graph log, CSV export, undo, autotune.
@@ -48,7 +60,7 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 <table>
 <tr><td width="50%"><b>1 to 6, 8 and 12 cylinders</b><br>Up to 6 with their own ignition and injection output each. 8 and 12 are experimental, two cylinders per output. 27 firing orders, including V-twin and crossplane</td><td width="50%"><b>Air mass, MAP or Alpha-N</b><br>switchable and blendable, 5 Bosch air mass meters included</td></tr>
 <tr><td width="50%"><b>Double VANOS</b><br>intake and exhaust, each with its own target map</td><td width="50%"><b>E-throttle and rev-match</b><br>throttle blip on downshifts, cruise control, torque-based control</td></tr>
-<tr><td width="50%"><b>Lambda and knock</b><br>two wideband sensors, knock control per cylinder, learning octane factor</td><td width="50%"><b>Boost and flex fuel</b><br>control per gear, ethanol content from a sensor</td></tr>
+<tr><td width="50%"><b>Lambda and knock</b><br>two wideband sensors, knock control per cylinder, learning octane factor</td><td width="50%"><b>Boost and flex fuel</b><br>control per gear up to 8th, ethanol content from a sensor</td></tr>
 <tr><td width="50%"><b>Launch, flat shift, traction</b><br>plus pit limiter, anti-lag and a second ignition map</td><td width="50%"><b>Freely assignable CAN</b><br>two buses, 16 messages, 72 signals, 9 gearbox templates</td></tr>
 </table>
 
@@ -133,7 +145,7 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 - Traction control using four wheel speeds from CAN
 - Anti-lag with time and temperature limits
 - Switchover to a second ignition map with its own rev limit and boost level
-- Boost control with feed-forward, target per gear and overboost cut
+- Boost control with feed-forward, target per gear (up to 8th) and overboost cut
 - Flex fuel: quantity, ignition, start, warm-up and boost by ethanol content
 - Gear detection and shift light
 
@@ -145,8 +157,10 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 - Two CAN buses, 125 to 1000 kbit/s, 11- and 29-bit identifiers, counters and checksums
 - Template for the E46 cluster, rpm and oil temperature lights of the M3 cluster ¹
 - Torque intervention: GM 5L40E, ZF 5HP, ZF 6HP, BMW SSG
-- Throttle blip on gearbox request: SSG, 5HP with SMG simulation, 6HP (BN2000), VW DSG DQ250 (PQ35/PQ46)
-- DCT is display only so far, 8HP is just a basic framework without intervention
+- Throttle blip on gearbox request: SSG, 5HP with SMG simulation, 6HP (BN2000), 8HP, VW DSG DQ250 (PQ35/PQ46), with a limit by engine speed
+- Latest ignition angle during intervention as a map, remainder by injection cut or skipped sparks
+- Gear detection up to 8th gear
+- DCT is display only so far; 8HP torque intervention is untested and the transmission still lacks messages
 
 </details>
 
@@ -199,9 +213,8 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 
 ## Status
 
-**Current development: Version 30 (v0.30.0 release candidate), 31 December 2026.** PowerPC build, all 42 regression groups, package integrity and Windows demo backend passed. [Build results](https://github.com/DanielF1978/MS45.2/actions/runs/53004934012) · [Changelog](https://github.com/DanielF1978/MS45.2/blob/release-prep-v30/CHANGELOG.md) (German).
+**Current state: version 32 (v0.32.0), 1 January 2027.** PowerPC build, full test suite on model and emulator, package integrity and Windows demo backend passed. [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) · [Changelog](CHANGELOG.md) (German).
 
-The current `main` branch still contains Version 29; [Version 30 candidate](https://github.com/DanielF1978/MS45.2/tree/release-prep-v30) is available separately. The table below describes Version 29.
 
 Visual Windows acceptance and ECU/engine validation remain pending.
 
@@ -214,12 +227,12 @@ Visual Windows acceptance and ECU/engine validation remain pending.
 | Sport, boost, flex fuel | ✅ | ✅ Model | ⬜ |
 | CAN, cluster, gearbox | ✅ | ✅ Model | ⬜ |
 | Auxiliaries, protection, diagnosis, OBD | ✅ | ✅ Model | ⬜ |
-| MS45.2 Tuner | ✅ | ✅ Demo; Windows runtime test to confirm | ⬜ |
+| MS45.2 Tuner | ✅ | ✅ Demo backend tested on Windows | ⬜ |
 
 **Model** means the firmware runs on a PC against a simulated engine. **Emulator** means the finished machine code runs in an emulated PowerPC processor.
 
 <details>
-<summary><b>Run time in the emulator</b></summary>
+<summary><b>Run time in the emulator (Version 29 reference)</b></summary>
 
 | Case | 3000 rpm | 7000 rpm |
 |---|:---:|:---:|
@@ -236,6 +249,7 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 **Still open**
 
+- Visual Windows acceptance of the tuner
 - Measure the levels of the ignition and injection outputs, the crank edge and some pin assignments
 - Check e-throttle, VANOS, lambda and knock with real components
 - Try the connection between tuner and ECU
@@ -243,12 +257,12 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 ## Try it
 
-**Without an ECU – start with the demo:** Download [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. A Windows runtime test still needs confirmation; the ECU connection is untested.
+**Without an ECU – start with the demo:** Download [Windows package v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; visual acceptance and the ECU connection remain untested.
 
 **On the bench,** only with a spare ECU and a BDM adapter:
 
 1. Back up external flash, MPC flash and EEPROM via BDM.
-2. Download [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.
+2. Download `MS45.2_ImageBuilder_v0.32.0.html` from the [release files](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) (the checked-in HTML is only a disabled build template), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.
 3. Write the image via BDM. The first flash is not possible via K-Line.
 4. In the tuner, go through the assistant (**F4**) and then the checklist (**F3**).
 
@@ -284,8 +298,8 @@ In detail, with test plan and target values: [guide](docs/Anleitung.html) (Germa
 
 | Folder | Contents |
 |---|---|
-| [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) | Tuner for Windows, ready to run, brings its own Python |
-| [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) | builds the flash image from your own dump, runs on your computer only |
+| [Windows package v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) | Tuner for Windows, ready to run, brings its own Python |
+| [ImageBuilder v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) | builds the flash image from your own dump, runs on your computer only |
 | [`docs/`](docs/) | [Guide (German)](docs/Anleitung.html), [features](#features), [hardware](docs/en/Hardware.md), [comparison](docs/en/Vergleich.md) |
 | [`firmware/`](firmware/) | Source code of the firmware (C) and the tuner (Python) |
 | [`tests/`](tests/) | Checks against model and emulator |

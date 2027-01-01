@@ -70,7 +70,8 @@ void fahr_moment(fw_t *f)
     int soll = kf_get(&g->mf_pedal, e->rpm, p);
     if (soll > g->mf_max) soll = g->mf_max;
     /* langsamer Weg des Getriebe- oder Schlupfeingriffs: eine verlangte Obergrenze gilt auch fuer die Luft */
-    if (g->tq_req == TQ_NM && s_tq(f) >= 0 && g->tq_max_nm) { int m = s_tq(f) * 100 / g->tq_max_nm; if (m < soll) soll = m; }
+    int luft = f->s.tq_air_ok && f->s.tq_air_val >= 0 ? f->s.tq_air_val : s_tq(f);
+    if (g->tq_req == TQ_NM && luft >= 0 && g->tq_max_nm) { int m = luft * 100 / g->tq_max_nm; if (m < soll) soll = m; }
     x->mf_soll = soll;
     fw_atem();
     int dk = 0, err = soll - e->tq_pct;

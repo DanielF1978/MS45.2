@@ -21,6 +21,8 @@
 
 typedef struct {
     int16_t  ext[CAN_NEXT];            /* empfangene Groessen (CH_VSS ...) */
+    int16_t  spez[CAN_NSPEZ];          /* CH_TQAIR ... (nur Empfang) */
+    uint8_t  spez_ok;                  /* Bit je Eintrag */
     uint32_t ext_valid;                /* Bit je Groesse: aktuell */
     uint16_t rest[CAN_NFRAME];         /* ms bis zum naechsten Senden bzw. bis der Empfang als ausgefallen gilt; 0 = nie */
     uint8_t  first[CAN_NFRAME], last[CAN_NFRAME];   /* Bereich der Signale je Botschaft; last = erstes dahinter */

@@ -11,16 +11,28 @@ Vom BMW M54 bis zum Einzylinder, auf einem gebrauchten Seriensteuergerät.
 <a href="#tuner">Tuner</a> · <a href="#funktionen">Funktionen</a> · <a href="#stand">Stand</a> · <a href="#ausprobieren">Ausprobieren</a> · <a href="#zwei-wege">Zwei Wege</a> · <a href="#fahrplan">Fahrplan</a> · <a href="#mitarbeiten">Mitarbeiten</a>
 </p>
 
-<p align="center"><img src="assets/zahlen.svg" alt="Version 29 in Zahlen: 1 bis 12 Zylinder, 515 Einstellungen, 154 Messwerte, 27 Zündfolgen, 49 Fehlercodes, 1191 bestandene Einzelprüfungen" width="100%"></p>
+<p align="center"><img src="assets/zahlen.svg" alt="Version 32 in Zahlen: 1 bis 12 Zylinder, 521 Einstellungen, 154 Messwerte, 27 Zündfolgen, 49 Fehlercodes, 1232 bestandene Einzelprüfungen" width="100%"></p>
 
 > [!WARNING]
 > **Entwicklungsstand.** Alles hier ist im Rechenmodell und im Emulator geprüft, aber noch nie auf einem Steuergerät, an einem Motor oder im Fahrzeug. Nicht für den Straßenverkehr. Bitte zuerst [Haftung und Einsatz](HAFTUNG.md) lesen.
 
 ## Was ist MS45.2?
 
+> **Quellstand 32 – Vorabversion, nicht an Hardware erprobt.** [Download und Prüfsummen](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0). Screenshots und einige Prüfwerte stammen von Version 29.
+
 Die MS45.1 aus dem E46 bringt mit, was ein freies Steuergerät braucht: 32-Bit-Prozessor, je sechs Zünd- und Einspritzendstufen, Breitbandsonden, Klopfbaustein, E-Gas und zwei CAN-Busse. **MS45.2** ersetzt das BMW-Programm durch eine eigene, in C geschriebene Firmware. Eingestellt wird sie mit einem eigenen Programm am PC, ohne Programmierkenntnisse.
 
 MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfang: unveränderte MS45.1-Hardware mit serienmäßigen CJ120-Breitbandbausteinen. Der Quellcode steht unter einer nichtkommerziellen Lizenz.
+
+### Neu in Version 30 bis 32
+
+| Version | Neu |
+|---|---|
+| **32** | Zwischengas über CAN zusätzlich nach Drehzahl begrenzbar; die 8HP-Vorlage trägt die Serienwerte von BMW ein |
+| **31** | Momenteneingriff für ZF 8HP: beim Hochschalten Zündung nach Kennfeld, Rest Einspritzausblendung oder Luftpfad; beim Runterschalten Zwischengas; Gangerkennung aus den Getriebedrehzahlen |
+| **30** | 8 Gänge: Ladedruck, Drehzahlgrenze und Rev-Match bis zum 8. Gang, Tempomat in 7 und 8 getestet |
+
+Nur im Modell geprüft. Der Luftpfad braucht die momentengeführte Laststeuerung (`mf_on`); dem 8HP fehlen noch weitere Botschaften. Einzelheiten: [Änderungen](CHANGELOG.md), [8HP](docs/BMW.md).
 
 ## Tuner
 
@@ -37,7 +49,7 @@ MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfan
 </tr>
 </table>
 
-- **Drei Level:** Anfänger, Pro und Experte zeigen 111, 297 oder alle 515 Einstellungen.
+- **Drei Level:** Anfänger, Pro und Experte zeigen 111, 300 oder alle 521 Einstellungen.
 - **Erklärt sich selbst:** Zu jeder Einstellung gibt es Hilfe, zulässige Grenzen und die Herkunft des Werts.
 - **Deutsch und Englisch,** jederzeit umschaltbar.
 - **Kennfelder** als Tabelle und in 3D, Graph-Log, CSV-Export, Rückgängig, Autotune.
@@ -48,7 +60,7 @@ MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfan
 <table>
 <tr><td width="50%"><b>1 bis 6, 8 und 12 Zylinder</b><br>Bis 6 mit eigener Zündung und Einspritzung je Zylinder. 8 und 12 experimentell, zwei Zylinder je Ausgang. 27 Zündfolgen, auch V2 oder Crossplane</td><td width="50%"><b>Luftmasse, MAP oder Alpha-N</b><br>umschaltbar und mischbar, 5 Bosch-Luftmassenmesser hinterlegt</td></tr>
 <tr><td width="50%"><b>Doppel-VANOS</b><br>Einlass und Auslass mit eigenem Sollkennfeld</td><td width="50%"><b>E-Gas und Rev-Match</b><br>Zwischengas beim Runterschalten, Tempomat, Momentenführung</td></tr>
-<tr><td width="50%"><b>Lambda und Klopfen</b><br>zwei Breitbandsonden, Klopfregelung je Zylinder, lernender Oktanfaktor</td><td width="50%"><b>Ladedruck und Flex Fuel</b><br>Regelung je Gang, Ethanolanteil per Sensor</td></tr>
+<tr><td width="50%"><b>Lambda und Klopfen</b><br>zwei Breitbandsonden, Klopfregelung je Zylinder, lernender Oktanfaktor</td><td width="50%"><b>Ladedruck und Flex Fuel</b><br>Regelung je Gang bis 8, Ethanolanteil per Sensor</td></tr>
 <tr><td width="50%"><b>Launch, Flatshift, Traktion</b><br>dazu Pit Limiter, Anti-Lag und zweites Zündkennfeld</td><td width="50%"><b>CAN, frei belegbar</b><br>zwei Busse, 16 Botschaften, 72 Signale, 9 Getriebevorlagen</td></tr>
 </table>
 
@@ -133,7 +145,7 @@ MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfan
 - Traktionskontrolle über vier Raddrehzahlen vom CAN
 - Anti-Lag mit Zeit- und Temperaturgrenzen
 - Umschaltung auf zweites Zündkennfeld mit eigener Drehzahlgrenze und eigenem Ladedruck
-- Ladedruckregelung mit Vorsteuerung, Sollwert je Gang und Überdruckabschaltung
+- Ladedruckregelung mit Vorsteuerung, Sollwert je Gang (bis 8) und Überdruckabschaltung
 - Flex Fuel: Menge, Zündung, Start, Warmlauf und Ladedruck nach Ethanolanteil
 - Gangerkennung und Schaltlampe
 
@@ -144,9 +156,11 @@ MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfan
 
 - Zwei CAN-Busse, 125 bis 1000 kbit/s, 11- und 29-Bit-Kennungen, Zähler und Prüfsummen
 - Vorlage für das E46-Kombi, Drehzahl- und Öltemperaturleuchten des M3-Kombis ¹
-- Momenteneingriff: GM 5L40E, ZF 5HP, ZF 6HP, BMW SSG
-- Zwischengas auf Anforderung des Getriebes: SSG, 5HP mit SMG-Simulation, 6HP (BN2000), VW DSG DQ250 (PQ35/PQ46)
-- DKG bisher nur Anzeige, 8HP nur als Grundgerüst ohne Eingriff
+- Momenteneingriff: GM 5L40E, ZF 5HP, ZF 6HP, ZF 8HP (unerprobt), BMW SSG
+- Spätester Zündwinkel beim Eingriff als Kennfeld, den Rest wahlweise Einspritzung ausblenden oder Funken auslassen
+- Gangerkennung bis zum 8. Gang
+- Zwischengas auf Anforderung des Getriebes: SSG, 5HP mit SMG-Simulation, 6HP (BN2000), 8HP, VW DSG DQ250 (PQ35/PQ46), mit Grenze nach Drehzahl
+- DKG bisher nur Anzeige; dem 8HP fehlen noch Botschaften, ohne die es vermutlich keinen Gang einlegt
 
 </details>
 
@@ -199,9 +213,8 @@ MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfan
 
 ## Stand
 
-**Aktueller Entwicklungsstand: Version 30 (v0.30.0 – Release-Kandidat), 31.12.2026.** PowerPC-Build, alle 42 Testgruppen, Paketprüfung und Windows-Demo-Backend bestanden. [Build-Ergebnisse](https://github.com/DanielF1978/MS45.2/actions/runs/53004934012) · [Änderungen](https://github.com/DanielF1978/MS45.2/blob/release-prep-v30/CHANGELOG.md).
+**Aktueller Stand: Version 32 (v0.32.0), 01.01.2027.** PowerPC-Build, Gesamttest im Modell und Emulator, Paketprüfung und Windows-Demo-Backend bestanden. [Download und Prüfsummen](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) · [Änderungen](CHANGELOG.md).
 
-Der Branch `main` enthält weiterhin Version 29; der [Release-Kandidat 30](https://github.com/DanielF1978/MS45.2/tree/release-prep-v30) liegt separat vor. Die folgende Tabelle beschreibt Version 29.
 
 Visuelle Windows-Abnahme und Erprobung am Steuergerät bzw. Motor stehen noch aus.
 
@@ -214,12 +227,12 @@ Visuelle Windows-Abnahme und Erprobung am Steuergerät bzw. Motor stehen noch au
 | Sport, Ladedruck, Flex Fuel | ✅ | ✅ Modell | ⬜ |
 | CAN, Kombi, Getriebe | ✅ | ✅ Modell | ⬜ |
 | Nebenaggregate, Schutz, Diagnose, OBD | ✅ | ✅ Modell | ⬜ |
-| MS45.2 Tuner | ✅ | ✅ Demo; Windows-Laufzeittest zu bestätigen | ⬜ |
+| MS45.2 Tuner | ✅ | ✅ Demo-Backend unter Windows geprüft | ⬜ |
 
 **Modell** heißt: Die Firmware läuft am PC gegen einen gerechneten Motor. **Emulator** heißt: Der fertige Maschinencode läuft in einem nachgebildeten PowerPC-Prozessor.
 
 <details>
-<summary><b>Laufzeit im Emulator</b></summary>
+<summary><b>Laufzeit im Emulator (Referenz Version 29)</b></summary>
 
 | Fall | 3000/min | 7000/min |
 |---|:---:|:---:|
@@ -236,6 +249,7 @@ Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicher
 
 **Noch offen**
 
+- Visuelle Windows-Abnahme des Tuners
 - Pegel der Zünd- und Einspritzausgänge, Kurbelflanke und einige Pinzuordnungen messen
 - E-Gas, VANOS, Lambda und Klopfen an echten Bauteilen prüfen
 - Verbindung zwischen Tuner und Steuergerät ausprobieren
@@ -243,12 +257,12 @@ Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicher
 
 ## Ausprobieren
 
-**Ohne Steuergerät – zuerst die Demo:** [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Der Windows-Laufzeittest ist noch zu bestätigen; die ECU-Verbindung ist ungeprüft.
+**Ohne Steuergerät – zuerst die Demo:** [Windows-Paket v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Das Windows-Demo-Backend ist automatisiert geprüft; visuelle Abnahme und ECU-Verbindung sind noch ungeprüft.
 
 **Auf der Werkbank,** nur mit Ersatzgerät und BDM-Adapter:
 
 1. Externen Flash, MPC-Flash und EEPROM per BDM sichern.
-2. [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) herunterladen, im Browser öffnen und den eigenen Dump wählen (Stand 0044570LO02S). Die Seite baut das Abbild auf deinem Rechner, es wird nichts hochgeladen.
+2. `MS45.2_ImageBuilder_v0.32.0.html` aus den [Release-Dateien](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) herunterladen (die HTML-Datei im Quellcode ist nur eine deaktivierte Build-Vorlage), im Browser öffnen und den eigenen Dump wählen (Stand 0044570LO02S). Die Seite baut das Abbild auf deinem Rechner, es wird nichts hochgeladen.
 3. Abbild per BDM schreiben. Über K-Line geht das erste Aufspielen nicht.
 4. Im Tuner den Assistenten (**F4**) und danach die Checkliste (**F3**) durchgehen.
 
@@ -284,8 +298,8 @@ Ausführlich, mit Prüfplan und Sollwerten: [Anleitung](docs/Anleitung.html) (he
 
 | Ordner | Inhalt |
 |---|---|
-| [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) | Tuner für Windows, startfertig, mit eigenem Python |
-| [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) | baut aus dem eigenen Dump das Flashabbild, läuft nur auf deinem Rechner |
+| [Windows-Paket v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) | Tuner für Windows, startfertig, mit eigenem Python |
+| [ImageBuilder v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) | baut aus dem eigenen Dump das Flashabbild, läuft nur auf deinem Rechner |
 | [`docs/`](docs/) | [Anleitung](docs/Anleitung.html), [Funktionen](docs/Funktionen.md), [Hardware](docs/Hardware.md), [Vergleich](docs/Vergleich.md) |
 | [`firmware/`](firmware/) | Quellcode der Firmware (C) und des Tuners (Python) |
 | [`tests/`](tests/) | Prüfungen gegen Modell und Emulator |
