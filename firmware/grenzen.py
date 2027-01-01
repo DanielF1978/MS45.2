@@ -168,7 +168,7 @@ GRENZEN = {
  'zyl_ti': [-40, 40],
  'zyl_zw': [-100, 50],
  'last2_mix': [0, 100],
- 'lam_src': [0, 4],
+ 'lam_src': [0, 3],
  'vvt_mehr': [0, 1],
  'bsd_ug': [106, 160],
  'bsd_on': [0, 1],

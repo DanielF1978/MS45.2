@@ -36,8 +36,8 @@ int sim_mpio(void) { return mios[0x100 / 2]; }
 int sim_mpio_ddr(void) { return mios[0x102 / 2]; }
 int sim_mios(int off) { return mios[off / 2]; }
 void sim_mios_set(int off, int v) { mios[off / 2] = v; }
-/* Antwortmodell fuer CJ120 und CJ125 (sim_cj_typ 125: Kennung 0x63, zweites INIT-Register) und Klopfbaustein */
-uint8_t sim_cj_typ[2] = { 120, 120 }, sim_cj_init2[2];
+/* Antwortmodell fuer CJ120; freie Kennung fuer Negativtests. */
+uint8_t sim_cj_ident[2] = { 0x19, 0x1A };
 uint8_t sim_cj_init[2], sim_cj_diag[2] = { 0xFF, 0xFF }, sim_cj_dead[2];
 uint8_t sim_knk_tx[5]; uint32_t sim_knk_n;
 void cj_xfer(uint16_t cs, uint16_t tx, uint16_t *rx)
@@ -45,11 +45,8 @@ void cj_xfer(uint16_t cs, uint16_t tx, uint16_t *rx)
     int i = cs == 0x0200;
     uint8_t c = tx >> 8, r = 0;
     if (!(mios[0x102 / 2] & cs)) { if (rx) *rx = 0xFFFF; return; }   /* Chip Select nicht getrieben */
-    int neu = sim_cj_typ[i] == 125;
-    if (!neu && (c == 0x5A || c == 0x7E)) { if (rx) *rx = 0x2900; return; }                 /* unbekannter Befehl: INSTR_F */
-    if (c == 0x48) r = neu ? 0x63 : 0x19 + i;
-    else if (c == 0x5A) r = sim_cj_init2[i] = tx & 0x7F;
-    else if (c == 0x7E) r = sim_cj_init2[i];
+    if (c == 0x5A || c == 0x7E) { if (rx) *rx = 0x2900; return; }                 /* unbekannter Befehl: INSTR_F */
+    if (c == 0x48) r = sim_cj_ident[i];
     else if (c == 0x78) r = sim_cj_diag[i];
     else if (c == 0x56) r = sim_cj_init[i] = tx & 0xFF;
     else if (c == 0x6C) r = sim_cj_init[i];

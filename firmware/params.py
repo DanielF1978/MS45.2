@@ -245,7 +245,7 @@ rm_ueber|3|Zuschlag aus über dem Ziel|1/min
 @Lambda|lambda|Breitband vor Kat
 lam_on|2|Breitbandsonden|||o=aus,Bank 1,beide Bänke
 lam_ctl|2|Lambdaregelung|||o=aus,ein
-lam_src|2|Lambdaquelle|||o=LSU 4.2 mit CJ120 (Serie),Regler 0–5 V,Sprungsonde,CAN,LSU 4.2 mit CJ125
+lam_src|2|Lambdaquelle|||o=LSU 4.2 mit CJ120 (Serie),Regler 0–5 V,Sprungsonde,CAN
 lam_v0|2|Analog: Lambda bei 0 V|λ|0.001
 lam_v5|2|Analog: Lambda bei 5 V|λ|0.001
 lam_limit_pct|2|Größte Korrektur|%

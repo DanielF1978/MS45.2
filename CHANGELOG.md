@@ -3,6 +3,8 @@
 Alles nur im Modell und im Emulator geprüft. **Version 21 bis 24 nicht benutzen:** Dort zählte die Luft des Leerlaufstellers zehnfach.
 
 ## Version 32 (01.01.2027)
+- Aus dem Release-Kandidaten 30 übernommen (dieser wurde nie freigegeben): Hardwareumfang auf die serienmäßige MS45.1 begrenzt (Breitband nur CJ120, CJ125 entfernt), nicht unterstützte Lambdaquellen werden abgelehnt, alter Quellwert 4 schaltet keine Heizung ein, reproduzierbarer Release-Ablauf mit SHA-256-Prüfsummen.
+- Protokollversion 32, passend neu gebaute Firmware und Tuner erforderlich.
 - Zwischengas über CAN: zusätzliche Grenze nach Drehzahl. Die 8HP-Vorlage trägt die Serienwerte von BMW ein (50 Nm bis 2000/min, fallend auf 10 Nm bei 6000/min).
 
 ## Version 31 (01.01.2027)

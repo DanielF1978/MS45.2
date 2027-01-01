@@ -18,6 +18,8 @@ Vom BMW M54 bis zum Einzylinder, auf einem gebrauchten Seriensteuergerät.
 
 ## Was ist MS45.2?
 
+> **Quellstand 32 – Vorabversion, nicht an Hardware erprobt.** [Download und Prüfsummen](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0). Screenshots und einige Prüfwerte stammen von Version 29.
+
 Die MS45.1 aus dem E46 bringt mit, was ein freies Steuergerät braucht: 32-Bit-Prozessor, je sechs Zünd- und Einspritzendstufen, Breitbandsonden, Klopfbaustein, E-Gas und zwei CAN-Busse. **MS45.2** ersetzt das BMW-Programm durch eine eigene, in C geschriebene Firmware. Eingestellt wird sie mit einem eigenen Programm am PC, ohne Programmierkenntnisse.
 
 MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfang: unveränderte MS45.1-Hardware mit serienmäßigen CJ120-Breitbandbausteinen. Der Quellcode steht unter einer nichtkommerziellen Lizenz.
@@ -211,9 +213,8 @@ Nur im Modell geprüft. Der Luftpfad braucht die momentengeführte Laststeuerung
 
 ## Stand
 
-**Aktueller Stand auf `main`: Version 32, 01.01.2027.** Firmware gebaut, Gesamttest im Modell und Emulator bestanden. [Änderungen](CHANGELOG.md).
+**Aktueller Stand: Version 32 (v0.32.0), 01.01.2027.** PowerPC-Build, Gesamttest im Modell und Emulator, Paketprüfung und Windows-Demo-Backend bestanden. [Download und Prüfsummen](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) · [Änderungen](CHANGELOG.md).
 
-Der [Release-Kandidat 30](https://github.com/DanielF1978/MS45.2/tree/release-prep-v30) liegt weiterhin separat; seine Änderungen (unter anderem die Beschränkung der Lambdaquellen) sind in Version 32 **nicht** enthalten. Seine Version 30 ist nicht die Version 30 aus der Tabelle oben.
 
 Visuelle Windows-Abnahme und Erprobung am Steuergerät bzw. Motor stehen noch aus.
 
@@ -226,12 +227,12 @@ Visuelle Windows-Abnahme und Erprobung am Steuergerät bzw. Motor stehen noch au
 | Sport, Ladedruck, Flex Fuel | ✅ | ✅ Modell | ⬜ |
 | CAN, Kombi, Getriebe | ✅ | ✅ Modell | ⬜ |
 | Nebenaggregate, Schutz, Diagnose, OBD | ✅ | ✅ Modell | ⬜ |
-| MS45.2 Tuner | ✅ | ✅ Demo; Windows-Laufzeittest zu bestätigen | ⬜ |
+| MS45.2 Tuner | ✅ | ✅ Demo-Backend unter Windows geprüft | ⬜ |
 
 **Modell** heißt: Die Firmware läuft am PC gegen einen gerechneten Motor. **Emulator** heißt: Der fertige Maschinencode läuft in einem nachgebildeten PowerPC-Prozessor.
 
 <details>
-<summary><b>Laufzeit im Emulator</b></summary>
+<summary><b>Laufzeit im Emulator (Referenz Version 29)</b></summary>
 
 | Fall | 3000/min | 7000/min |
 |---|:---:|:---:|
@@ -248,6 +249,7 @@ Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicher
 
 **Noch offen**
 
+- Visuelle Windows-Abnahme des Tuners
 - Pegel der Zünd- und Einspritzausgänge, Kurbelflanke und einige Pinzuordnungen messen
 - E-Gas, VANOS, Lambda und Klopfen an echten Bauteilen prüfen
 - Verbindung zwischen Tuner und Steuergerät ausprobieren
@@ -255,12 +257,12 @@ Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicher
 
 ## Ausprobieren
 
-**Ohne Steuergerät – zuerst die Demo:** [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Der Windows-Laufzeittest ist noch zu bestätigen; die ECU-Verbindung ist ungeprüft.
+**Ohne Steuergerät – zuerst die Demo:** [Windows-Paket v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Das Windows-Demo-Backend ist automatisiert geprüft; visuelle Abnahme und ECU-Verbindung sind noch ungeprüft.
 
 **Auf der Werkbank,** nur mit Ersatzgerät und BDM-Adapter:
 
 1. Externen Flash, MPC-Flash und EEPROM per BDM sichern.
-2. [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) herunterladen, im Browser öffnen und den eigenen Dump wählen (Stand 0044570LO02S). Die Seite baut das Abbild auf deinem Rechner, es wird nichts hochgeladen.
+2. `MS45.2_ImageBuilder_v0.32.0.html` aus den [Release-Dateien](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) herunterladen (die HTML-Datei im Quellcode ist nur eine deaktivierte Build-Vorlage), im Browser öffnen und den eigenen Dump wählen (Stand 0044570LO02S). Die Seite baut das Abbild auf deinem Rechner, es wird nichts hochgeladen.
 3. Abbild per BDM schreiben. Über K-Line geht das erste Aufspielen nicht.
 4. Im Tuner den Assistenten (**F4**) und danach die Checkliste (**F3**) durchgehen.
 
@@ -296,8 +298,8 @@ Ausführlich, mit Prüfplan und Sollwerten: [Anleitung](docs/Anleitung.html) (he
 
 | Ordner | Inhalt |
 |---|---|
-| [`MS45.2_Tuner_Windows.zip`](MS45.2_Tuner_Windows.zip) | Tuner für Windows, startfertig, mit eigenem Python |
-| [`MS45.2_Abbild_bauen.html`](MS45.2_Abbild_bauen.html) | baut aus dem eigenen Dump das Flashabbild, läuft nur auf deinem Rechner |
+| [Windows-Paket v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) | Tuner für Windows, startfertig, mit eigenem Python |
+| [ImageBuilder v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) | baut aus dem eigenen Dump das Flashabbild, läuft nur auf deinem Rechner |
 | [`docs/`](docs/) | [Anleitung](docs/Anleitung.html), [Funktionen](docs/Funktionen.md), [Hardware](docs/Hardware.md), [Vergleich](docs/Vergleich.md) |
 | [`firmware/`](firmware/) | Quellcode der Firmware (C) und des Tuners (Python) |
 | [`tests/`](tests/) | Prüfungen gegen Modell und Emulator |

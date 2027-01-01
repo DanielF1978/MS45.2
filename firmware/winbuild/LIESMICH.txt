@@ -41,9 +41,7 @@ Vor dem ersten Start: Checkliste mit F3.
 - Steht deine Fahrgestellnummer in der Konfiguration, steht sie auch in jeder
   gespeicherten Datei.
 
-Bitte zuerst die Demo starten. Unter Windows ist bisher nur die Oberfläche ausprobiert,
-nicht die Verbindung zum Steuergerät. Meldet Windows "Der Computer wurde durch Windows geschützt": "Weitere
-Informationen", dann "Trotzdem ausführen" (das Programm ist nicht signiert).
+Bitte zuerst die Demo starten. Windows-Laufzeittest noch zu bestätigen; ECU-Verbindung ungeprüft. Das Paket ist nicht signiert. Herkunft und Prüfsumme vor dem Start prüfen; bei unbekannter Herkunft Sicherheitswarnungen nicht umgehen.
 
 Enthalten: Python 3.12.16 (astral-sh/python-build-standalone), pyserial, dazu
 winbuild\libfw.dll und libengine.dll (unter Linux für Windows gebaut).
