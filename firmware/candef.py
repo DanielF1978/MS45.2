@@ -5,9 +5,10 @@ GROESSEN = {n: i for i, n in enumerate(('none const rpm map tps clt iat vbat adv
                                         'flags error tq tqpct run brake counter checksum gate gateup').split())}
 GROESSEN.update({n: 32 + i for i, n in enumerate('vss wfl wfr wrl wrr gear egt oilt oilp eth switch tqred aux1 aux2 aux3 tqup wahl wprog'.split())})
 GROESSEN.update({n: 50 + i for i, n in enumerate('tqk tqv klst fahrt vkmh wsfl wsfr wsrl wsrr anzg anz anzp led mil ac gra kl61 tqwun tqo tqi tqio'.split())})
+GROESSEN.update({n: 71 + i for i, n in enumerate('tqair nturb nabtr'.split())})     # nur Empfang
 EINHEIT = dict(rpm='1/min', map='kPa', tps='%', clt='Grad C', iat='Grad C', vbat='0,1 V', adv='0,1 Grad', pw='0,01 ms', duty='%',
                lam1='0,001', lam2='0,001', kgh='0,1 kg/h', load='% / kPa', boost='0,1 %', pedal='0,1 %', knock='0,1 Grad', tq='Nm', tqpct='%')
-FORMATE = {n: i for i, n in enumerate('u8 s8 u16be u16le s16be s16le bit u12 u12h lo4 lo3 lo7'.split())}
+FORMATE = {n: i for i, n in enumerate('u8 s8 u16be u16le s16be s16le bit u12 u12h lo4 lo3 lo7 r12 r12h'.split())}
 NF, NS = 16, 72
 # BMW-Kombi E46 (CAN11H): IDs und Skalierung aus oeffentlichen Forenangaben, NICHT am Fahrzeug geprueft.
 # 0x316 Drehzahl = Bytes 2/3 (LE) / 6,4; 0x329 Byte 1: Grad C = 0,75 x - 48; 0x545 Byte 0 Bit 1 = Motorkontrollleuchte.
@@ -154,7 +155,22 @@ def _f8hp(tq_max):
                                                  (4, 'u8', 'clt', 1, 1, 48), (5, 'u8', 'clt', 1, 1, 48),
                                                  _c(6, 0x01), _c(7, 0x47))),
             # Gang: Rohwert 5..12 = 1. bis 8. Gang (11/12 nach github.com/MagicOnioNn/ms45.1-4570LN00S-8hp-patch)
-            (0x0BA, 'rx', 100, 8, ((0, 'lo4', 'gear', 1, 1, -4),)))
+            (0x0BA, 'rx', 100, 8, ((0, 'lo4', 'gear', 1, 1, -4),)),
+            # Momentenanforderung 0x0B0 (PT-CAN2), Aufbau nach github.com/damienmaguire/8HP-TCU CAN/egs_8hp_map.md:
+            # Nm = roh * 0,5 - 1023,5; Bytes 1/2 langsam (Luft), 3/4 schnell (Zuendung); Art in Byte 6 unten:
+            # 2, 8, 9 Reduzierung, 1 Erhoehung (Luft und Zuendung), 7 Erhoehung (nur Luft)
+            (0x0B0, 'rx', 100, 8, (_xs(3, 0x01), _zaehl(1, 0x0F, 15),
+                                   (3, 'r12', 'tqred', 1, 2, -1023), (1, 'r12h', 'tqair', 1, 2, -1023),
+                                   _art(0x0F, 0, nicht=True), _art(0x0F, 1, nicht=True), _art(0x04, 0), _art(0x0F, 3, nicht=True),
+                                   _art(0x0A, 0x0A, nicht=True),
+                                   (3, 'r12', 'tqup', 1, 2, -1023), (1, 'r12h', 'tqup', 1, 2, -1023),
+                                   _art(0x09, 0x01, 'gateup'), _art(0x0F, 3, 'gateup', True), _art(0x0F, 5, 'gateup', True))),
+            (0x1AF, 'rx', 100, 8, (_xs(3, 0x06), _zaehl(1, 0x0F, 15), (3, 'u16le', 'nturb', 1, 1, -2000), (5, 'u16le', 'nabtr', 1, 1, -2000))),
+            (0x3FD, 'rx', 500, 5, (_xs(3, 0x39), _zaehl(1, 0x0F, 15), (2, 'u8', 'wahl', 1, 1, 0))))
+
+def _art(maske, wert, was='gate', nicht=False):
+    """Freigabe nach der Eingriffsart in Byte 6 von 0x0B0"""
+    return (6, 's8' if nicht else 'u8', was, maske, 1, wert)
 
 def _dsg_pq35(tq_max):
     """DQ250 im PQ35/PQ46-CAN: Motorbotschaften und Getriebe 1/2 (Zwischengas als Zieldrehzahl). Aufbau nach opendbc vw_pq.dbc und
@@ -180,7 +196,7 @@ def _dsg_pq35(tq_max):
 
 # Name -> (Botschaften, Momentenanforderung: 0 aus, 2 Obergrenze in Nm)
 GETRIEBE = {'gs20': (_can11h, 2), 'gs860': (_can11h, 2), '6hp-can11h': (_can11h, 2),
-            '6hp-bn2000': (_bn6hp, 2), 'ssg': (_ssg, 2), 'gs860-smg': (_ssg, 2), 'dkg': (_dkg, 0), 'dsg-dq250-pq35': (_dsg_pq35, 2), '8hp': (_f8hp, 0)}
+            '6hp-bn2000': (_bn6hp, 2), 'ssg': (_ssg, 2), 'gs860-smg': (_ssg, 2), 'dkg': (_dkg, 0), 'dsg-dq250-pq35': (_dsg_pq35, 2), '8hp': (_f8hp, 2)}
 
 def _wert(ziel, name, wert=None):
     if hasattr(ziel, 'write'):
@@ -215,7 +231,11 @@ def getriebe(ziel, name, bus=0):
     etc = _wert(ziel, 'etc_on')
     if isinstance(etc, list): etc = etc[0]
     # (DSG: 2 auch mit Gaszug, denn davon haengen auch Gangcode und Momentenbezug ab; Gas gibt es ohne E-Gas nie)
-    _wert(ziel, 'tq_up_on', 2 if bau is _dsg_pq35 else {_bn6hp: 1, _ssg: 1}.get(bau, 0) if etc else 0)
+    _wert(ziel, 'tq_up_on', 2 if bau is _dsg_pq35 else {_bn6hp: 1, _ssg: 1, _f8hp: 1}.get(bau, 0) if etc else 0)
+    if bau is _f8hp:                     # Hochschalten: Zuendung nach Kennfeld, Rest ueber die Einspritzung
+        cut = _wert(ziel, 'tq_cut')
+        if not (cut[0] if isinstance(cut, list) else cut): _wert(ziel, 'tq_cut', 2)
+        _wert(ziel, 'tq_adv_on', 1)
     # Konfigurationen der Version 25 haben hier 0 (keine Grenze)
     nm = _wert(ziel, 'tq_up_nm')
-    if bau in (_bn6hp, _ssg, _dsg_pq35) and not (nm[0] if isinstance(nm, list) else nm): _wert(ziel, 'tq_up_nm', 50)
+    if bau in (_bn6hp, _ssg, _dsg_pq35, _f8hp) and not (nm[0] if isinstance(nm, list) else nm): _wert(ziel, 'tq_up_nm', 50)

@@ -73,7 +73,7 @@ void can_init(can_t *c, const cfg_t *g)
     can_neu = 0;
 }
 
-static int wide(int fmt) { return (fmt >= CF_U16BE && fmt <= CF_S16LE) || fmt == CF_U12 || fmt == CF_U12H; }
+static int wide(int fmt) { return (fmt >= CF_U16BE && fmt <= CF_S16LE) || fmt == CF_U12 || fmt == CF_U12H || fmt == CF_R12 || fmt == CF_R12H; }
 
 /* Felder werden verodert, damit sich Halbbytes ein Byte teilen koennen */
 static void put(uint8_t *d, const cans_t *s, int32_t x)
@@ -85,10 +85,10 @@ static void put(uint8_t *d, const cans_t *s, int32_t x)
         return;
     }
     if (p + wide(s->fmt) > 7) return;
-    if (s->fmt == CF_U12 || s->fmt == CF_U12H) {          /* 12 Bit, auch Zweierkomplement */
+    if (s->fmt == CF_U12 || s->fmt == CF_U12H || s->fmt == CF_R12 || s->fmt == CF_R12H) {   /* 12 Bit, auch Zweierkomplement */
         x = x < -2048 ? -2048 : x > 4095 ? 4095 : x;
         x &= 0xFFF;
-        if (s->fmt == CF_U12) { d[p] |= x; d[p + 1] |= x >> 8; }
+        if (s->fmt == CF_U12 || s->fmt == CF_R12) { d[p] |= x; d[p + 1] |= x >> 8; }
         else { d[p] |= x << 4; d[p + 1] |= x >> 4; }
         return;
     }
@@ -112,6 +112,8 @@ static int32_t take(const uint8_t *d, const cans_t *s)
     case CF_S16LE: return (int16_t)(d[q] << 8 | d[p]);
     case CF_U12:   return ((d[p] | (d[q] & 15) << 8) ^ 0x800) - 0x800;
     case CF_U12H:  return ((d[p] >> 4 | d[q] << 4) ^ 0x800) - 0x800;
+    case CF_R12:   return d[p] | (d[q] & 15) << 8;               /* 12 Bit ohne Vorzeichen */
+    case CF_R12H:  return d[p] >> 4 | d[q] << 4;
     case CF_LO4:   return d[p] & 15;
     case CF_LO3:   return d[p] & 7;
     case CF_LO7:   return d[p] & 127;
@@ -233,20 +235,24 @@ __attribute__((noinline)) static void receive(fw_t *fw, int i)
     c->rest[i] = f->ms < 0xFFFF ? f->ms ? f->ms + 1 : 0 : 0xFFFF; c->rx_ok |= 1 << i;
     for (int k = c->first[i]; k < c->last[i]; k++) {
         const cans_t *s = &g->cans[k];
-        if (s->frame != i || s->chan < CH_EXT || s->chan >= CH_EXT + CAN_NEXT) continue;
+        int spez = s->chan >= CH_TQAIR && s->chan < CH_SPEZ_END;
+        if (s->frame != i || (!spez && (s->chan < CH_EXT || s->chan >= CH_EXT + CAN_NEXT))) continue;
         unsigned last = s->fmt == CF_BIT ? s->pos >> 3 : s->pos + wide(s->fmt);
         if (last >= len) continue;                           /* Botschaft zu kurz */
         int32_t x = take(d, s);
         if (s->fmt != CF_BIT) x = x * s->mul / (s->div ? s->div : 1) + s->ofs;
-        if (s->chan == CH_TQRED || s->chan == CH_TQUP) {             /* -1 = keine Anforderung */
-            int leer = (s->fmt == CF_U12 || s->fmt == CF_U12H) && (take(d, s) == 0x7FF || take(d, s) == -0x800);   /* leer, gesperrt */
-            x = !(s->chan == CH_TQRED ? gate : gate_up) || leer ? -1 : x < 0 ? 0 : x;
+        if (s->chan == CH_TQRED || s->chan == CH_TQUP || s->chan == CH_TQAIR) {   /* -1 = keine Anforderung */
+            int leer = (s->fmt == CF_U12 || s->fmt == CF_U12H) && (take(d, s) == 0x7FF || take(d, s) == -0x800);
+            if (s->fmt == CF_R12 || s->fmt == CF_R12H) leer = take(d, s) == 0xFFF;   /* leer, gesperrt */
+            x = !(s->chan == CH_TQUP ? gate_up : gate) || leer ? -1 : x < 0 ? 0 : x;
             if (s->chan == CH_TQUP) {                        /* zwei Felder in einer Botschaft: das kleinere gueltige */
                 if (x < 0 || (hoch >= 0 && hoch < x)) x = hoch;
                 hoch = x;
             }
         }
-        c->ext[s->chan - CH_EXT] = x < -32768 ? -32768 : x > 32767 ? 32767 : x;
+        x = x < -32768 ? -32768 : x > 32767 ? 32767 : x;
+        if (spez) { c->spez[s->chan - CH_TQAIR] = x; c->spez_ok |= 1 << (s->chan - CH_TQAIR); continue; }
+        c->ext[s->chan - CH_EXT] = x;
         c->ext_valid |= 1 << (s->chan - CH_EXT);
     }
 }
@@ -257,6 +263,10 @@ static void expire(can_t *c, const cfg_t *g, int i)
     c->rx_ok &= ~(1 << i); c->counter[i] = 0;
     for (int k = c->first[i]; k < c->last[i]; k++) {
         const cans_t *s = &g->cans[k];
+        if (s->frame == i && s->chan >= CH_TQAIR && s->chan < CH_SPEZ_END) {
+            c->spez[s->chan - CH_TQAIR] = 0;
+            c->spez_ok &= ~(1 << (s->chan - CH_TQAIR));
+        }
         if (s->frame == i && s->chan >= CH_EXT && s->chan < CH_EXT + CAN_NEXT) {
             c->ext[s->chan - CH_EXT] = 0;
             c->ext_valid &= ~(1 << (s->chan - CH_EXT));

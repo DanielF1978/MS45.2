@@ -146,7 +146,7 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 - Template for the E46 cluster, rpm and oil temperature lights of the M3 cluster ¹
 - Torque intervention: GM 5L40E, ZF 5HP, ZF 6HP, BMW SSG
 - Throttle blip on gearbox request: SSG, 5HP with SMG simulation, 6HP (BN2000), VW DSG DQ250 (PQ35/PQ46)
-- DCT is display only so far, 8HP is just a basic framework without intervention
+- DCT is display only so far, 8HP torque intervention is untested and the transmission still lacks further messages
 
 </details>
 

@@ -65,7 +65,7 @@ enum { FF_OFF, FF_CAN, FF_AN1, FF_AN2 };
 #define CAN_NLIVE    16            /* davon im Live-Block der K-Line */
 enum { CAN_OFF, CAN_TX, CAN_RX };
 enum { CF_U8, CF_S8, CF_U16BE, CF_U16LE, CF_S16BE, CF_S16LE, CF_BIT,
-       CF_U12, CF_U12H, CF_LO4, CF_LO3, CF_LO7 };   /* 12 Bit ab Byte bzw. ab oberem Halbbyte; untere 4 / 3 / 7 Bit */
+       CF_U12, CF_U12H, CF_LO4, CF_LO3, CF_LO7, CF_R12, CF_R12H };   /* 12 Bit ab Byte bzw. ab oberem Halbbyte; untere 4 / 3 / 7 Bit */
 /* Quellen beim Senden. Reihenfolge = Nummern in der Kalibrierung, nur hinten anfuegen. */
 enum { CH_NONE, CH_CONST, CH_RPM, CH_MAP, CH_TPS, CH_CLT, CH_IAT, CH_VBAT, CH_ADV, CH_PW, CH_DUTY,
        CH_LAM1, CH_LAM2, CH_KGH, CH_LOAD, CH_BOOST, CH_PEDAL, CH_KNOCK, CH_FLAGS, CH_ERROR,
@@ -78,7 +78,10 @@ enum { CH_NONE, CH_CONST, CH_RPM, CH_MAP, CH_TPS, CH_CLT, CH_IAT, CH_VBAT, CH_AD
        CH_TQK, CH_TQV, CH_KLST, CH_FAHRT, CH_VKMH, CH_WSFL, CH_WSFR, CH_WSRL, CH_WSRR,
        CH_ANZG, CH_ANZ, CH_ANZP,
        CH_LED, CH_MIL, CH_AC, CH_GRA, CH_KL61, CH_TQWUN,
-       CH_TQO, CH_TQI, CH_TQIO, CH_TXEND };      /* Moment ohne Getriebeeingriff; indiziert mit und ohne Eingriff */
+       CH_TQO, CH_TQI, CH_TQIO, CH_TXEND,
+       /* nur Empfang, eigene Ablage (hinten angehaengt, damit gespeicherte Kanalnummern gleich bleiben):
+        * langsamer Momentenweg (Luft), Turbinen- und Abtriebsdrehzahl (8HP) */
+       CH_TQAIR = CH_TXEND, CH_NTURB, CH_NABTR, CH_SPEZ_END };      /* Moment ohne Getriebeeingriff; indiziert mit und ohne Eingriff */
 typedef struct {
     uint16_t id, id_ext;           /* 11 Bit in id; 29 Bit: id_ext << 16 | id */
     uint8_t  bus, dir, dlc, flags; /* bus 0/1; CAN_OFF/TX/RX; flags Bit 0 = 29 Bit, Bit 1 = freie Bytes 0xFF */
@@ -314,7 +317,7 @@ typedef struct {
     uint8_t  lam_fuel;         /* 1 = lam_map geht in die Menge ein (ve dann reine Fuellung) */
     /* Momentenschaetzung und Momentenreduzierung */
     uint8_t  tq_on, tq_req;    /* tq_req: TQ_OFF, TQ_PCT (Reduzierung %), TQ_NM (Obergrenze Nm) */
-    uint8_t  tq_cut;           /* 1 = reicht die Zuendung nicht, Funken auslassen */
+    uint8_t  tq_cut;           /* reicht die Zuendung nicht: 1 = Funken auslassen, 2 = Einspritzung ausblenden (nur sequentiell) */
     uint16_t tq_max_nm, tq_ret_max, tq_max_ms, tq_rpm_min;
     curve_t  tq_eff;                             /* Zuendruecknahme 0,1 Grad -> Restmoment % */
     map_t    tq_map;                             /* Moment in % von tq_max_nm bei Grundzuendwinkel */
@@ -491,9 +494,13 @@ typedef struct {
     /* Gang 7 und 8 (ab Version 30, am Ende angehaengt, damit aeltere Dateien passen); Bedeutung wie gear_rpm, boost_gear, rev_gang */
     uint16_t gear_rpm78[2];
     uint8_t  boost_gear78[2], rev_gang78[2];
+    /* ab Version 31: spaetester Zuendwinkel beim Momenteneingriff ueber Drehzahl und Last, (Grad + 16) * 4 wie tq_mbt */
+    uint8_t  tq_adv_on;
+    kf_t     tq_adv_kf;
 } cfg_t;
 
 #define GAENGE 8
+#define CAN_NSPEZ (CH_SPEZ_END - CH_TQAIR)
 static inline unsigned gang_rpm(const cfg_t *g, int i)  { return i < 6 ? g->gear_rpm[i] : g->gear_rpm78[i - 6]; }   /* i = Gang - 1 */
 static inline unsigned gang_boost(const cfg_t *g, int n) { return n < 7 ? g->boost_gear[n] : g->boost_gear78[n - 7]; }   /* n = Gang, 0 = unbekannt */
 static inline unsigned gang_rev(const cfg_t *g, int n)   { return n < 7 ? g->rev_gang[n] : g->rev_gang78[n - 7]; }
@@ -546,7 +553,7 @@ typedef struct { uint16_t map_kpa, vbat_mv; int16_t clt_c, iat_c; uint8_t tps_pc
                  uint8_t hfm_fail; uint16_t maf_mg, load_pct;
                  uint16_t sw; uint8_t vss_ok, map_fail; uint16_t vss;
                  uint8_t gear_can, eth_ok, eth, whl_ok, egt_ok; int16_t egt; uint16_t whl[4];
-                 uint8_t tq_ok; int16_t tq_val; uint8_t tq_up_ok; int16_t tq_up_val; } sensors_t;   /* HFM: je Zylinder; Fuellung */
+                 uint8_t tq_ok; int16_t tq_val; uint8_t tq_up_ok; int16_t tq_up_val; uint8_t tq_air_ok; int16_t tq_air_val; } sensors_t;   /* HFM: je Zylinder; Fuellung */
 static inline uint16_t ec_load(const cfg_t *g, const sensors_t *s)
 { return g->load_mode == LM_ALPHAN ? s->tps_pct : g->load_mode == LM_HFM ? s->load_pct : s->map_kpa; }
 
@@ -593,6 +600,8 @@ typedef struct {
     uint16_t cam_count;
     uint16_t win_early, win_late;   /* Nockenfenster, um den Verstellbereich erweitert */
     uint16_t scut;             /* Anteil ausfallender Funken, 0..256 */
+    uint8_t  fcut;             /* 1: der Anteil scut gilt der Einspritzung statt dem Funken (Momenteneingriff) */
+    uint16_t fsum;             /* gleichmaessige Verteilung der ausgeblendeten Einspritzungen */
     uint16_t lfsr;             /* Zufallsfolge, damit nicht immer derselbe Zylinder ausfaellt */
     uint16_t cuts;             /* ausgelassene Funken (Anzeige) */
     uint8_t  lim, hard;        /* LIM_...: eingreifend / mit Hysterese an der Grenze */

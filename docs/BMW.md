@@ -45,9 +45,23 @@ Vorlage für das E46-Kombi (0x316, 0x329, 0x545). Kennungen und Skalierung stamm
 | `6hp-bn2000` | ZF 6HP, BN2000 | Reduzierung und Zwischengas |
 | `dsg-dq250-pq35` | VW DSG DQ250 (PQ35/PQ46) | Zwischengas über Zieldrehzahl |
 | `dkg` | BMW DKG | nur Anzeige |
-| `8hp` | ZF 8HP (F-Serie), nur Gerüst mit Gangerkennung 1. bis 8. Gang | keiner |
+| `8hp` | ZF 8HP (F-Serie), unerprobt, siehe unten | Zündung nach Kennfeld, Rest Einspritzung oder Luftpfad; Zwischengas |
 
 - Zwischengas geht nur mit E-Gas.
 - `6hp-bn2000` bildet zusätzlich Botschaften nach, die das Getriebe sonst von CAS, DSC und DME bekommt.
 - Getestet nur gegen eine CAN-Nachbildung, **an keinem Getriebesteuergerät**.
 - **SMG II im E46 M3 wird nicht unterstützt.** Es nutzt einen eigenen, nur teilweise bekannten Bus.
+
+## ZF 8HP: Momenteneingriff
+
+Nach den Mitschnitten und der Beschreibung in [damienmaguire/8HP-TCU](https://github.com/damienmaguire/8HP-TCU) (F11 mit 8HP, CAN-Botschaften auf PT-CAN2). Nur in der Simulation geprüft.
+
+| Botschaft | Inhalt |
+|---|---|
+| `0x0B0` (10 ms) | Momentenanforderung: langsamer Wert (Luft), schneller Wert (Zündung), Art des Eingriffs |
+| `0x1AF` (20 ms) | Turbinen- und Abtriebsdrehzahl, daraus der Gang |
+| `0x3FD` (100 ms) | Anzeige P, R, N, D; ein Gang wird nur in D erkannt |
+
+- Hochschalten: Zuerst geht die Zündung zurück, höchstens um „Rücknahme max“ und nie später als das Kennfeld „Spätester Zündwinkel beim Eingriff“. Den Rest übernimmt die Einspritzausblendung (nur sequentiell, sonst fallen Funken aus). Mit „Momentengeführte Laststeuerung“ (`mf_on`) schließt zusätzlich die Drosselklappe nach dem langsamen Wert.
+- Runterschalten: Zwischengas, begrenzt durch „Höchstes Moment beim Zwischengas“. Braucht E-Gas.
+- Offen: Eine echte Momentenanforderung wurde noch nicht mitgeschnitten, die Botschaft `0x0B0` ist dem Getriebe nur „wahrscheinlich“ zugeordnet. Die Einheit der Abtriebsdrehzahl ist nicht bestätigt. Dem Getriebe fehlen weitere Botschaften (unter anderem die Antwort der Wegfahrsperre), ohne die es vermutlich keinen Gang einlegt.

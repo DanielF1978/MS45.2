@@ -175,7 +175,7 @@ IN_FLASH static void limiters(engine_t *e, const sensors_t *s, uint8_t gas)
     const cfg_t *g = e->cfg;
     int up = s->sw & ~e->sw_old;               /* gerade betaetigt */
     e->sw_old = s->sw;
-    e->limit = 0; e->scut = 0; e->lim = 0;
+    e->limit = 0; e->scut = 0; e->fcut = 0; e->lim = 0;
 
     uint16_t voll = e->map2 && g->map2_rev ? g->map2_rev : g->rev_limit;
     if (e->rev_kap && voll > e->rev_kap) voll = e->rev_kap;
@@ -325,7 +325,7 @@ IN_FLASH static void tq_nach(engine_t *e, const sensors_t *s, uint16_t load, int
 
 /* Momentenreduzierung: erst Zuendung zurueck (ueber tq_eff), den Rest auf Wunsch ueber Funken.
  * Rueckgabe: Ruecknahme 0,1 Grad. base = Moment in % ohne Eingriff. */
-IN_FLASH static int torque_req(engine_t *e, const sensors_t *s, int base, int cranking)
+IN_FLASH static int torque_req(engine_t *e, const sensors_t *s, int base, int cranking, uint16_t load, int32_t adv)
 {
     const cfg_t *g = e->cfg;
     int want = 100;
@@ -345,13 +345,19 @@ IN_FLASH static int torque_req(engine_t *e, const sensors_t *s, int base, int cr
     if (g->tq_on == 2) want += (100 - want) * e->tq_lf / 100;
     if (e0 < 1) e0 = 1;
     int ret = 0, eff = curve_get(&g->tq_eff, d0) * 100 / e0;
-    while (eff > want && ret < g->tq_ret_max) {
-        ret += 10; if (ret > g->tq_ret_max) ret = g->tq_ret_max;
+    int max = g->tq_ret_max;
+    if (g->tq_adv_on) {                                  /* Kennfeld: spaeter als dieser Winkel geht nichts */
+        int frei = adv - ((int)kf_get(&g->tq_adv_kf, e->rpm, load) * 5 / 2 - 160);
+        if (frei < max) max = frei < 0 ? 0 : frei;
+    }
+    while (eff > want && ret < max) {
+        ret += 10; if (ret > max) ret = max;
         eff = curve_get(&g->tq_eff, d0 + ret) * 100 / e0;
     }
     if (eff > want && g->tq_cut) {
         unsigned a = (eff - want) * 256 / eff;
-        if (a > e->scut) e->scut = a;
+        /* Einspritzausblendung nur sequentiell: sonst bekaeme ein Arbeitsgang die halbe Menge */
+        if (a > e->scut) { e->scut = a; e->fcut = g->tq_cut == 2 && e->seq; }
     }
     e->lim |= LIM_TQ;
     return ret;
@@ -539,7 +545,7 @@ static void schedule(engine_t *e, uint32_t now, int32_t ang, int step)
             int32_t d = (lage + zuend + e->retard[c] - e->zw[c]) % span;          /* bis zum Funken */
             uint32_t tgt = angle + d;
             int due = d < dang + step && tgt - k->target > 1800;
-            if (due && e->scut) {                    /* Zuendschnitt: vor Ladebeginn entscheiden */
+            if (due && e->scut && !e->fcut) {         /* Zuendschnitt: vor Ladebeginn entscheiden */
                 e->lfsr = (e->lfsr >> 1) ^ (-(e->lfsr & 1) & 0xB400);
                 if ((e->lfsr & 255) < e->scut) { k->target = tgt; e->cuts++; due = 0; }
             }
@@ -581,6 +587,10 @@ static void schedule(engine_t *e, uint32_t now, int32_t ang, int step)
         if (di >= step) continue;
         uint32_t tgt = angle + di;
         if (tgt - j->target > 1800) {
+            if (is && e->fcut && e->scut) {          /* Momenteneingriff: diese Einspritzung auslassen */
+                e->fsum += e->scut;
+                if (e->fsum >= 256) { e->fsum -= 256; e->cuts++; j->target = tgt; continue; }
+            }
             int32_t open_us = (int32_t)pw - e->dead_us;                 /* nur die Menge korrigieren */
             if (is && open_us > 0) open_us *= 2;
             uint32_t us = (is && open_us > 0 ? e->dead_us + open_us : pw)
@@ -783,7 +793,7 @@ KLEIN void ec_1ms(engine_t *e, const sensors_t *s, uint32_t now)
     int tq_base = moment ? tq_vor(e, s, load, adv, cranking, &tm) : 0;
     ec_pause(e);
     e->blip = g->tq_up_on ? tq_up(e, s, cranking) : cranking ? 0 : e->rm_dk;
-    e->tq_ret = g->tq_req && !(g->tq_up_on && e->blip) ? torque_req(e, s, tq_base, cranking) : 0;
+    e->tq_ret = g->tq_req && !(g->tq_up_on && e->blip) ? torque_req(e, s, tq_base, cranking, load, adv) : 0;
     if (e->tq_ret) { adv -= e->tq_ret; if (adv < -150) adv = -150; }
     if (!cranking && e->gp_adv && !e->limit && !e->ocut && !e->prot) { adv += e->gp_adv; if (adv < -150) adv = -150; }
     if (!cranking && !g->fix_on && (e->sf_adv || e->gst)) { adv += e->sf_adv - e->gst; if (adv < -200) adv = -200; }

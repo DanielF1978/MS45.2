@@ -24,7 +24,7 @@ static const struct { uint16_t off, len; } writable[] = {
     R(inj_flow, lam_fuel), R(tq_on, tq_map), F(nk_ctl), R(nk_pre_s, nk_target_mv), R(tq_up_on, tq_up_tps), R(tq_eta, tq_lam),
     R(gpo, tacho_ppr),
     F(sw_neu), R(tev_max, tev_kf), R(sl_last, kh_clt_max), R(ac_gas, ac_rpm_max), F(eb_ein), R(kk_inv, ll_lern),
-    R(gra_on, kat_mv), R(diag, wd_clt), R(mil_maske, zyl_zw), R(last2_mix, ve2), R(lam_v0, lam_v5), F(fq_ppkm), R(vvt_mehr, led_n), R(sm_on, rm_reserve), F(tq_up_nm), R(knk_kf, ron_tank_ds), R(gear_rpm78, rev_gang78),
+    R(gra_on, kat_mv), R(diag, wd_clt), R(mil_maske, zyl_zw), R(last2_mix, ve2), R(lam_v0, lam_v5), F(fq_ppkm), R(vvt_mehr, led_n), R(sm_on, rm_reserve), F(tq_up_nm), R(knk_kf, ron_tank_ds), R(gear_rpm78, rev_gang78), F(tq_adv_on), F(tq_adv_kf),
 };
 
 static int may_write(unsigned off, unsigned n)
@@ -74,7 +74,7 @@ static const grenze_t grenzen[] = {
     E(rev_window, 0, 2000), E(lc_window, 0, 2000), E(fs_window, 0, 2000), E(pit_window, 0, 2000), E(fs_drop, 0, 3000),
     E(lean_on, 0, 1), E(oilp_src, 0, PS_CAN), E(oilt_src, 0, PS_CAN), E(oilp_act, 0, 2), E(baro_on, 0, 1),
     E(warn_out, 0, OUT_N - 1), E(tacho_out, 0, OUT_X4_17), E(tacho_ppr, 0, 6),
-    E(sys_fix, 0, 1), E(lam_fuel, 0, 1), E(tq_on, 0, 2), E(tq_req, 0, TQ_NM), E(tq_cut, 0, 1), E(nk_ctl, 0, 1),
+    E(sys_fix, 0, 1), E(lam_fuel, 0, 1), E(tq_on, 0, 2), E(tq_req, 0, TQ_NM), E(tq_cut, 0, 2), E(tq_adv_on, 0, 1), E(nk_ctl, 0, 1),
     E(tq_max_nm, 0, 2000), E(tq_ret_max, 0, 400), E(tq_max_ms, 0, 5000), E(tq_up_on, 0, 2), E(tq_up_pedal, 0, 100),
     E(tq_up_max_ms, 0, 1500), Y(tq_up_tps, 0, 40), E(nk_limit, 0, 60), E(nk_heat_mv, 0, 12000), E(nk_target_mv, 0, 900),
     Y(iat_adv, -300, 0), E(gear_tol, 0, 20), E(map2_boost, 0, 150), E(ff_boost, 0, 150), W(boost_gear, boost_gear[0], 0, 150),
@@ -176,7 +176,7 @@ static int plausible(const cfg_t *g, const tausch_t *t)
     pause(t);
     for (int i = 0; i < CAN_NSIG; i++) {
         const cans_t *s = &g->cans[i];
-        if (s->frame >= CAN_NFRAME || s->fmt > CF_LO7 || s->pos > (s->fmt == CF_BIT ? 63 : 7)) return 0;
+        if (s->frame >= CAN_NFRAME || s->fmt > CF_R12H || s->pos > (s->fmt == CF_BIT ? 63 : 7)) return 0;
         if ((i & 7) == 7) pause(t);
     }
     for (int k = 0; k < 9; k++) {

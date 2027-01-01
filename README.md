@@ -146,7 +146,7 @@ MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfan
 - Vorlage für das E46-Kombi, Drehzahl- und Öltemperaturleuchten des M3-Kombis ¹
 - Momenteneingriff: GM 5L40E, ZF 5HP, ZF 6HP, BMW SSG
 - Zwischengas auf Anforderung des Getriebes: SSG, 5HP mit SMG-Simulation, 6HP (BN2000), VW DSG DQ250 (PQ35/PQ46)
-- DKG bisher nur Anzeige, 8HP nur als Grundgerüst ohne Eingriff
+- DKG bisher nur Anzeige, 8HP mit Momenteneingriff, aber unerprobt und noch ohne alle Botschaften für das Getriebe
 
 </details>
 

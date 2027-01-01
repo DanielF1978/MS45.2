@@ -403,9 +403,11 @@ mon_tol|Zulässige Überschreitung.
 mon_ds|So lange darf die Überschreitung dauern.
 tq_on|Schätzt das Motormoment, für Getriebe, Momentenanforderung und Anzeige.
 tq_req|Wie ein Getriebe weniger Moment anfordert.
-tq_cut|Reicht spätere Zündung nicht, werden Funken ausgelassen.
+tq_cut|Was passiert, wenn spätere Zündung nicht reicht. Einspritzung ausblenden geht nur sequentiell, sonst fallen Funken aus.
 tq_max_nm|Moment, das 100 % entspricht.
 tq_ret_max|Größte Zündrücknahme bei einer Anforderung.
+tq_adv_on|Begrenzt die Zündrücknahme zusätzlich je Drehzahl und Last.
+tq_adv_kf|Später als dieser Winkel wird beim Momenteneingriff nicht gezündet.
 tq_max_ms|Längste Dauer einer Anforderung.
 tq_rpm_min|Anforderungen gelten erst ab dieser Drehzahl.
 mf_on|Das Pedal fordert ein Moment statt einer Klappenstellung. Braucht E-Gas und Momentenschätzung.

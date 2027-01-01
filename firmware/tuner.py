@@ -153,10 +153,10 @@ def weights(axis, v):
     return ((len(axis) - 1, 1.0),)
 
 
-LAENGEN = {6928: 20, 6968: 21, 7164: 22, 7184: 23, 7188: 24, 7212: 25, 7216: 26, 7384: 27, 7692: 29, cal.SIZE: 30}          # .bin-Dateien haben keine Versionsangabe, nur ihre Laenge
+LAENGEN = {6928: 20, 6968: 21, 7164: 22, 7184: 23, 7188: 24, 7212: 25, 7216: 26, 7384: 27, 7692: 29, 7700: 30, cal.SIZE: 31}          # .bin-Dateien haben keine Versionsangabe, nur ihre Laenge
 # Seit Version 26 kommen Felder nur am Ende dazu. Aeltere Dateien passen deshalb: {Dateiversion: (Laenge, erstes fehlendes Feld)}.
 # Die neuen Felder bekommen Werte, mit denen sich nichts aendert (ergaenze).
-VORGAENGER = {25: (7212, 'tq_up_nm'), 26: (7216, 'knk_kf'), 27: (7384, 'knk_gp'), 28: (7692, 'gear_rpm78'), 29: (7692, 'gear_rpm78')}
+VORGAENGER = {25: (7212, 'tq_up_nm'), 26: (7216, 'knk_kf'), 27: (7384, 'knk_gp'), 28: (7692, 'gear_rpm78'), 29: (7692, 'gear_rpm78'), 30: (7700, 'tq_adv_on')}
 
 
 GLEICH = ()             # Versionen mit genau denselben Feldern wie heute
@@ -166,10 +166,12 @@ def ergaenze(b, erstes):
     """Speicherbild (big-endian) einer aelteren Version ab dem Feld erstes mit neutralen Werten auffuellen."""
     o = getattr(cal.Cfg, erstes).offset
     c = sim.Cfg.from_buffer_copy(kodiere(cal.Cfg, dekodiere(cal.Cfg, b[:o] + bytes(cal.SIZE - o), 'big'), 'little'))
-    if erstes != 'gear_rpm78':
+    if erstes in ('tq_up_nm', 'knk_kf', 'knk_gp'):
         (sim.serie_vorgabe if erstes == 'knk_gp' else sim.klopf_vorgabe)(c)
-    sim.gang_vorgabe(c)
-    c.rm_gaenge = {31: 127, 30: 126}.get(c.rm_gaenge, c.rm_gaenge)     # 'alle' gilt jetzt bis 8 -> 7
+    if erstes != 'tq_adv_on':
+        sim.gang_vorgabe(c)
+        c.rm_gaenge = {31: 127, 30: 126}.get(c.rm_gaenge, c.rm_gaenge)     # 'alle' gilt jetzt bis 8 -> 7
+    sim.tq_vorgabe(c)
     return kodiere(cal.Cfg, dekodiere(cal.Cfg, bytes(c), 'little'), 'big')
 MOTOR = {2494: 'M54B25', 2979: 'M54B30'}
 
@@ -268,7 +270,7 @@ GETRIEBE = {
     'gs20': ('GM 5L40E, Steuerung GS20', 'Nur Momentenrücknahme. Zwischengas kann das Getriebe über diese Botschaft nicht anfordern.'),
     'ssg': ('BMW SMG im E46, nicht M3', 'Momentenrücknahme und Zwischengas.'),
     'dkg': ('BMW DKG (Doppelkupplung)', 'Nur Anzeige. Wie das Getriebe Moment anfordert, ist noch nicht belegt.'),
-    '8hp': ('ZF 8HP, F-Serie', 'Nur ein unvollständiges Gerüst ohne Momentenanforderung, mit Gangerkennung 1. bis 8. Gang. Das Getriebe braucht weitere Botschaften.'),
+    '8hp': ('ZF 8HP, F-Serie', 'Unerprobt. Momentenanforderung beim Schalten (0x0B0) und Gang aus den Drehzahlen (0x1AF). Dem Getriebe fehlen noch weitere Botschaften, damit fährt es noch nicht.'),
 }
 
 

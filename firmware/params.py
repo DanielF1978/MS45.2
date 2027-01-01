@@ -456,11 +456,13 @@ mon_ds|3|Verzögerung|s|0.1
 @Moment|torque|Momentenschätzung
 tq_on|3|Momentenschätzung|||o=aus,Kennfeld,Modell aus Luftmasse
 tq_req|3|Momentenanforderung|||o=aus,Prozent,Nm
-tq_cut|3|Funken auslassen wenn nötig|||o=nein,ja
+tq_cut|3|Wenn Zündung nicht reicht|||o=nichts,Funken auslassen,Einspritzung ausblenden
 tq_max_nm|3|Bezugsmoment|Nm
 tq_map|3|Moment bei Grundzündwinkel|%
 tq_eff|3|Restmoment über Zündrücknahme|%|1|x=° zurück:0.1
 tq_ret_max|3|Rücknahme max|°|0.1
+tq_adv_on|3|Spätester Winkel aus Kennfeld|||o=aus,ein
+tq_adv_kf|3|Spätester Zündwinkel beim Eingriff|° v.OT|0.25|off=-16
 tq_max_ms|3|Längstens|s|0.001
 tq_rpm_min|3|Aktiv ab|1/min
 tq_eta|3|Indizierter Wirkungsgrad|%|0.2

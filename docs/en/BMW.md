@@ -40,6 +40,20 @@ Generic displacement-based model, not matched to an engine. E46 cluster template
 | 6hp-bn2000 | ZF 6HP BN2000 | Reduction and rev-match |
 | dsg-dq250-pq35 | VW DSG DQ250 PQ35/PQ46 | Target rpm rev-match |
 | dkg | BMW DKG | Display only |
-| 8hp | ZF 8HP F-series, basic framework with gear detection for 1st to 8th gear | None |
+| 8hp | ZF 8HP F-series, untested, see below | Ignition per map, remainder by injection cut or air path; throttle blip |
 
 Rev-match requires electronic throttle. BN2000 also emulates messages normally sent by CAS, DSC and DME. Only simulated CAN tests; no transmission controller tested. E46 M3 SMG II is not supported.
+
+## ZF 8HP: torque intervention
+
+Based on the logs and notes in [damienmaguire/8HP-TCU](https://github.com/damienmaguire/8HP-TCU) (F11 with 8HP, messages on PT-CAN2). Checked in simulation only.
+
+| Message | Content |
+|---|---|
+| `0x0B0` (10 ms) | Torque request: slow value (air), fast value (ignition), type of intervention |
+| `0x1AF` (20 ms) | Turbine and output speed, used to derive the gear |
+| `0x3FD` (100 ms) | P, R, N, D display; a gear is only derived in D |
+
+- Upshift: ignition is retarded first, at most by "Max retard" and never later than the map "Latest ignition angle during intervention". Injection cut covers the remainder (sequential only, otherwise sparks are skipped). With torque-based load control (`mf_on`) the throttle also closes according to the slow value.
+- Downshift: throttle blip, limited by the blip torque limit. Needs electronic throttle.
+- Open: no real torque request has been logged yet, and `0x0B0` is only "likely" sent by the transmission. The unit of the output speed is unconfirmed. The transmission needs further messages (including the immobiliser response) and will probably not engage a gear without them.

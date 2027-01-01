@@ -41,6 +41,21 @@ for p in (20,40,60,30):
     pedal(cfg,p); fuell(cfg,6000); r.append((p,s('mf_soll'),s('tq_pct'),L.sim_th_pos()))
 check('Pedal = Momentenwunsch, Klappe stellt sich danach ein',all(abs(m-i)<=3 for _,m,i,_ in r) and not L.sim_etc(0),' '.join('%d%%: %d/%d (Klappe %.0f)'%x for x in r))
 pedal(cfg,0); fuell(cfg,1500); check('  Pedal weg: Klappe zu',L.sim_th_pos()<3,'%.1f'%L.sim_th_pos())
+# 8HP: langsamer Wert aus 0x0B0 (nur Luft) schliesst die Klappe, ohne die Zuendung zurueckzunehmen
+def hp(c): mf(c); c.can_on[0]=1; candef.getriebe(c,'8hp',0); c.tq_max_nm=300
+def b0(i,luft):
+    l=0xFFF if luft is None else int((luft+1023.5)*2)
+    d=bytearray([0,(i%15)|(l&15)<<4,l>>4,0xFF,0x0F,0x80,0 if luft is None else 2,0]); x=0
+    for b in d[1:]:
+        x^=b
+        for _ in range(8): x=((x<<1)^0x1D)&255 if x&128 else (x<<1)&255
+    d[0]=x^0x65; return bytes(d)
+L.sim_can_rx.argtypes=[C.c_int,C.c_uint32,C.c_int,C.c_int,C.c_char_p,C.c_double]
+def hp_fahr(cfg,ms,luft):
+    for i in range(int(ms//20)): L.sim_can_rx(0,0x0B0,0,8,b0(i,luft),2.0); setze(cfg,mapk=min(100,20+1.0*L.sim_th_pos())); go(20)
+bus_aus(); cfg=start(((0,2500),),hp,mapk=30); pedal(cfg,60); hp_fahr(cfg,6000,None); a=(s('mf_soll'),L.sim_th_pos())
+hp_fahr(cfg,3000,90); b=(s('mf_soll'),L.sim_th_pos()); hp_fahr(cfg,6000,None); c=(s('mf_soll'),L.sim_th_pos())
+check('8HP Luftpfad: Wunsch 90 Nm von 300 begrenzt auf 30 %, Klappe schliesst und oeffnet wieder',abs(a[0]-60)<=3 and abs(b[0]-30)<=2 and b[1]<a[1]-10 and abs(c[0]-a[0])<=2,'Soll %d/%d/%d %%, Klappe %.0f/%.0f/%.0f'%(a[0],b[0],c[0],a[1],b[1],c[1]))
 # Ueberwachung
 def mo(c): eg(c); c.gra_on=0; c.mon_on=1; c.mon_tol=15; c.mon_ds=3
 bus_aus(); cfg=start(((0,2500),),mo); 
