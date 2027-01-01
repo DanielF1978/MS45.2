@@ -40,6 +40,6 @@ Generic displacement-based model, not matched to an engine. E46 cluster template
 | 6hp-bn2000 | ZF 6HP BN2000 | Reduction and rev-match |
 | dsg-dq250-pq35 | VW DSG DQ250 PQ35/PQ46 | Target rpm rev-match |
 | dkg | BMW DKG | Display only |
-| 8hp | ZF 8HP F-series | None |
+| 8hp | ZF 8HP F-series, basic framework with gear detection for 1st to 8th gear | None |
 
 Rev-match requires electronic throttle. BN2000 also emulates messages normally sent by CAS, DSC and DME. Only simulated CAN tests; no transmission controller tested. E46 M3 SMG II is not supported.

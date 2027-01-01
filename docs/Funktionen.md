@@ -17,7 +17,7 @@ Alles nur im Modell oder Emulator geprüft. Die meisten Zusatzfunktionen sind ab
 - Schubabschaltung mit Verzögerung und Anfettung danach
 - Ladezeit und Düsentotzeit über Batteriespannung
 - Menge und Zündwinkel je Zylinder trimmbar, Mehrfachzündung bei niedriger Drehzahl
-- Drehzahlgrenze über Kraftstoff, Zündung oder beides, hart oder weich, bei kaltem Motor und je Gang
+- Drehzahlgrenze über Kraftstoff, Zündung oder beides, hart oder weich, bei kaltem Motor und je Gang (1. bis 8.)
 - Fester Zündwinkel zum Abblitzen
 
 </details>
@@ -79,7 +79,7 @@ Alles nur im Modell oder Emulator geprüft. Die meisten Zusatzfunktionen sind ab
 - Traktionskontrolle über vier Raddrehzahlen vom CAN
 - Anti-Lag mit Zeit- und Temperaturgrenzen
 - Umschaltung auf zweites Zündkennfeld mit eigener Drehzahlgrenze und eigenem Ladedruck
-- Ladedruckregelung mit Vorsteuerung, Sollwert je Gang und Überdruckabschaltung
+- Ladedruckregelung mit Vorsteuerung, Sollwert je Gang (1. bis 8.) und Überdruckabschaltung
 - Flex Fuel: Menge, Zündung, Start, Warmlauf und Ladedruck nach Ethanolanteil
 - Gangerkennung und Schaltlampe
 

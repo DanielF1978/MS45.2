@@ -1,6 +1,6 @@
 """Aus der Firmware erzeugt (werkzeug/gen_grenzen.py), nicht von Hand aendern.
 GRENZEN: Rohwerte. START: gilt erst nach einem Neustart, nur mit der ganzen Konfiguration zu aendern."""
-VERSION = 29
+VERSION = 30
 GRENZEN = {
  'tooth0_btdc': [0, 3599],
  'load_mode': [0, 2],
@@ -193,7 +193,7 @@ GRENZEN = {
  'rm_nmax': [1500, 8000],
  'rm_on': [0, 3],
  'rm_trig': [1, 3],
- 'rm_gaenge': [0, 31],
+ 'rm_gaenge': [0, 127],
  'rm_zu': [5, 100],
  'rm_tipp': [50, 250],
  'rm_t_tipp': [5, 100],

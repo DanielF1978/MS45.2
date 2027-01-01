@@ -152,7 +152,9 @@ def _f8hp(tq_max):
                                                _c(5, 0xFF), _c(6, 0xFF), _c(7, 0xFF))),
             (0x3F9, 'tx', 1000, 8, kopf(0x37) + (_c(1, 0x10), _c(2, 0x80), (2, 'u8', 'run', 2, 1, 0), _c(3, 0x26),
                                                  (4, 'u8', 'clt', 1, 1, 48), (5, 'u8', 'clt', 1, 1, 48),
-                                                 _c(6, 0x01), _c(7, 0x47))))
+                                                 _c(6, 0x01), _c(7, 0x47))),
+            # Gang: Rohwert 5..12 = 1. bis 8. Gang (11/12 nach github.com/MagicOnioNn/ms45.1-4570LN00S-8hp-patch)
+            (0x0BA, 'rx', 100, 8, ((0, 'lo4', 'gear', 1, 1, -4),)))
 
 def _dsg_pq35(tq_max):
     """DQ250 im PQ35/PQ46-CAN: Motorbotschaften und Getriebe 1/2 (Zwischengas als Zieldrehzahl). Aufbau nach opendbc vw_pq.dbc und

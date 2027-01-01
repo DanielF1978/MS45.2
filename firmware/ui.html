@@ -326,7 +326,7 @@ function model(p){ // Anzeigeraster -> Pfade
       path:(i,j)=>{const d=down.n-1-i;return sw?[p.name,'v',j,d]:[p.name,'v',d,j]},zelle:(r,l)=>sw?[nr-1-r,l]:[nl-1-l,r],c:cv(p),two:true}}
   if(p.kind==='curve')return {rows:1,cols:V[p.name].x.length,right:{c:xc(p),label:achsName(p)},colPath:j=>[p.name,'x',j],path:(i,j)=>[p.name,'y',j],c:cv(p)};
   if(p.kind==='curve1'){const n=V[p.name].length,cols=16;return {rows:Math.ceil(n/cols),cols,rowHead:i=>i*cols,colHead:j=>'+'+j,path:(i,j)=>[p.name,i*cols+j],c:cv(p)}}
-  return {rows:1,cols:V[p.name].length,colHead:j=>p.name.startsWith('boost_gear')||p.name==='rev_gang'?(j?L('Gang {0}',j):'?'):String(j+1),path:(i,j)=>[p.name,j],c:cv(p)}}
+  return {rows:1,cols:V[p.name].length,colHead:j=>p.name.endsWith('78')?(p.name==='gear_rpm78'?String(j+7):L('Gang {0}',j+7)):p.name==='boost_gear'||p.name==='rev_gang'?(j?L('Gang {0}',j):'?'):String(j+1),path:(i,j)=>[p.name,j],c:cv(p)}}
 
 function gridTable(w,p){
   const m=model(p),all=[];for(let i=0;i<m.rows;i++)for(let j=0;j<m.cols;j++)all.push(rd(m.path(i,j)));
@@ -483,7 +483,7 @@ function work(){
 const linkFeld=(n,f)=>{const q=BY[n],v=q.kind==='scalar'?(q.enum?(q.enum[V[n]]==='-'||q.enum[V[n]]==='none'?'–':q.enum[V[n]]??V[n]):L('{0} {1}',cv(q).show(V[n]),q.unit)):'';return E('span',{},E('a',{onclick:()=>{if(f)f();openItem(n)}},q.label),v?': '+U(v):'')};
 function help(name){const h=$('help'),p=BY[name];h.textContent='';if(!p)return;
   const k=her(p),r=ref(),alt=k==='neu'?r.values[name]:null;
-  h.append(E('h2',{},p.label),E('p',{},p.help||''));if(name.startsWith('rm_')&&BY.rm_on)h.append(rmNote());if(name==='gear_rpm'||name==='gear_tol')h.append(E('p',{},E('a',{onclick:()=>gangDlg()},'Übersetzung je Gang messen')));
+  h.append(E('h2',{},p.label),E('p',{},p.help||''));if(name.startsWith('rm_')&&BY.rm_on)h.append(rmNote());if(name==='gear_rpm'||name==='gear_rpm78'||name==='gear_tol')h.append(E('p',{},E('a',{onclick:()=>gangDlg()},'Übersetzung je Gang messen')));
   if(V.zyl_paar&&['ncyl','cyl_tdc','ch_inj','ch_ign','knk_sensor','knk_zyl','zyl_ti','zyl_zw','lam_bank2'].includes(name))h.append(E('p',{},E('b',{},'8 und 12 Zylinder: '),'Hier zählen die Ausgänge, an jedem hängen zwei Zylinder.'));
   if(p.lim&&!p.enum&&p.kind!=='text')h.append(E('p',{},U('Erlaubt:')+limText(p).slice(L('erlaubt {0}','').length-1)));
   h.append(E('div',{class:'leg'},E('span',{class:'h h-'+k}),E('span',{},U(HER[k])+(k==='code'&&V.disp_ccm===2979?U('. Rechenweg am M54B25 geprüft, Zahlen aus dem M54B30'):'')+(k!=='neu'&&p.wie?L(' ({0})',p.wie):''))));
@@ -656,7 +656,7 @@ function merkDlg(){zu();const i=E('input',{placeholder:'z. B. VW 2.0 16V ABF',ma
   dlg('Motor merken',[E('p',{},'Speichert die Konfiguration, wie sie jetzt im Steuergerät steht, unter einem Namen. Du findest sie danach im Assistenten als Vorlage und unter „Motor laden“.'),E('label',{},'Name',i),f,pendN()?B('','Vorgemerkte Startwerte werden mit gespeichert.'):null],
     [['Abbrechen'],['Merken',async()=>{await reload();const e=await merken(i.value,{format:'ms45x-tune',version:INFO.version,demo:INFO.demo,values:V});if(e.fehler){f.textContent='';f.append(B('err',e.fehler));return}zu();msg(L('Gemerkt als „{0}“ in {1}',e.name,e.ordner))},1]]);i.focus()}
 /* Uebersetzung je Gang waehrend der Fahrt messen: Drehzahl durch Geschwindigkeit, 3 s lang, nur wenn beides ruhig ist */
-function gangDlg(){zu();const w=V.gear_rpm.map(x=>x/10),neu=[],auto=E('p',{class:'dim'}),jetzt=E('p',{}),zeilen=E('div',{class:'chk gaenge'}),f=E('div');let lauf=0,ab=0,letzt=null,grund='',gt=0;const kup=x=>x.rm_st!==undefined&&x.rm_st>>6&1;
+function gangDlg(){zu();const w=gaenge(V).map(x=>x/10),neu=[],auto=E('p',{class:'dim'}),jetzt=E('p',{}),zeilen=E('div',{class:'chk gaenge'}),f=E('div');let lauf=0,ab=0,letzt=null,grund='',gt=0;const kup=x=>x.rm_st!==undefined&&x.rm_st>>6&1;
   const mal=()=>{zeilen.textContent='';w.forEach((x,i)=>{const e=E('input',{value:x?nz(x,1):'',placeholder:'–','data-gang':i+1});e.onchange=()=>{const y=e.value.trim()?parse(e.value):0;if(y===null||y<0||y>400){e.value=w[i]?nz(w[i],1):'';return}w[i]=y;neu[i]=1;mal()};
       zeilen.append(E('div',{class:'it'},E('span',{},L('Gang {0}',(i+1))),e,E('span',{class:'dim'},'1/min je km/h'),E('button',{class:lauf===i+1?'prim':'','data-mess':i+1,onclick:()=>{lauf=lauf===i+1?0:i+1;gt=0;ab=performance.now()/1000;letzt=null;mal()}},lauf===i+1?'Abbrechen':'Messen'),E('span',{class:'st'},letzt&&letzt[0]===i+1?letzt[1]:neu[i]?'geändert':'')))})};
   const d=dlg('Übersetzung je Gang messen',[E('p',{},'Fahr mit warmem Motor im gewählten Gang gleichmäßig mit mindestens 40 km/h, Kupplung ganz losgelassen, ohne starkes Gasgeben oder Bremsen. Der Tuner teilt drei Sekunden lang die Drehzahl durch die Geschwindigkeit.'),
@@ -664,7 +664,7 @@ function gangDlg(){zu();const w=V.gear_rpm.map(x=>x/10),neu=[],auto=E('p',{class
     [['Abbrechen'],['Übernehmen',async()=>{const g=w.filter(x=>x),l=w.findIndex(x=>!x);f.textContent='';
       if(l>=0&&w.slice(l).some(x=>x)){f.append(B('err',L('Vor Gang {0} fehlt noch ein Wert.',(w.findLastIndex(x=>x)+1))));return}
       if(g.some((x,i)=>i&&x>=g[i-1])){f.append(B('err','Die Werte müssen von Gang zu Gang kleiner werden. Bei einer Messung war ein anderer Gang eingelegt.'));return}
-      const s=w.map((x,i)=>({p:['gear_rpm',i],v:Math.round(x*10)})).filter(x=>x.v!==V.gear_rpm[x.p[1]]);if(s.length)await apply(s);const m=$('msg').textContent;zu();refresh();msg(m||(s.length?'Übersetzungen eingetragen. Zum Behalten ins Steuergerät speichern.':'Nichts geändert.'))},1]],1);
+      const alt=gaenge(V),s=w.map((x,i)=>({p:i<6?['gear_rpm',i]:['gear_rpm78',i-6],v:Math.round(x*10)})).filter((x,i)=>x.v!==alt[i]);if(s.length)await apply(s);const m=$('msg').textContent;zu();refresh();msg(m||(s.length?'Übersetzungen eingetragen. Zum Behalten ins Steuergerät speichern.':'Nichts geändert.'))},1]],1);
   mal();const schau=()=>{if(!jetzt.isConnected||!d.open)return;const v=live.vss,n=live.rpm,ok=online&&v>0;
     jetzt.textContent=U(online?L('Jetzt: {0} 1/min, {1}',n,(ok?L('{0} km/h, Verhältnis {1}',v,nz(n/v,1)):'keine Geschwindigkeit')):'Keine Verbindung zum Steuergerät.');
     auto.textContent=ok?'':U('Ohne Geschwindigkeitssignal geht das Messen nicht. Es kommt über CAN oder den Frequenzeingang, sonst die Werte aus Getriebe- und Achsübersetzung eintragen.');
@@ -722,6 +722,7 @@ const vorName=()=>as.basis!=='eigen'?as.basis:as.vor.startsWith('e:')?EIG.find(e
 const asB=()=>as.basis==='ist'?V:as.basis==='eigen'?(as.vor?refM(as.vor):asPlatine()):refM(as.basis);
 const asEigen=()=>as.basis==='eigen'||as.basis==='ist'&&!MOT[V.disp_ccm];
 const nz=(x,d=0)=>SPR==='de'?x.toFixed(d).replace('.',','):x.toFixed(d);
+const gaenge=w=>[...w.gear_rpm,...w.gear_rpm78];
 const jn=[['ja','ja'],['nein','nein']],SCHAETZ=[111,64,43,32,26,22];   // 1/min je km/h, geschaetzt (Rev-Match-Uebergabe Abschnitt 5)
 /* k Schluessel, s Schritt, t Frage, h Hilfe, lv Level beim M54, ol Level beim eigenen Motor (0 = nicht fragen), o Auswahl, z [Einheit,von,bis,Stellen], d Vorgabe, f Vorgabe bei freier Eingabe, w nur wenn */
 const FRAGEN=[
@@ -780,7 +781,7 @@ const FRAGEN=[
  {k:'rmv',s:5,t:'Geschwindigkeitssignal',h:()=>({b:'Bleibt, wie es eingerichtet ist.',e:'Impulse vom Raddrehzahlsignal, 24992 je Kilometer (ein Impuls je 40 mm).',i:'Impulse je Kilometer vom Geber deines Fahrzeugs.',c:'Reicht nur zum Mitlesen. Für den Gasstoß kommt der Wert zu spät.',n:'Ohne Geschwindigkeit arbeitet Rev-Match nicht.'})[as.a.rmv],lv:1,ol:1,o:()=>[...(asB().fq_use===2?[['b','wie bisher']]:[]),['e','Radsignal wie im BMW E46'],['i','anderes Impulssignal'],['c','über CAN'],['n','noch keines']],d:b=>b.fq_use===2?'b':'e',f:'n',w:rmAn},
  {k:'rmi',s:5,t:'Impulse je km',h:'Impulse je Radumdrehung × 1000 / Abrollumfang in m. Beispiel: 48 × 1000 / 1,94 = 24742.',lv:1,ol:1,z:['',100,65535,0],d:()=>'',w:a=>rmAn(a)&&a.rmv==='i'},
  {k:'gang',s:5,t:()=>rmAn(as.a)?'Übersetzung je Gang':'Gangerkennung',h:()=>as.a.gang==='s'||as.a.gang==='b'&&!asFrei()&&geschaetzt(asB())?L('Geschätzt: {0} 1/min je km/h. Bei jedem Fahrzeug anders, unbedingt nachmessen.',SCHAETZ.join(' / ')):rmAn(as.a)&&as.a.gang==='b'?'Unter „Gerät“, „Übersetzung je Gang messen“ hilft der Tuner dabei. Bis dahin kennt das Steuergerät keinen Gang.':'Wird aus Übersetzungen und Abrollumfang gerechnet. Braucht ein Geschwindigkeitssignal.',lv:2,ol:2,o:()=>[['b',asB().gear_rpm[0]&&!asFrei()?geschaetzt(asB())?'Schätzwerte lassen, später messen':'lassen wie in der Basis':rmAn(as.a)?'messe ich am Fahrzeug':asFrei()?'aus':'lassen wie in der Basis'],['r','ausrechnen'],...(rmAn(as.a)&&(asFrei()||!geschaetzt(asB()))?[['s','Schätzwerte eintragen']]:[])],d:()=>'b'},
- {k:'ueber',s:5,t:'Übersetzungen',h:'Gang 1 bis höchstens 6, mit Leerzeichen getrennt.',lv:2,ol:2,d:()=>'',w:a=>a.gang==='r'},
+ {k:'ueber',s:5,t:'Übersetzungen',h:'Gang 1 bis höchstens 8, mit Leerzeichen getrennt.',lv:2,ol:2,d:()=>'',w:a=>a.gang==='r'},
  {k:'achse',s:5,t:'Achsübersetzung',h:'',lv:2,ol:2,z:[': 1',1,8,2],d:()=>'',w:a=>a.gang==='r'},
  {k:'umf',s:5,t:'Abrollumfang der Antriebsräder',h:'205/55 R16: rund 1,94 m.',lv:2,ol:2,z:['m',1,3,2],d:()=>'',w:a=>a.gang==='r'}];
 const FR=Object.fromEntries(FRAGEN.map(f=>[f.k,f]));
@@ -816,7 +817,7 @@ function startKennfelder(w,b,a){const rev=w.rev_limit,ll=Math.round(parse(a.ll)?
   for(const n of['ve','ve_ruhe','ve2'])feld(n,ve,ax);feld('lam_map',lam,ax);feld('adv',zw,ax);w.adv2=structuredClone(w.adv);
   feld('hfm_corr',()=>100,druck);feld('hfm_fb',(t,n)=>Math.max(5,R(voll(n)*offen(t,n)*(pm?pm/100*.8:1))),drossel);for(const n of['vvt_map_in','vvt_map_ex'])w[n].v=w[n].v.map(z=>z.map(()=>0));
   const g=w.disp_ccm/b.disp_ccm;w.tq_loss.v=b.tq_loss.v.map(z=>z.map(x=>Math.min(255,R(x*g))));w.tq_loss.rpm=dreh(12);w.tq_eta.rpm=dreh(12);w.tq_mbt.rpm=dreh(12);w.tq_loss_t.y=b.tq_loss_t.y.map(y=>R(y*g));w.tq_max_nm=Math.min(2000,Math.max(5,R(w.disp_ccm*(pm?pm/100:1)*.1)));
-  w.idle_target.y=b.idle_target.y.map(y=>y+ll-b.idle_target.y.at(-1));w.dfco_rpm=Math.max(1600,ll+700);w.shift_rpm=rev-300;w.gear_rpm=[0,0,0,0,0,0];w.aux[0]={...w.aux[0],out:0,rpm_on:0,rpm_off:0};
+  w.idle_target.y=b.idle_target.y.map(y=>y+ll-b.idle_target.y.at(-1));w.dfco_rpm=Math.max(1600,ll+700);w.shift_rpm=rev-300;w.gear_rpm=[0,0,0,0,0,0];w.gear_rpm78=[0,0];w.aux[0]={...w.aux[0],out:0,rpm_on:0,rpm_off:0};
   w.sm_on=0;w.cam_on=0;w.knk_on=0;w.vvt_out=[0,0];w.vvt_ch=[0,0];w.bt_on=0;w.kal_on=0;w.knk_kf=w.knk_win=w.ron_on=w.knk_gp=w.gst_on=w.ron_tank_l=0;w.knk_dyn_tps=20;w.knk_dyn_thr=60;w.knk_zyl=[0,0,0,0,0,0]}
 
 
@@ -832,7 +833,7 @@ function antwortFehler(f){const v=as.a[f.k],a=as.a;if(f.k==='hfm'&&v==='')return
     if([...l.keys()].sort((x,y)=>l[x]-l[y]).some((z,i)=>z+1!==fo[i]))return L('Die Winkel widersprechen der Zündfolge {0}.',a.folge)}
   if(f.k==='bank2'){const l=zahlen(v);if(l.some(x=>!Number.isInteger(x)||x<1||x>a.ncyl))return L('Nur Zylinder von 1 bis {0}.',a.ncyl);if(!l.length||l.length===a.ncyl)return'Auf jeder Bank muss mindestens ein Zylinder liegen.';
     if(paarig(a.ncyl)){const p=antwortFehler(FR.folge)&&a.zf==='x'?null:paare(asFolge()[0]).find(([x,y])=>l.includes(x)!==l.includes(y));if(p)return L('Zylinder {0} und {1} hängen am selben Ausgang, liegen aber auf verschiedenen Bänken. Dann „eine“ Sonde wählen.',p[0],p[1])}}
-  if(f.k==='ueber'){const l=zahlen(v);if(!l.length||l.length>6||l.some(x=>x===null||x<0.3||x>8))return'1 bis 6 Übersetzungen zwischen 0,3 und 8.';if(l.some((x,i)=>i&&x>=l[i-1]))return'Die Übersetzungen müssen von Gang zu Gang kleiner werden.'}
+  if(f.k==='ueber'){const l=zahlen(v);if(!l.length||l.length>8||l.some(x=>x===null||x<0.3||x>8))return'1 bis 8 Übersetzungen zwischen 0,3 und 8.';if(l.some((x,i)=>i&&x>=l[i-1]))return'Die Übersetzungen müssen von Gang zu Gang kleiner werden.'}
   return''}
 const schrittFehler=s=>FRAGEN.filter(f=>f.s===s&&gefragt(f)).map(f=>[f.k,antwortFehler(f)]).filter(x=>x[1]);
 
@@ -917,12 +918,12 @@ function asBauen(){const b=asB(),w=structuredClone(b),a=as.a,eigen=asEigen(),neu
         offen.push(['Geschwindigkeitssignal anschließen und mit dem Tacho vergleichen.',['fq_ch','fq_ppkm']])}
       else if(a.rmv!=='b'){if(w.fq_use===2)w.fq_use=0;offen.push(a.rmv==='c'?['Geschwindigkeit über CAN einrichten. Das reicht nur zum Mitlesen.',['can_on','canf','cans']]:['Rev-Match: Geschwindigkeitssignal einrichten.',['fq_use','fq_ch','fq_ppkm']])}
       if(a.gang!=='r'&&(a.gang==='s'||!w.gear_rpm[0]||geschaetzt(w)))offen.push(['Rev-Match: Übersetzung je Gang messen, Menü „Gerät“, „Übersetzung je Gang messen“.',['gear_rpm']]);
-      if(a.gang==='s')w.gear_rpm=SCHAETZ.map(x=>x*10);if(a.gang!=='r'&&geschaetzt(w)){warn.push('Die Übersetzungen je Gang sind geschätzt. Mit falschen Werten wird der Gang nicht erkannt oder die Zieldrehzahl stimmt nicht.')}
+      if(a.gang==='s'){w.gear_rpm=SCHAETZ.map(x=>x*10);w.gear_rpm78=[0,0]}if(a.gang!=='r'&&geschaetzt(w)){warn.push('Die Übersetzungen je Gang sind geschätzt. Mit falschen Werten wird der Gang nicht erkannt oder die Zieldrehzahl stimmt nicht.')}
       if(frei||neu)warn.push(L('Rev-Match rechnet den Gasstoß mit dem Reibmoment und der Klappenfläche {0}. Deshalb mit kleinem Zuschlag anfangen.',(frei?'des M54, das Reibmoment auf deinen Hubraum umgerechnet':'der Vorlage')));
       if(!w.sm_on||w.tq_on!==2){warn.push('Der Gasstoß braucht das Saugrohrmodell und die Momentenschätzung „Modell aus Luftmasse“. Ohne beides liest Rev-Match nur mit.');offen.push(['Rev-Match: Saugrohrmodell und Momentenschätzung für deinen Motor einrichten, sonst gibt es keinen Gasstoß.',['sm_on','sm_vol','sm_area','tq_on']])}
       if(w.rm_nmax>w.rev_limit-300)w.rm_nmax=Math.max(1500,w.rev_limit-300);
       if(a.rm==='j')offen.push(['Rev-Match: Kupplungs- und Bremsschalter prüfen, dann beim Fahren mitlesen. Erst wenn der Gang in jeder Stufe stimmt, auf „ein“ stellen und mit kleinem Zuschlag anfangen.',['rm_on','rm_nm']])}}
-  if(a.gang==='r'){const l=zahlen(a.ueber),n=l.map(i=>Math.round(i*Z('achse')*1000/60/Z('umf')*10));w.gear_rpm=[...n,...Array(6-n.length).fill(0)];
+  if(a.gang==='r'){const l=zahlen(a.ueber),n=l.map(i=>Math.round(i*Z('achse')*1000/60/Z('umf')*10));const m=[...n,...Array(8-n.length).fill(0)];w.gear_rpm=m.slice(0,6);w.gear_rpm78=m.slice(6);
     rech.push(['Drehzahl je km/h',L('Gang × Achse {0} × 1000 / 60 / {1} m',nz(Z('achse'),2),nz(Z('umf'),2)),n.map(x=>nz(x/10,1)).join(' / ')]);offen.push(['Geschwindigkeitssignal über CAN oder Frequenzeingang einrichten.',['can_on','fq_use']])}
   if(w.ign_invert===b.ign_invert)offen.unshift(['Pegel der Zünd- und Einspritzausgänge messen, bevor Spulen und Ventile angeschlossen werden.',['ign_invert','inj_invert']]);
   if(neu)offen.push(['Zahn 0 und Zündwinkel mit der Zündlichtpistole bestätigen.',['fix_on','tooth0_btdc']],[LS('Klopffenster, Filterfrequenz und Sensorzuordnung gehören {0}. Klopfregelung aus lassen, bis sie stimmen.',(frei?'zum M54':'zur Vorlage')),['knk_on','knk_freq','knk_sensor','knk_win_a','knk_win_l','knk_zyl']]);

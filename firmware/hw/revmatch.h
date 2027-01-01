@@ -37,7 +37,7 @@ typedef struct {              /* Kalibrierung; Zeiten in 10-ms-Schritten */
   uint8_t  tq_rise, tq_hold;  /* Nm */
   uint8_t  tol;               /* % */
   int16_t  acc_max;           /* 1/128 km/h je 10 ms */
-  uint16_t ratio[6];          /* 1/min je km/h, x10, Gang 1..6; 0 = Gang fehlt */
+  uint16_t ratio[8];          /* 1/min je km/h, x10, Gang 1..8; 0 = Gang fehlt */
 } rm_cal_t;
 
 enum { RM_IDLE, RM_BLIP, RM_TAIL };

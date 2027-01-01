@@ -9,7 +9,7 @@ def fahren(ms,**kw):
     spur=[]
     for _ in range(int(ms//50)):
         Auto.v=max(0,Auto.v+0.05*(L.sim_th_pos()*0.25-0.6-Auto.v**2*0.00035-Auto.berg)); Bus.kmh=Auto.v
-        rx(0x1F0,round(Auto.v)); rx(0x1F1,Bus.sw or 0); go(50); spur.append(Auto.v)
+        rx(0x1F0,round(Auto.v)); rx(0x1F1,Bus.sw or 0); Bus.gang is None or rx(0x1F3,Bus.gang); go(50); spur.append(Auto.v)
     return spur
 def tempo(v,p,mod=eg,**kw):
     bus_aus(); Auto.berg=0.0; Auto.v=float(v); cfg=start(((0,2500),),mod,mapk=50); pedal(cfg,p); fahren(3000,sw=HAUPT); Auto.v=float(v); fahren(700); return cfg
@@ -22,6 +22,12 @@ kuppl(1); fahren(200); check('  Kupplung beendet',s('gra')==0); kuppl(0); fahren
 fahren(100,sw=HAUPT|WIEDER); fahren(200,sw=HAUPT); a=s('gra'); fahren(200,sw=0); fahren(200,sw=HAUPT); fahren(200,sw=HAUPT|WIEDER); check('  Hauptschalter aus loescht das Soll',a>0 and s('gra')==0)
 fahren(100,sw=HAUPT); Bus.kmh=100; fahren(200); fahren(100,sw=HAUPT|PLUS); a=s('gra'); go(1500); check('  Geschwindigkeit faellt aus: Ende',a>0 and s('gra')==0)
 cfg=tempo(30,12); fahren(100,sw=HAUPT|PLUS); check('  unter der Mindestgeschwindigkeit nicht',s('gra')==0)
+for g in (7,8):
+    cfg=tempo(120,22); Bus.gang=g; fahren(300,sw=HAUPT); fahren(100,sw=HAUPT|PLUS); fahren(100,sw=HAUPT); w=s('gra'); pedal(cfg,0); sp=fahren(20000,gang=g)
+    check('  Tempomat im %d. Gang'%g,abs(w-120)<=3 and s('gra')==w and abs(sp[-1]-w)<=2,'Soll %d, Ist %.1f'%(w,sp[-1]))
+    def grenze(c): eg(c); c.rev_gang78[g-7]=20          # Gegenprobe: der Gang kommt wirklich an, seine Grenze (2000) beendet die Regelung
+    cfg=tempo(120,22,grenze); fahren(300,sw=HAUPT); fahren(100,sw=HAUPT|PLUS); fahren(100,sw=HAUPT); a=s('gra'); fahren(500,gang=g)
+    check('    Gegenprobe Drehzahlgrenze %d. Gang'%g,a>0 and s('gra')==0,'%d -> %d'%(a,s('gra')))
 def vm(c): eg(c); c.vmax=120
 cfg=tempo(110,20,vm); pedal(cfg,100); sp=fahren(25000); check('Hoechstgeschwindigkeit ueber das E-Gas',max(sp)<126 and abs(sp[-1]-120)<4,'max %.1f, Ende %.1f'%(max(sp),sp[-1]))
 

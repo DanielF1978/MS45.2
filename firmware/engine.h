@@ -488,7 +488,15 @@ typedef struct {
     sw_t     sw_ron;                             /* Schalter oder Taster: gelernten Oktanfaktor vergessen */
     uint8_t  ron_tank_l;                         /* steigt der Tankinhalt (aus_tank_ch) im Stand um mehr als das, dasselbe; 0 = aus */
     uint8_t  ron_tank_ds;                        /* so lange muss der Tankinhalt dafuer ruhig stehen, 0,1 s */
+    /* Gang 7 und 8 (ab Version 30, am Ende angehaengt, damit aeltere Dateien passen); Bedeutung wie gear_rpm, boost_gear, rev_gang */
+    uint16_t gear_rpm78[2];
+    uint8_t  boost_gear78[2], rev_gang78[2];
 } cfg_t;
+
+#define GAENGE 8
+static inline unsigned gang_rpm(const cfg_t *g, int i)  { return i < 6 ? g->gear_rpm[i] : g->gear_rpm78[i - 6]; }   /* i = Gang - 1 */
+static inline unsigned gang_boost(const cfg_t *g, int n) { return n < 7 ? g->boost_gear[n] : g->boost_gear78[n - 7]; }   /* n = Gang, 0 = unbekannt */
+static inline unsigned gang_rev(const cfg_t *g, int n)   { return n < 7 ? g->rev_gang[n] : g->rev_gang78[n - 7]; }
 enum { SM_AUS, SM_ANZEIGE, SM_FUEHRT };           /* aus; nur rechnen und anzeigen; Zylinderluftmasse aus dem Modell */
 enum { L2_OFF, L2_MAP, L2_ALPHAN };
 /* LSU 4.2 am CJ120; fertiger Breitbandregler 0..5 V; Sprungsonde; ueber CAN (AUX2, AUX3); LSU 4.2 am CJ125 (nachgeruestet) */

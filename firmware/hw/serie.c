@@ -366,7 +366,7 @@ static void fahrbarkeit(fw_t *f, const cfg_t *g)
     }
     e->sf_adv = x->adv_kh + x->adv_ll + x->adv_ar + x->adv_ls - kal;
     fw_atem();
-    int kap = g->rev_gang[e->gear] * 100, k = k4_get(&g->rev_kalt, e->oil_ok ? e->oil_c : f->s.clt_c);
+    int kap = gang_rev(g, e->gear) * 100, k = k4_get(&g->rev_kalt, e->oil_ok ? e->oil_c : f->s.clt_c);
     if (k >= 1000 && k < 10000 && (!kap || k < kap)) kap = k;
     e->rev_kap = kap;
 }

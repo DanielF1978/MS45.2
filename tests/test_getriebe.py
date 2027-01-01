@@ -66,6 +66,10 @@ for cid,ident,ms in ((0x0A5,9,20),(0x0D9,0x43,20),(0x0F3,0xA6,20),(0x3F9,0x37,10
     check('8HP: 0x%03X CRC8 und Alive'%cid,len(d)>=3 and all(x[0]==crc(ident,x) for x in d) and all((x[1]&15)<=14 for x in d),'%d Stueck %s'%(len(d),d[-1].hex()))
 a=last(0x0A5); b=last(0x0D9); f=last(0x0F3)
 check('8HP: Moment, Drehzahl, Pedal',u12(a,2)==u12h(a,3) and abs(u12(a,2)/2-1023.5-v['moment_nm'])<=2 and abs((a[5]|a[6]<<8)/4-v['rpm'])<=2 and abs(u12(b,2)*0.025-v['tps_pct'])<=1.5 and abs(u12h(f,1)*10-v['rpm'])<=20,'%s %s %s'%(a.hex(),b.hex(),f.hex()))
+for roh,soll in ((5,1),(10,6),(11,7),(12,8),(2,0),(0,0)):
+    v=anf(e,0x0BA,[roh,0,0,0,0,0,0,0],10); L.sim_go(150.0); v=anf(e,0x0BA,[roh,0,0,0,0,0,0,0],15)
+    gang=soll
+    check('8HP: 0x0BA Rohwert %d = CAN-Gang %d, Motorkern %d'%(roh,roh-4,gang),v['gear']==roh-4 and v['gang']==gang,'gear %d gang %d'%(v['gear'],v['gang']))
 # Vorlage ueber die K-Line in das laufende Geraet
 cfg,e=start(lambda k:k.can_on.__setitem__(0,1),warte=600)
 candef.getriebe(e,'gs860'); L.sim_go(300.0)
@@ -240,7 +244,7 @@ def dsg(e,ms,a=None,b=None):
         if b: rx(0,0x540,b(i))
         L.sim_go(10.0); v=e.live(); v['t']=(L.sim_time()-t0)/1000; w.append(v); i+=1
     return w
-for roh,soll in ((3,3),(6,1),(7,0),(8,6),(9,0)):
+for roh,soll in ((3,3),(6,1),(7,0),(8,6),(9,7)):
     cfg,e=mitgas('dsg-dq250-pq35'); w=dsg(e,1500,lambda i:g1(i,gang=roh)); check('Getriebe 1: Gangcode %d'%roh,w[-1]['gang']==soll,'Gang %d'%w[-1]['gang'])
 w=dsg(e,200,g1,lambda i:g2(i)); check('Ruhewerte wie im Mitschnitt: kein Eingriff',all(x['tq_ret_01']==0 and x['blip_pct']==0 for x in w))
 def modell(k):

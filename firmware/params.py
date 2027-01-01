@@ -10,8 +10,8 @@ AUS = gpo.AUS
 JN = 'o=aus,ein'
 SWQ = 'aus,Kupplung,Bremslicht,Bremstest,Analog 1,Analog 2,CAN,immer,Lenkradtasten,Pin'
 TANK = {0: 'aus', **{v: k for k, v in candef.GROESSEN.items() if 32 <= v < 50}}      # empfangbare CAN-Werte
-_S = ('2 → 1', '3 → 2', '4 → 3', '5 → 4', '6 → 5')
-RMG = {0: 'keine', 31: 'alle', 30: 'alle außer 2 → 1', **{m: ', '.join(t for i, t in enumerate(_S) if m >> i & 1) for m in range(1, 30)}}
+_S = ('2 → 1', '3 → 2', '4 → 3', '5 → 4', '6 → 5', '7 → 6', '8 → 7')
+RMG = {0: 'keine', 127: 'alle', 126: 'alle außer 2 → 1', **{m: ', '.join(t for i, t in enumerate(_S) if m >> i & 1) for m in range(1, 126)}}
 CUT = 'o=-,Kraftstoff,Funken,beides'
 OUT = 'o=' + ','.join(AUS)
 
@@ -165,6 +165,7 @@ rev_cut|1|Art der Abschaltung|||CUT
 rev_window|2|Weiches Fenster darunter|1/min
 rev_kalt|2|Grenze bei kaltem Motor|1/min|1|x=°C:1
 rev_gang|3|Grenze je Gang|1/min|100
+rev_gang78|3|Grenze Gang 7 und 8|1/min|100
 vmax|3|Höchstgeschwindigkeit|km/h
 @Nebenaggregate|fan|Kraftstoffpumpe
 fp_out|1|Ausgang|||OUT
@@ -359,6 +360,7 @@ boost_duty_max|2|Maximaler Tastgrad|%
 boost_freq_hz|2|PWM-Frequenz|Hz
 boost_cut_kpa|2|Overboost-Abschaltung ab|kPa
 boost_gear|2|Überdruck je Gang (0 = unbekannt)|%
+boost_gear78|2|Überdruck Gang 7 und 8|%
 @Sport|sport|Schalter
 sw_lc|2|Schalter Launch Control|
 sw_fs|2|Schalter Flatshift|
@@ -392,6 +394,7 @@ adv2|2|Zündwinkel Kennfeld 2|° v.OT|0.5
 map2_boost|2|Kennfeld 2: Überdruck|%
 map2_rev|2|Kennfeld 2: Drehzahlgrenze|1/min
 gear_rpm|2|Drehzahl je km/h je Gang|1/min|0.1
+gear_rpm78|2|Drehzahl je km/h Gang 7 und 8|1/min|0.1
 gear_tol|2|Gangerkennung Toleranz|%
 tc_on|2|Traktionskontrolle|||o=aus,ein
 tc_front|2|Antrieb|||o=Heck,Front

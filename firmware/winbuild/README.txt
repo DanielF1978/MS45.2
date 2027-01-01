@@ -11,7 +11,7 @@ einmalig Python auf dem Rechner, der es baut.
 libengine.dll und libfw.dll (im fertigen Buendel enthalten) sind vorgebaute Windows-Bibliotheken fuer
 tuner.py --demo bzw. tuner.exe. Sie werden gebraucht, weil die Simulation und die
 Kalibrier-Struktur in C geschrieben sind (engine.c, hw/*.c) und sonst ein C-Compiler
-noetig waere. Gebaut am 31.12.2026 mit dem quer kompilierenden gcc-mingw-w64 unter Linux
+noetig waere. Gebaut am 01.01.2027 mit dem quer kompilierenden gcc-mingw-w64 unter Linux
 (x86_64-w64-mingw32-gcc), aus genau demselben Quellcode wie die *.so-Dateien unter
 Linux/WSL. **Nicht auf echtem Windows ausgefuehrt/geprueft**.
 

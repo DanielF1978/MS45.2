@@ -20,7 +20,7 @@ static uint8_t match_gear(const rm_cal_t *c, int n, int kmh)
 {
   if (!kmh) return 0;
   int k = n * 10 / kmh, best = 0x7FFFFFFF; uint8_t gear = 0;
-  for (int g = 0; g < 6; g++) {
+  for (int g = 0; g < GAENGE; g++) {
     int r = c->ratio[g], d = k > r ? k - r : r - k;
     if (r && d * 100 <= r * c->tol && d < best) { best = d; gear = (uint8_t)(g + 1); }
   }
@@ -259,7 +259,7 @@ void revmatch(fw_t *f)
         .v_min = g->rm_vmin, .v_max = g->rm_vmax, .n_min = g->rm_nmin * 10, .n_max = nmax,
         .band = g->rm_band, .over = g->rm_ueber, .n_fail = g->rm_n_pruef * 10, .tq_rise = g->rm_nm, .tq_hold = g->rm_halt,
         .tol = g->gear_tol, .acc_max = 64 };
-    for (int i = 0; i < 6; i++) c.ratio[i] = g->gear_rpm[i];
+    for (int i = 0; i < GAENGE; i++) c.ratio[i] = gang_rpm(g, i);
     fw_atem();
     rm_out_t o;
     in.n = e->rpm;

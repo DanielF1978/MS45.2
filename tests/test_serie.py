@@ -90,6 +90,8 @@ def rk(c): c.rev_kalt=k4((-20,2500),(20,2500),(60,2500),(70,10000))
 cfg=start(((0,3000),),rk,clt=20); f,i=pulse(); a=sum(i.values()); setze(cfg,clt=80); go(2000); f,i=pulse(); check('Drehzahlgrenze bei kaltem Motor',a==0 and sum(i.values())>0)
 def rg(c): can(c); c.rev_gang[1]=25
 bus_aus(); cfg=start(((0,3000),),rg); lauf(500,gang=1); f,i=pulse(300); a=sum(i.values()); lauf(700,gang=2); f,i=pulse(300); check('Drehzahlgrenze je Gang',a==0 and sum(i.values())>0)
+def rg8(c): can(c); c.rev_gang78[:]=(40,25)
+bus_aus(); cfg=start(((0,3000),),rg8); lauf(500,gang=8); f,i=pulse(300); a=sum(i.values()); lauf(700,gang=7); f,i=pulse(300); check('  im 7. und 8. Gang eigene Werte',a==0 and sum(i.values())>0)
 def mz(c): c.mz_n=2; c.mz_rpm=1000
 cfg=start(((0,700),),mz); f,i=pulse(1000); cfg=start(((0,700),)); f0,i0=pulse(1000); check('Mehrfachzuendung bei kleiner Drehzahl',sum(f.values())>=2.8*sum(f0.values()),'%d statt %d'%(sum(f.values()),sum(f0.values())))
 cfg=start(((0,3000),),mz); f,i=pulse(1000); cfg=start(((0,3000),)); f0,i0=pulse(1000); check('  darueber einfach',abs(sum(f.values())-sum(f0.values()))<=2)

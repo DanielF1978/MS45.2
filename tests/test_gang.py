@@ -61,15 +61,24 @@ check('Gang aus Drehzahl und Geschwindigkeit (130/kmh: 1.)',v['gang']==1 and v['
 lauf(400,(0x1F0,le(72))); v=e.live(); check('  3. Gang bei 72 km/h',v['gang']==3,str(v['gang']))
 lauf(400,(0x1F0,le(60))); v=e.live(); check('  dazwischen (Kupplung): unbekannt',v['gang']==0,str(v['gang']))
 cfg,e=fest(3900,mod=lambda c:can(c,[GEAR])); lauf(400,(0x202,[4])); check('Gang direkt ueber CAN',e.live()['gang']==4)
+def g78(c): can(c,[VSS]); c.gear_rpm[:]=UE[:5]+(280,); c.gear_rpm78[:]=(220,170)
+cfg,e=fest(2200,mod=g78)
+for kmh,soll in ((100,7),(129,8)):
+    lauf(400,(0x1F0,le(kmh))); check('  %d. Gang aus Drehzahl und Geschwindigkeit'%soll,e.live()['gang']==soll,str(e.live()['gang']))
 
 # Ladedruck je Gang
 def ld(c):
     gg(c); c.boost_out=7; c.boost_cut_kpa=240; c.boost_tps_min=50; c.boost_target=sim.curve([(0,200),(9000,200)])
-    c.boost_gear[:]=(100,50,75,100,100,100,100)
+    c.boost_gear[:]=(100,50,75,100,100,100,100); c.boost_gear78[:]=(60,40)
 cfg,e=fest(3900,mod=ld,mapk=150)
 for kmh,soll in ((30,150),(50,175),(72,200)):
     lauf(500,(0x1F0,le(kmh))); v=e.live()
     check('Ladedruck %d km/h, Gang %d: Soll %d kPa'%(kmh,v['gang'],soll),v['boost_kpa']==soll,str(v['boost_kpa']))
+def ld78(c): ld(c); can(c,[GEAR])
+cfg,e=fest(3900,mod=ld78,mapk=150)
+for gang,soll in ((6,200),(7,160),(8,140),(9,200)):
+    lauf(500,(0x202,[gang])); v=e.live()
+    check('Ladedruck CAN-Gang %d: Soll %d kPa'%(gang,soll),v['gang']==(gang if gang<9 else 0) and v['boost_kpa']==soll,'Gang %d, %d kPa'%(v['gang'],v['boost_kpa']))
 
 # Kennfeldumschaltung
 def km(c):

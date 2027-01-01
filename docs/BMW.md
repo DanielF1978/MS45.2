@@ -45,7 +45,7 @@ Vorlage für das E46-Kombi (0x316, 0x329, 0x545). Kennungen und Skalierung stamm
 | `6hp-bn2000` | ZF 6HP, BN2000 | Reduzierung und Zwischengas |
 | `dsg-dq250-pq35` | VW DSG DQ250 (PQ35/PQ46) | Zwischengas über Zieldrehzahl |
 | `dkg` | BMW DKG | nur Anzeige |
-| `8hp` | ZF 8HP (F-Serie) | keiner |
+| `8hp` | ZF 8HP (F-Serie), nur Gerüst mit Gangerkennung 1. bis 8. Gang | keiner |
 
 - Zwischengas geht nur mit E-Gas.
 - `6hp-bn2000` bildet zusätzlich Botschaften nach, die das Getriebe sonst von CAS, DSC und DME bekommt.

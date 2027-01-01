@@ -390,12 +390,13 @@ IN_FLASH static void gear(engine_t *e, const sensors_t *s)
 {
     const cfg_t *g = e->cfg;
     int x = 0;
-    if (s->gear_can) x = s->gear_can > 6 ? 0 : s->gear_can;
+    if (s->gear_can) x = s->gear_can > GAENGE ? 0 : s->gear_can;
     else if (s->vss_ok && s->vss >= 5 && e->rpm) {
         uint32_t r = e->rpm * 10u / s->vss, best = 0xFFFF;
-        for (int i = 0; i < 6; i++) {
-            if (!g->gear_rpm[i]) continue;
-            uint32_t d = (r > g->gear_rpm[i] ? r - g->gear_rpm[i] : g->gear_rpm[i] - r) * 100u / g->gear_rpm[i];
+        for (int i = 0; i < GAENGE; i++) {
+            uint32_t w = gang_rpm(g, i);
+            if (!w) continue;
+            uint32_t d = (r > w ? r - w : w - r) * 100u / w;
             if (d <= g->gear_tol && d < best) { best = d; x = i + 1; }
         }
     }
@@ -459,7 +460,7 @@ IN_FLASH static int traction(engine_t *e, const sensors_t *s)
 IN_FLASH static uint8_t boost_pct(const engine_t *e)
 {
     const cfg_t *g = e->cfg;
-    int p = g->boost_gear[e->gear];
+    int p = gang_boost(g, e->gear);
     if (e->map2) p = p * g->map2_boost / 100;
     p = p * (100 + ((int)g->ff_boost - 100) * e->eth_bonus / 100) / 100;
     return p > 150 ? 150 : p < 0 ? 0 : p;

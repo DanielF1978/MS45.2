@@ -24,7 +24,7 @@ static const struct { uint16_t off, len; } writable[] = {
     R(inj_flow, lam_fuel), R(tq_on, tq_map), F(nk_ctl), R(nk_pre_s, nk_target_mv), R(tq_up_on, tq_up_tps), R(tq_eta, tq_lam),
     R(gpo, tacho_ppr),
     F(sw_neu), R(tev_max, tev_kf), R(sl_last, kh_clt_max), R(ac_gas, ac_rpm_max), F(eb_ein), R(kk_inv, ll_lern),
-    R(gra_on, kat_mv), R(diag, wd_clt), R(mil_maske, zyl_zw), R(last2_mix, ve2), R(lam_v0, lam_v5), F(fq_ppkm), R(vvt_mehr, led_n), R(sm_on, rm_reserve), F(tq_up_nm), R(knk_kf, ron_tank_ds),
+    R(gra_on, kat_mv), R(diag, wd_clt), R(mil_maske, zyl_zw), R(last2_mix, ve2), R(lam_v0, lam_v5), F(fq_ppkm), R(vvt_mehr, led_n), R(sm_on, rm_reserve), F(tq_up_nm), R(knk_kf, ron_tank_ds), R(gear_rpm78, rev_gang78),
 };
 
 static int may_write(unsigned off, unsigned n)
@@ -91,7 +91,7 @@ static const grenze_t grenzen[] = {
     E(bt_on, 0, 1), E(ar_max, 0, 100), E(ls_ret, 0, 200), E(schub_fett, 0, 30), E(mz_n, 0, 3), E(mz_rpm, 0, 2000),
     W(zyl_ti, zyl_ti[0], -40, 40), W(zyl_zw, zyl_zw[0], -100, 50), W(last2_mix.y, last2_mix.y[0], 0, 100), E(vvt_mehr, 0, 1), E(lam_src, 0, LQ_N - 1),
     E(th_gain, 0, 50), E(th_max, 0, 100), E(th_fail, 0, 100), E(wf_on, 0, 1), E(bsd_on, 0, 1), E(bsd_lr, 0, 3), E(mfl_on, 0, 1), E(ol_on, 0, 2), E(sm_on, 0, SM_FUEHRT), E(sm_abgl, 0, 50), E(sm_vol, 100, 5000), Y(sm_area, 0, 20000), E(ll_cs_n10, 0, 150), E(ll_cs_s, 0, 60), E(ll_cs_vss, 0, 50), E(lt_on, 0, 1), E(lt_amp, 2, 6), E(lt_ds, 5, 30), E(tev_iat, -40, 60), E(aus_tank_ch, 0, CH_EXT + CAN_NEXT), E(aus_tank_min, 0, 255), E(swe_on, 0, 1), E(swe_n, 1, 100), E(sm_ruhe, 0, 1), W(bsd_ug.y, bsd_ug.y[0], 106, 160), Y(th_target, 60, 120), Y(wf_x, 0, 70), Y(wf_tau, 1, S),
-    E(rm_nmax, 1500, 8000), E(rm_on, 0, 3), E(rm_trig, 1, 3), E(rm_gaenge, 0, 31), E(rm_zu, 5, 100), E(rm_tipp, 50, 250),
+    E(rm_nmax, 1500, 8000), E(rm_on, 0, 3), E(rm_trig, 1, 3), E(rm_gaenge, 0, 127), E(rm_zu, 5, 100), E(rm_tipp, 50, 250),
     E(rm_t_tipp, 5, 100), E(rm_t_kuppl, 20, 250), E(rm_t_max, 20, 200), E(rm_t_bremse, 0, 100), E(rm_t_pruef, 20, 100), E(rm_t_nach, 0, 50),
     E(rm_t_vor, 0, 50), E(rm_n_pruef, 5, 50), E(rm_vmin, 10, 100), E(rm_vmax, 50, 250), E(rm_nmin, 50, 200), E(rm_clt, 0, 90),
     E(rm_band, 50, 255), E(rm_ueber, 50, 255), E(rm_nm, 0, 80), E(rm_halt, 0, 20), E(rm_reserve, 0, 30), E(zyl_paar, 0, 1), E(tq_up_nm, 0, 250),

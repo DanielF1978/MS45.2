@@ -136,6 +136,7 @@ rev_cut|Was am Begrenzer abgeschaltet wird. Mit Katalysator nur Kraftstoff: ausg
 rev_window|Unterhalb der Grenze fallen schon einzelne Funken aus, dadurch wird der Begrenzer weicher. 0 = hart.
 rev_kalt|Niedrigere Drehzahlgrenze, solange der Motor kalt ist.
 rev_gang|Eigene Drehzahlgrenze je Gang. 0 = keine.
+rev_gang78|Eigene Drehzahlgrenze im 7. und 8. Gang. 0 = keine.
 vmax|Höchstgeschwindigkeit. 0 = keine. Braucht ein Geschwindigkeitssignal.
 fp_out|Ausgang des Kraftstoffpumpenrelais.
 fp_pwm|Ein/aus für das Serienrelais, PWM für eine geregelte Pumpe.
@@ -345,6 +346,7 @@ pit_cut|Was der Pit Limiter abschaltet.
 map2_boost|Ladedruck bei Kennfeld 2 in Prozent des Überdrucks.
 map2_rev|Drehzahlgrenze bei Kennfeld 2. 0 = normale Grenze.
 gear_rpm|Motordrehzahl je km/h für jeden Gang. Damit erkennt das Steuergerät den Gang, auch für Rev-Match. Bei jedem Fahrzeug anders, am besten messen. 0 = Gang unbenutzt.
+gear_rpm78|Motordrehzahl je km/h im 7. und 8. Gang. Nur für die Erkennung aus der Drehzahl, bei CAN-Gang nicht nötig. 0 = Gang unbenutzt.
 gear_tol|Zulässige Abweichung bei der Gangerkennung.
 tc_on|Begrenzt durchdrehende Räder. Braucht die Raddrehzahlen vom CAN.
 tc_front|Welche Achse angetrieben ist.
@@ -434,6 +436,7 @@ lt_ds|Dauer einer Halbperiode. Der Test läuft über drei Perioden, also sechs m
 lam_curve|Rechnet das Signal der Breitbandsonde LSU 4.2 (Baustein CJ120 oder CJ125) in Lambda um. Vorgabe aus den Bosch-Datenblättern gerechnet, mit einer unabhängigen Anzeige vergleichen.
 knk_freq|Frequenz, auf die der Klopffilter hört, als Code des Klopfbausteins. 42 entspricht 7,27 kHz.
 boost_gear|Ladedruck je Gang in Prozent des Überdrucks. Die erste Spalte gilt, solange der Gang unbekannt ist.
+boost_gear78|Ladedruck im 7. und 8. Gang in Prozent des Überdrucks.
 tq_eff|Wie viel Moment übrig bleibt, wenn später als optimal gezündet wird.
 tq_map|Moment bei Grundzündwinkel in Prozent des Bezugsmoments. Nur bei Momentenschätzung „Kennfeld“.
 tq_up_tps|Wie weit die Klappe für das angeforderte Moment öffnet.

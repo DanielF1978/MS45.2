@@ -219,7 +219,7 @@ IN_FLASH static void switches(fw_t *f)
     if (g->tq_up_on == 2) {                            /* VW: Momente indiziert, 6 = erster ohne Freilauf, 7 = R, 8 = sechster, 9 = siebter */
         if (f->s.tq_val > 0) { int nm = f->s.tq_val - (int)f->e.tql_nm; f->s.tq_val = nm < 0 ? 0 : nm; }
         unsigned x = f->s.gear_can;
-        f->s.gear_can = x < 6 ? x : x == 6 ? 1 : x == 8 ? 6 : 0;
+        f->s.gear_can = x < 6 ? x : x == 6 ? 1 : x == 8 ? 6 : x == 9 ? 7 : 0;
     }
 
     int32_t eth = -1;                                  /* Ethanolanteil */
