@@ -6,7 +6,7 @@ L.kl_plausibel.argtypes=[C.c_void_p]
 L.kl_plausibel.restype=C.c_int
 schema=params.schema()
 p=next(x for x in schema if x['name']=='lam_src')
-assert grenzen.VERSION==32
+assert grenzen.VERSION==33
 assert grenzen.GRENZEN['lam_src']==[0,3]
 basis=sim.config(60,2)
 assert L.kl_plausibel(C.byref(basis))

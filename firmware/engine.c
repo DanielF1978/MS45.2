@@ -170,6 +170,25 @@ IN_FLASH static void limit_one(engine_t *e, int bit, int cut, int32_t wert, int3
     e->lim |= bit;
 }
 
+/* Wirksame Drehzahlgrenze (Zweitkennfeld, Grenze je Gang, Notlauf, Schutz); *voll ohne Notlauf und Schutz */
+IN_FLASH static uint16_t grenze_jetzt(const engine_t *e, int etc_fault, int hfm_fail, uint16_t *voll)
+{
+    const cfg_t *g = e->cfg;
+    uint16_t v = e->map2 && g->map2_rev ? g->map2_rev : g->rev_limit;
+    if (e->rev_kap && v > e->rev_kap) v = e->rev_kap;
+    uint16_t lim = g->etc_on && etc_fault ? g->etc_limp_rpm : v;
+    if (g->load_mode == LM_HFM && hfm_fail && lim > g->hfm_limp_rpm) lim = g->hfm_limp_rpm;
+    if (e->prot_rpm && lim > e->prot_rpm) lim = e->prot_rpm;
+    *voll = v;
+    return lim;
+}
+
+IN_FLASH unsigned drehzahlgrenze(const engine_t *e, int etc_fault, int hfm_fail)
+{
+    uint16_t voll;
+    return grenze_jetzt(e, etc_fault, hfm_fail, &voll);
+}
+
 IN_FLASH static void limiters(engine_t *e, const sensors_t *s, uint8_t gas)
 {
     const cfg_t *g = e->cfg;
@@ -177,11 +196,7 @@ IN_FLASH static void limiters(engine_t *e, const sensors_t *s, uint8_t gas)
     e->sw_old = s->sw;
     e->limit = 0; e->scut = 0; e->fcut = 0; e->lim = 0;
 
-    uint16_t voll = e->map2 && g->map2_rev ? g->map2_rev : g->rev_limit;
-    if (e->rev_kap && voll > e->rev_kap) voll = e->rev_kap;
-    uint16_t lim = g->etc_on && s->etc_fault ? g->etc_limp_rpm : voll;
-    if (g->load_mode == LM_HFM && s->hfm_fail && lim > g->hfm_limp_rpm) lim = g->hfm_limp_rpm;
-    if (e->prot_rpm && lim > e->prot_rpm) lim = e->prot_rpm;
+    uint16_t voll, lim = grenze_jetzt(e, s->etc_fault, s->hfm_fail, &voll);
     /* im Notlauf immer beides und hart */
     int notlauf = lim != voll;
     if (e->prot_cut) { e->limit = 1; e->lim |= LIM_PROT; }

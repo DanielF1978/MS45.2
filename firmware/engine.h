@@ -81,7 +81,8 @@ enum { CH_NONE, CH_CONST, CH_RPM, CH_MAP, CH_TPS, CH_CLT, CH_IAT, CH_VBAT, CH_AD
        CH_TQO, CH_TQI, CH_TQIO, CH_TXEND,
        /* nur Empfang, eigene Ablage (hinten angehaengt, damit gespeicherte Kanalnummern gleich bleiben):
         * langsamer Momentenweg (Luft), Turbinen- und Abtriebsdrehzahl (8HP) */
-       CH_TQAIR = CH_TXEND, CH_NTURB, CH_NABTR, CH_SPEZ_END };      /* Moment ohne Getriebeeingriff; indiziert mit und ohne Eingriff */
+       CH_TQAIR = CH_TXEND, CH_NTURB, CH_NABTR, CH_NGANZ, CH_SPEZ_END,
+       CH_NMAX = CH_SPEZ_END };                       /* Senden: wirksame Drehzahlgrenze (hinten angehaengt) */      /* Moment ohne Getriebeeingriff; indiziert mit und ohne Eingriff */
 typedef struct {
     uint16_t id, id_ext;           /* 11 Bit in id; 29 Bit: id_ext << 16 | id */
     uint8_t  bus, dir, dlc, flags; /* bus 0/1; CAN_OFF/TX/RX; flags Bit 0 = 29 Bit, Bit 1 = freie Bytes 0xFF */
@@ -668,4 +669,6 @@ uint16_t map_get(const map_t *m, uint16_t rpm, uint16_t load);
 int zw_get(const zmap_t *m, uint16_t rpm, uint16_t load);                 /* 0,1 Grad, darf negativ sein */
 int zw_basis(const engine_t *e, uint16_t rpm, uint16_t load);             /* wirksamer Grundwinkel aus adv und adv2, 0,1 Grad */
 int lam_get(const cfg_t *g, uint16_t rpm, uint16_t load);                  /* Lambda-Soll * 1000 */
+unsigned drehzahlgrenze(const engine_t *e, int etc_fault, int hfm_fail);   /* 1/min */
+
 #endif
