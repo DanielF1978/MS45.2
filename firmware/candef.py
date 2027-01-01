@@ -5,7 +5,8 @@ GROESSEN = {n: i for i, n in enumerate(('none const rpm map tps clt iat vbat adv
                                         'flags error tq tqpct run brake counter checksum gate gateup').split())}
 GROESSEN.update({n: 32 + i for i, n in enumerate('vss wfl wfr wrl wrr gear egt oilt oilp eth switch tqred aux1 aux2 aux3 tqup wahl wprog'.split())})
 GROESSEN.update({n: 50 + i for i, n in enumerate('tqk tqv klst fahrt vkmh wsfl wsfr wsrl wsrr anzg anz anzp led mil ac gra kl61 tqwun tqo tqi tqio'.split())})
-GROESSEN.update({n: 71 + i for i, n in enumerate('tqair nturb nabtr'.split())})     # nur Empfang
+GROESSEN.update({n: 71 + i for i, n in enumerate('tqair nturb nabtr nganz'.split())})     # nur Empfang
+GROESSEN['nmax'] = 75     # nur Senden: wirksame Drehzahlgrenze
 EINHEIT = dict(rpm='1/min', map='kPa', tps='%', clt='Grad C', iat='Grad C', vbat='0,1 V', adv='0,1 Grad', pw='0,01 ms', duty='%',
                lam1='0,001', lam2='0,001', kgh='0,1 kg/h', load='% / kPa', boost='0,1 %', pedal='0,1 %', knock='0,1 Grad', tq='Nm', tqpct='%')
 FORMATE = {n: i for i, n in enumerate('u8 s8 u16be u16le s16be s16le bit u12 u12h lo4 lo3 lo7 r12 r12h'.split())}
@@ -153,7 +154,7 @@ def _f8hp(tq_max):
                                                _c(5, 0xFF), _c(6, 0xFF), _c(7, 0xFF))),
             (0x3F9, 'tx', 1000, 8, kopf(0x37) + (_c(1, 0x10), _c(2, 0x80), (2, 'u8', 'run', 2, 1, 0), _c(3, 0x26),
                                                  (4, 'u8', 'clt', 1, 1, 48), (5, 'u8', 'clt', 1, 1, 48),
-                                                 _c(6, 0x01), _c(7, 0x47))),
+                                                 _c(6, 0x01), (7, 'u8', 'nmax', 1, 50, 0))),
             # Gang: Rohwert 5..12 = 1. bis 8. Gang (11/12 nach github.com/MagicOnioNn/ms45.1-4570LN00S-8hp-patch)
             (0x0BA, 'rx', 100, 8, ((0, 'lo4', 'gear', 1, 1, -4),)),
             # Momentenanforderung 0x0B0 (PT-CAN2), Aufbau nach github.com/damienmaguire/8HP-TCU CAN/egs_8hp_map.md:
@@ -166,7 +167,9 @@ def _f8hp(tq_max):
                                    (3, 'r12', 'tqup', 1, 2, -1023), (1, 'r12h', 'tqup', 1, 2, -1023),
                                    _art(0x09, 0x01, 'gateup'), _art(0x0F, 3, 'gateup', True), _art(0x0F, 5, 'gateup', True))),
             (0x1AF, 'rx', 100, 8, (_xs(3, 0x06), _zaehl(1, 0x0F, 15), (3, 'u16le', 'nturb', 1, 1, -2000), (5, 'u16le', 'nabtr', 1, 1, -2000))),
-            (0x3FD, 'rx', 500, 5, (_xs(3, 0x39), _zaehl(1, 0x0F, 15), (2, 'u8', 'wahl', 1, 1, 0))))
+            (0x3FD, 'rx', 500, 5, (_xs(3, 0x39), _zaehl(1, 0x0F, 15), (2, 'u8', 'wahl', 1, 1, 0),
+                                   # angezeigter Gang 1..8, sonst 0 (Byte 1 oben; nach einer rekonstruierten DBC des TCU)
+                                   (1, 'u8', 'nganz', 1, 16, 0))))
 
 def _art(maske, wert, was='gate', nicht=False):
     """Freigabe nach der Eingriffsart in Byte 6 von 0x0B0"""

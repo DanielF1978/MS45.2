@@ -153,13 +153,13 @@ def weights(axis, v):
     return ((len(axis) - 1, 1.0),)
 
 
-LAENGEN = {6928: 20, 6968: 21, 7164: 22, 7184: 23, 7188: 24, 7212: 25, 7216: 26, 7384: 27, 7692: 29, 7700: 30, 7788: 31, cal.SIZE: 32}          # .bin-Dateien haben keine Versionsangabe, nur ihre Laenge
+LAENGEN = {6928: 20, 6968: 21, 7164: 22, 7184: 23, 7188: 24, 7212: 25, 7216: 26, 7384: 27, 7692: 29, 7700: 30, 7788: 31, cal.SIZE: 33}          # .bin-Dateien haben keine Versionsangabe, nur ihre Laenge
 # Seit Version 26 kommen Felder nur am Ende dazu. Aeltere Dateien passen deshalb: {Dateiversion: (Laenge, erstes fehlendes Feld)}.
 # Die neuen Felder bekommen Werte, mit denen sich nichts aendert (ergaenze).
 VORGAENGER = {25: (7212, 'tq_up_nm'), 26: (7216, 'knk_kf'), 27: (7384, 'knk_gp'), 28: (7692, 'gear_rpm78'), 29: (7692, 'gear_rpm78'), 30: (7700, 'tq_adv_on'), 31: (7788, 'tq_up_lim')}
 
 
-GLEICH = ()             # Versionen mit genau denselben Feldern wie heute
+GLEICH = (32,)             # Versionen mit genau denselben Feldern wie heute
 
 
 def ergaenze(b, erstes):

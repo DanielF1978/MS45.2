@@ -11,24 +11,25 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 <a href="#tuner">Tuner</a> · <a href="#features">Features</a> · <a href="#status">Status</a> · <a href="#try-it">Try it</a> · <a href="#two-paths">Two paths</a> · <a href="#roadmap">Roadmap</a> · <a href="#contributing">Contributing</a>
 </p>
 
-<p align="center"><img src="assets/zahlen-en.svg" alt="Version 32 in numbers: 1 to 12 cylinders, 521 settings, 154 live values, 27 firing orders, 49 fault codes, 1232 individual checks passed" width="100%"></p>
+<p align="center"><img src="assets/zahlen-en.svg" alt="Version 33 in numbers: 1 to 12 cylinders, 521 settings, 154 live values, 27 firing orders, 49 fault codes, 1232 individual checks passed" width="100%"></p>
 
 > [!WARNING]
 > **In development.** Everything here has been checked in a computer model and in an emulator, but never on an ECU, an engine or in a vehicle. Not for use on public roads. Please read [liability and use](HAFTUNG.md) first.
 
 ## What is MS45.2?
 
-> **Source revision 32 – pre-release, not validated on hardware.** [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0). Screenshots and some test metrics are from version 29.
+> **Source revision 33 – pre-release, not validated on hardware.** [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0). Screenshots and some test metrics are from version 29.
 
 The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
 
 MS45.2 is a project name, not a BMW or Siemens designation. Public project scope: original MS45.1 hardware with its factory CJ120 wideband controllers. Source available under a noncommercial license.
 
-### New in versions 30 to 32
+### New in versions 30 to 33
 
 | Version | New |
 |---|---|
 | **32** | Blip requested over CAN can additionally be limited by engine speed; the 8HP template enters BMW's stock values |
+| **33** | 8HP: the gearbox receives the real rev limit; the gear is taken from the gearbox's own gear display |
 | **31** | Torque intervention for ZF 8HP: ignition by map on upshifts, remainder by injection cut or air path; throttle blip on downshifts; gear detection from the transmission speeds |
 | **30** | 8 gears: boost, rev limit and rev-match up to 8th gear, cruise control tested in 7th and 8th |
 
@@ -213,7 +214,7 @@ Model tested only. The air path needs torque-based load control (`mf_on`); the 8
 
 ## Status
 
-**Current state: version 32 (v0.32.0), 1 January 2027.** PowerPC build, full test suite on model and emulator, package integrity and Windows demo backend passed. [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) · [Changelog](CHANGELOG.md) (German).
+**Current state: version 33 (v0.33.0), 1 January 2027.** PowerPC build, full test suite on model and emulator, package integrity and Windows demo backend passed. [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) · [Changelog](CHANGELOG.md) (German).
 
 
 Visual Windows acceptance and ECU/engine validation remain pending.
@@ -257,12 +258,12 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 ## Try it
 
-**Without an ECU – start with the demo:** Download [Windows package v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; visual acceptance and the ECU connection remain untested.
+**Without an ECU – start with the demo:** Download [Windows package v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; visual acceptance and the ECU connection remain untested.
 
 **On the bench,** only with a spare ECU and a BDM adapter:
 
 1. Back up external flash, MPC flash and EEPROM via BDM.
-2. Download `MS45.2_ImageBuilder_v0.32.0.html` from the [release files](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) (the checked-in HTML is only a disabled build template), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.
+2. Download `MS45.2_ImageBuilder_v0.33.0.html` from the [release files](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) (the checked-in HTML is only a disabled build template), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.
 3. Write the image via BDM. The first flash is not possible via K-Line.
 4. In the tuner, go through the assistant (**F4**) and then the checklist (**F3**).
 
@@ -298,8 +299,8 @@ In detail, with test plan and target values: [guide](docs/Anleitung.html) (Germa
 
 | Folder | Contents |
 |---|---|
-| [Windows package v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) | Tuner for Windows, ready to run, brings its own Python |
-| [ImageBuilder v0.32.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0) | builds the flash image from your own dump, runs on your computer only |
+| [Windows package v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) | Tuner for Windows, ready to run, brings its own Python |
+| [ImageBuilder v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) | builds the flash image from your own dump, runs on your computer only |
 | [`docs/`](docs/) | [Guide (German)](docs/Anleitung.html), [features](#features), [hardware](docs/en/Hardware.md), [comparison](docs/en/Vergleich.md) |
 | [`firmware/`](firmware/) | Source code of the firmware (C) and the tuner (Python) |
 | [`tests/`](tests/) | Checks against model and emulator |

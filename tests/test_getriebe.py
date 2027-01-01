@@ -146,6 +146,19 @@ for satz in ((4.714,3.143,2.106,1.667,1.285,1.000,0.839,0.667),(5.000,3.200,2.14
     check('8HP: Gang aus Turbine/Abtrieb, 1. Gang %.2f'%satz[0],ist==[1,2,3,4,5,6,7,8],str(ist))
 check('8HP: in N und R kein Gang',n1af(e,3000,1500,0x60)['gang']==0 and n1af(e,3000,1500,0x40)['gang']==0)
 check('8HP: im Stand kein Gang',n1af(e,700,0)['gang']==0)
+# angezeigter Gang aus 0x3FD (Byte 1 oben) hat Vorrang vor Turbine / Abtrieb
+def n3fd(e,gang,anz=0x80,n=25):
+    for i in range(n):
+        d=bytearray([0,i%15,0,0,0,0,0,0]); d[3:5]=(int(1500*2.106)+2000).to_bytes(2,'little'); d[5:7]=(3500).to_bytes(2,'little'); d[0]=crck(0x43,d); rx(0,0x1AF,bytes(d))
+        p=bytearray([0,gang<<4|i%15,anz,0,0]); p[0]=crck(0x70,p); rx(0,0x3FD,bytes(p)); L.sim_go(20.0)
+    return e.live()['gang']
+check('8HP: angezeigter Gang 1..8 aus 0x3FD',[n3fd(e,g) for g in range(1,9)]==list(range(1,9)))
+check('8HP: ohne angezeigten Gang gilt Turbine/Abtrieb',[n3fd(e,0),n3fd(e,9)]==[3,3])
+check('8HP: angezeigter Gang nur in D',n3fd(e,5,0x60)==0)
+# Drehzahlgrenze an das Getriebe (0x3F9 Byte 7, 50 1/min je Stufe)
+for grenze in (6800,5500):
+    cfg,e=start(lambda k:(k.can_on.__setitem__(0,1),candef.getriebe(k,'8hp',0),setattr(k,'rev_limit',grenze)),warte=3500); d=last(0x3F9)
+    check('8HP: 0x3F9 meldet die Drehzahlgrenze %d'%grenze,d[7]==grenze//50 and d[0]==crc(0x37,d),d.hex())
 # Vorlage ueber die K-Line in das laufende Geraet
 cfg,e=start(lambda k:k.can_on.__setitem__(0,1),warte=600)
 candef.getriebe(e,'gs860'); L.sim_go(300.0)

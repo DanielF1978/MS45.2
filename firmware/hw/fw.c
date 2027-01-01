@@ -232,6 +232,11 @@ IN_FLASH static void switches(fw_t *f)
     f->s.tq_up_ok = GOT(CH_TQUP) != 0; f->s.tq_up_val = VAL(CH_TQUP);
 #define SPEZ(ch) (f->can.spez_ok >> ((ch) - CH_TQAIR) & 1)
     f->s.tq_air_ok = SPEZ(CH_TQAIR); f->s.tq_air_val = f->can.spez[0];
+    /* 8HP: angezeigter Gang aus 0x3FD (nur in D), sonst aus Turbine / Abtrieb */
+    if (!f->s.gear_can && SPEZ(CH_NGANZ) && GOT(CH_WAHL) && (VAL(CH_WAHL) & 0xE0) == 0x80) {
+        int g8 = f->can.spez[CH_NGANZ - CH_TQAIR];
+        if (g8 >= 1 && g8 <= 8) f->s.gear_can = g8;
+    }
     if (!f->s.gear_can && SPEZ(CH_NTURB) && SPEZ(CH_NABTR))     /* 8HP: Gang aus Turbine / Abtrieb */
         f->s.gear_can = gang_8hp(f->can.spez[CH_NTURB - CH_TQAIR], f->can.spez[CH_NABTR - CH_TQAIR],
                                  GOT(CH_WAHL) ? VAL(CH_WAHL) : 0x80);

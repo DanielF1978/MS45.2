@@ -35,8 +35,8 @@ jobs:
         run: JOBS=4 sh release/build.sh dependencies/python.tar.gz b5bd28026facbca690b9bd546d98e638a1fa9351298de0896f0d31073c4e7a81 dependencies/pyserial-3.5-py2.py3-none-any.whl c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0
       - uses: actions/upload-artifact@v4
         with:
-          name: MS45.2-v0.32.0-prerelease
-          path: release/dist/v0.32.0/
+          name: MS45.2-v0.33.0-prerelease
+          path: release/dist/v0.33.0/
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
@@ -53,13 +53,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: MS45.2-v0.32.0-prerelease
+          name: MS45.2-v0.33.0-prerelease
           path: candidate
       - name: Verify and run packaged Windows demo backend
         shell: pwsh
         run: |
-          $zip = Get-Item candidate/MS45.2_Tuner_v0.32.0_Windows.zip
-          $line = Get-Content candidate/SHA256SUMS.txt | Where-Object { $_ -match 'MS45.2_Tuner_v0.32.0_Windows.zip$' }
+          $zip = Get-Item candidate/MS45.2_Tuner_v0.33.0_Windows.zip
+          $line = Get-Content candidate/SHA256SUMS.txt | Where-Object { $_ -match 'MS45.2_Tuner_v0.33.0_Windows.zip$' }
           if ((Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower() -ne ($line -split ' ')[0]) { throw 'Checksum mismatch' }
           Expand-Archive $zip.FullName -DestinationPath package
           Set-Location package

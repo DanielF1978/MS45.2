@@ -27,11 +27,11 @@ html[lang="de"] .language-view[data-lang="en"],html[lang="en"] .language-view[da
 @media(max-width:500px){.languages button{padding:4px 5px;font-size:11px}.wordmark{font-size:19px}.top .search{min-width:0}.top{gap:7px}.top .menu{font-size:12px}}
 .article img{max-width:100%;height:auto}.article details{border:1px solid var(--line);border-radius:8px;margin:9px 0;padding:12px 15px;background:#fafcfd}.article summary{cursor:pointer;color:#18445b}.hero.full{display:block}.hero.full img{width:100%;max-height:none;object-fit:contain}.hero.full .hero-copy{padding:18px 24px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.hero.full .hero-copy h1{font-size:clamp(23px,3vw,34px);margin:0}.hero.full .hero-copy p{margin:5px 0 0}.cta{display:inline-block;background:#007f9f;color:white;font-weight:650;padding:9px 15px;border-radius:6px;margin:4px 5px 4px 0}.cta:hover{background:#005e75;color:white;text-decoration:none}.tuner-shot{border:1px solid var(--line);border-radius:8px;display:block;width:100%}.article table img{display:block;margin:auto}.facts{font-size:13px;font-weight:600;color:#526874;display:flex;flex-wrap:wrap;gap:9px 14px;margin:14px 0}.facts span{background:#edf5f8;border-radius:4px;padding:4px 8px}.article .table-wrap table{min-width:420px}.article .table-wrap table td img{max-width:100%}.article .table-wrap:has(img) table{min-width:0}
 </style></head><body><div class="language-view" data-lang="de" lang="de"><header class="top"><button class="menu" aria-label="Navigation öffnen" aria-expanded="false">Menü</button><a class="wordmark" href="#home">MS45.<span>2</span><small>WIKI</small></a><div class="search"><input type="search" placeholder="Dokumentation durchsuchen…" aria-label="Dokumentation durchsuchen"><span class="key">/</span><div class="search-results" hidden></div></div><div class="languages" role="group" aria-label="Sprache"><button data-set-lang="de" lang="de">DE</button><button data-set-lang="en" lang="en">EN</button></div><a class="git" href="https://github.com/DanielF1978/MS45.2">GitHub ↗</a></header><div class="layout"><aside class="sidebar"><nav aria-label="Wiki"><h2>Einstieg</h2><a href="#home" data-page="home">Übersicht</a><a href="#tuner" data-page="tuner">Tuner</a><a href="#ausprobieren" data-page="ausprobieren">Demo & Werkbank</a><a href="#bmw" data-page="bmw">BMW & M54</a><a href="#frei" data-page="frei">Andere Motoren</a><h2>Technik</h2><a href="#funktionen" data-page="funktionen">Funktionen</a><a href="#hardware" data-page="hardware">Hardware & Pinbelegung</a><a href="#aufbau" data-page="aufbau">Architektur</a><a href="#vergleich" data-page="vergleich">ECU-Vergleich</a><h2>Entwicklung</h2><a href="#stand" data-page="stand">Entwicklungsstand</a><a href="#fahrplan" data-page="fahrplan">Fahrplan</a><a href="#mitarbeiten" data-page="mitarbeiten">Mitarbeiten</a><a href="#support" data-page="support">Kaffeekasse</a><a href="#lizenz" data-page="lizenz">Lizenz</a></nav><p class="sidebar-note">Experimentelle Firmware · Hardwaretests ausstehend</p></aside><main class="workspace"><article class="article" data-page="home" data-title="Übersicht"><div class="breadcrumb"><a href="#home">Wiki</a> / Übersicht</div><section class="hero full"><img src="assets/evolution.svg" alt="MS45.1 → MS45.2 · Universal Programmable Engine Management"><div class="hero-copy"><div><h1>OEM hardware. Your engine.</h1><p>Freiprogrammierbare Motorsteuerung auf Basis der Siemens MS45.1.</p></div><a href="#tuner">Tuner entdecken →</a></div></section><div class="warning"><p><strong>Experimentell – keine Hardwarevalidierung.</strong> Nur Modell und Emulator; keine erprobte Motorabstimmung. Nicht für den Straßenverkehr. <a href="https://github.com/DanielF1978/MS45.2/blob/main/HAFTUNG.md">Haftung & Einsatz</a></p></div><blockquote>
-<p><strong>Quellstand 32 – Vorabversion, nicht an Hardware erprobt.</strong> <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">Download und Prüfsummen</a>. Screenshots und einige Prüfwerte stammen von Version 29.</p>
+<p><strong>Quellstand 33 – Vorabversion, nicht an Hardware erprobt.</strong> <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Download und Prüfsummen</a>. Screenshots und einige Prüfwerte stammen von Version 29.</p>
 </blockquote>
 <p>Die MS45.1 aus dem E46 bringt mit, was ein freies Steuergerät braucht: 32-Bit-Prozessor, je sechs Zünd- und Einspritzendstufen, Breitbandsonden, Klopfbaustein, E-Gas und zwei CAN-Busse. <strong>MS45.2</strong> ersetzt das BMW-Programm durch eine eigene, in C geschriebene Firmware. Eingestellt wird sie mit einem eigenen Programm am PC, ohne Programmierkenntnisse.</p>
 <p>MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfang: unveränderte MS45.1-Hardware mit serienmäßigen CJ120-Breitbandbausteinen. Der Quellcode steht unter einer nichtkommerziellen Lizenz.</p>
-<h3 id="de-home-s1" data-anchor="s1">Neu in Version 30 bis 32</h3>
+<h3 id="de-home-s1" data-anchor="s1">Neu in Version 30 bis 33</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr class="header">
@@ -45,17 +45,21 @@ html[lang="de"] .language-view[data-lang="en"],html[lang="en"] .language-view[da
 <td>Zwischengas über CAN zusätzlich nach Drehzahl begrenzbar; die 8HP-Vorlage trägt die Serienwerte von BMW ein</td>
 </tr>
 <tr class="even">
+<td><strong>33</strong></td>
+<td>8HP: das Getriebe erhält die echte Drehzahlgrenze; der Gang kommt aus der Ganganzeige des Getriebes</td>
+</tr>
+<tr class="odd">
 <td><strong>31</strong></td>
 <td>Momenteneingriff für ZF 8HP: beim Hochschalten Zündung nach Kennfeld, Rest Einspritzausblendung oder Luftpfad; beim Runterschalten Zwischengas; Gangerkennung aus den Getriebedrehzahlen</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>30</strong></td>
 <td>8 Gänge: Ladedruck, Drehzahlgrenze und Rev-Match bis zum 8. Gang, Tempomat in 7 und 8 getestet</td>
 </tr>
 </tbody>
 </table></div>
 <p>Nur im Modell geprüft. Der Luftpfad braucht die momentengeführte Laststeuerung (<code>mf_on</code>); dem 8HP fehlen noch weitere Botschaften. Einzelheiten: <a href="https://github.com/DanielF1978/MS45.2/blob/main/CHANGELOG.md">Änderungen</a>, <a href="#bmw">8HP</a>.</p>
-<h2 id="de-home-s2" data-anchor="s2">Der Tuner</h2><a href="#tuner"><img class="tuner-shot" src="assets/tuner-3d.png" alt="MS45.2 Tuner – 3D map"></a><p><a class="cta" href="#tuner">Screenshots & Bedienung →</a><a href="#ausprobieren">Demo ausprobieren →</a></p><h2 id="de-home-s3" data-anchor="s3">Version 32 auf einen Blick</h2><p class="facts"><span>521 Einstellungen</span><span>154 Messwerte</span><span>27 Zündfolgen</span><span>49 DTC</span><span>1232 gemeldete Prüfungen</span></p><h2 id="de-home-s4" data-anchor="s4">Dein nächstes Projekt</h2><p>Ideen für künftige Experimente, keine erprobten Umbauten.</p><div class="projects"><a href="#bmw"><img src="assets/presentation/project-turbo.svg" alt="M54-Turbo-Konzept"><span>M54-Turbo-Konzept</span></a><a href="#frei"><img src="assets/presentation/project-swap.svg" alt="Individuelle Motorumbauten"><span>Individuelle Motorumbauten</span></a><a href="#funktionen"><img src="assets/presentation/project-race.svg" alt="Motorsport-Konzepte"><span>Motorsport-Konzepte</span></a><a href="#stand"><img src="assets/presentation/project-bench.svg" alt="Firmware & Messaufbau"><span>Firmware & Messaufbau</span></a></div><h2 id="de-home-s5" data-anchor="s5">Firmware entdecken</h2><div class="features"><a href="#funktionen"><img src="assets/presentation/feature-trigger.svg" alt="trigger"></a><a href="#funktionen"><img src="assets/presentation/feature-boost.svg" alt="boost"></a><a href="#funktionen"><img src="assets/presentation/feature-launch.svg" alt="launch"></a><a href="#funktionen"><img src="assets/presentation/feature-flex.svg" alt="flex"></a><a href="#funktionen"><img src="assets/presentation/feature-can.svg" alt="can"></a><a href="#funktionen"><img src="assets/presentation/feature-tuning.svg" alt="tuning"></a></div><p><a href="#funktionen">Alle Funktionen →</a></p></article><article class="article" data-page="tuner" data-title="Tuner" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Tuner</div><h1>Tuner</h1><p align="center"><img src="assets/tuner-3d.png" alt="MS45.2 Tuner mit Zündkennfeld in 3D, Messwerten und Graph-Log" width="100%"></p>
+<h2 id="de-home-s2" data-anchor="s2">Der Tuner</h2><a href="#tuner"><img class="tuner-shot" src="assets/tuner-3d.png" alt="MS45.2 Tuner – 3D map"></a><p><a class="cta" href="#tuner">Screenshots & Bedienung →</a><a href="#ausprobieren">Demo ausprobieren →</a></p><h2 id="de-home-s3" data-anchor="s3">Version 33 auf einen Blick</h2><p class="facts"><span>521 Einstellungen</span><span>154 Messwerte</span><span>27 Zündfolgen</span><span>49 DTC</span><span>1232 gemeldete Prüfungen</span></p><h2 id="de-home-s4" data-anchor="s4">Dein nächstes Projekt</h2><p>Ideen für künftige Experimente, keine erprobten Umbauten.</p><div class="projects"><a href="#bmw"><img src="assets/presentation/project-turbo.svg" alt="M54-Turbo-Konzept"><span>M54-Turbo-Konzept</span></a><a href="#frei"><img src="assets/presentation/project-swap.svg" alt="Individuelle Motorumbauten"><span>Individuelle Motorumbauten</span></a><a href="#funktionen"><img src="assets/presentation/project-race.svg" alt="Motorsport-Konzepte"><span>Motorsport-Konzepte</span></a><a href="#stand"><img src="assets/presentation/project-bench.svg" alt="Firmware & Messaufbau"><span>Firmware & Messaufbau</span></a></div><h2 id="de-home-s5" data-anchor="s5">Firmware entdecken</h2><div class="features"><a href="#funktionen"><img src="assets/presentation/feature-trigger.svg" alt="trigger"></a><a href="#funktionen"><img src="assets/presentation/feature-boost.svg" alt="boost"></a><a href="#funktionen"><img src="assets/presentation/feature-launch.svg" alt="launch"></a><a href="#funktionen"><img src="assets/presentation/feature-flex.svg" alt="flex"></a><a href="#funktionen"><img src="assets/presentation/feature-can.svg" alt="can"></a><a href="#funktionen"><img src="assets/presentation/feature-tuning.svg" alt="tuning"></a></div><p><a href="#funktionen">Alle Funktionen →</a></p></article><article class="article" data-page="tuner" data-title="Tuner" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Tuner</div><h1>Tuner</h1><p align="center"><img src="assets/tuner-3d.png" alt="MS45.2 Tuner mit Zündkennfeld in 3D, Messwerten und Graph-Log" width="100%"></p>
 
 <div class="table-wrap"><table>
 <tr>
@@ -237,7 +241,7 @@ html[lang="de"] .language-view[data-lang="en"],html[lang="en"] .language-view[da
 </details>
 
 <p><sub>¹ Eingebaut, aber noch ohne eigenen Test.</sub></p>
-</article><article class="article" data-page="stand" data-title="Entwicklungsstand" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Entwicklungsstand</div><h1>Entwicklungsstand</h1><p><strong>Aktueller Stand: Version 32 (v0.32.0), 01.01.2027.</strong> PowerPC-Build, Gesamttest im Modell und Emulator, Paketprüfung und Windows-Demo-Backend bestanden. <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">Download und Prüfsummen</a> · <a href="https://github.com/DanielF1978/MS45.2/blob/main/CHANGELOG.md">Änderungen</a>.</p>
+</article><article class="article" data-page="stand" data-title="Entwicklungsstand" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Entwicklungsstand</div><h1>Entwicklungsstand</h1><p><strong>Aktueller Stand: Version 33 (v0.33.0), 01.01.2027.</strong> PowerPC-Build, Gesamttest im Modell und Emulator, Paketprüfung und Windows-Demo-Backend bestanden. <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Download und Prüfsummen</a> · <a href="https://github.com/DanielF1978/MS45.2/blob/main/CHANGELOG.md">Änderungen</a>.</p>
 <p>Visuelle Windows-Abnahme und Erprobung am Steuergerät bzw. Motor stehen noch aus.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -355,11 +359,11 @@ html[lang="de"] .language-view[data-lang="en"],html[lang="en"] .language-view[da
 <li>Verbindung zwischen Tuner und Steuergerät ausprobieren</li>
 <li>Alle Startwerte am Motor abstimmen</li>
 </ul>
-</article><article class="article" data-page="ausprobieren" data-title="Demo &amp; Werkbank" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Demo &amp; Werkbank</div><h1>Demo & Werkbank</h1><p><strong>Ohne Steuergerät – zuerst die Demo:</strong> <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">Windows-Paket v0.32.0</a> herunterladen, ganz entpacken und <code>Tuner_Demo_starten.bat</code> doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Das Windows-Demo-Backend ist automatisiert geprüft; visuelle Abnahme und ECU-Verbindung sind noch ungeprüft.</p>
+</article><article class="article" data-page="ausprobieren" data-title="Demo &amp; Werkbank" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Demo &amp; Werkbank</div><h1>Demo & Werkbank</h1><p><strong>Ohne Steuergerät – zuerst die Demo:</strong> <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Windows-Paket v0.33.0</a> herunterladen, ganz entpacken und <code>Tuner_Demo_starten.bat</code> doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Das Windows-Demo-Backend ist automatisiert geprüft; visuelle Abnahme und ECU-Verbindung sind noch ungeprüft.</p>
 <p><strong>Auf der Werkbank,</strong> nur mit Ersatzgerät und BDM-Adapter:</p>
 <ol type="1">
 <li>Externen Flash, MPC-Flash und EEPROM per BDM sichern.</li>
-<li><code>MS45.2_ImageBuilder_v0.32.0.html</code> aus den <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">Release-Dateien</a> herunterladen (die HTML-Datei im Quellcode ist nur eine deaktivierte Build-Vorlage), im Browser öffnen und den eigenen Dump wählen (Stand 0044570LO02S). Die Seite baut das Abbild auf deinem Rechner, es wird nichts hochgeladen.</li>
+<li><code>MS45.2_ImageBuilder_v0.33.0.html</code> aus den <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Release-Dateien</a> herunterladen (die HTML-Datei im Quellcode ist nur eine deaktivierte Build-Vorlage), im Browser öffnen und den eigenen Dump wählen (Stand 0044570LO02S). Die Seite baut das Abbild auf deinem Rechner, es wird nichts hochgeladen.</li>
 <li>Abbild per BDM schreiben. Über K-Line geht das erste Aufspielen nicht.</li>
 <li>Im Tuner den Assistenten (<strong>F4</strong>) und danach die Checkliste (<strong>F3</strong>) durchgehen.</li>
 </ol>
@@ -410,11 +414,11 @@ html[lang="de"] .language-view[data-lang="en"],html[lang="en"] .language-view[da
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">Windows-Paket v0.32.0</a></td>
+<td><a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Windows-Paket v0.33.0</a></td>
 <td>Tuner für Windows, startfertig, mit eigenem Python</td>
 </tr>
 <tr class="even">
-<td><a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">ImageBuilder v0.32.0</a></td>
+<td><a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">ImageBuilder v0.33.0</a></td>
 <td>baut aus dem eigenen Dump das Flashabbild, läuft nur auf deinem Rechner</td>
 </tr>
 <tr class="odd">
@@ -1005,11 +1009,11 @@ sh tests/alle_tests.sh        # alle Tests, einzelne: sh tests/alle_tests.sh can
 <li><a href="https://www.shop.rusefi.com/shop/p/spring-blade-cyy7n">https://www.shop.rusefi.com/shop/p/spring-blade-cyy7n</a></li>
 </ul>
 </article><footer class="pagefooter">MS45.2 · Unabhängiges Entwicklungsprojekt · <a href="https://github.com/DanielF1978/MS45.2">Repository</a></footer></main><aside class="toc" aria-label="Contents"></aside></div></div><div class="language-view" data-lang="en" lang="en"><header class="top"><button class="menu" aria-label="Open navigation" aria-expanded="false">Menu</button><a class="wordmark" href="#home">MS45.<span>2</span><small>WIKI</small></a><div class="search"><input type="search" placeholder="Search documentation…" aria-label="Search documentation"><span class="key">/</span><div class="search-results" hidden></div></div><div class="languages" role="group" aria-label="Language"><button data-set-lang="de" lang="de">DE</button><button data-set-lang="en" lang="en">EN</button></div><a class="git" href="https://github.com/DanielF1978/MS45.2">GitHub ↗</a></header><div class="layout"><aside class="sidebar"><nav aria-label="Wiki"><h2>Getting started</h2><a href="#home" data-page="home">Overview</a><a href="#tuner" data-page="tuner">Tuner</a><a href="#ausprobieren" data-page="ausprobieren">Demo & bench</a><a href="#bmw" data-page="bmw">BMW & M54</a><a href="#frei" data-page="frei">Other engines</a><h2>Engineering</h2><a href="#funktionen" data-page="funktionen">Features</a><a href="#hardware" data-page="hardware">Hardware & pinout</a><a href="#aufbau" data-page="aufbau">Architecture</a><a href="#vergleich" data-page="vergleich">ECU comparison</a><h2>Development</h2><a href="#stand" data-page="stand">Development status</a><a href="#fahrplan" data-page="fahrplan">Roadmap</a><a href="#mitarbeiten" data-page="mitarbeiten">Contributing</a><a href="#support" data-page="support">Coffee fund</a><a href="#lizenz" data-page="lizenz">License</a></nav><p class="sidebar-note">Experimental firmware · hardware tests pending</p></aside><main class="workspace"><article class="article" data-page="home" data-title="Overview"><div class="breadcrumb"><a href="#home">Wiki</a> / Overview</div><section class="hero full"><img src="assets/evolution.svg" alt="MS45.1 → MS45.2 · Universal Programmable Engine Management"><div class="hero-copy"><div><h1>OEM hardware. Your engine.</h1><p>Standalone firmware and its own tuner for the Siemens MS45.1.</p></div><a href="#tuner">Explore the tuner →</a></div></section><div class="warning"><p><strong>Experimental firmware – no hardware validation.</strong> Model and emulator tests only; no verified engine calibration. Not for road use. <a href="https://github.com/DanielF1978/MS45.2/blob/main/HAFTUNG.md">Liability & use</a></p></div><blockquote>
-<p><strong>Source revision 32 – pre-release, not validated on hardware.</strong> <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">Download and checksums</a>. Screenshots and some test metrics are from version 29.</p>
+<p><strong>Source revision 33 – pre-release, not validated on hardware.</strong> <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Download and checksums</a>. Screenshots and some test metrics are from version 29.</p>
 </blockquote>
 <p>The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. <strong>MS45.2</strong> replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.</p>
 <p>MS45.2 is a project name, not a BMW or Siemens designation. Public project scope: original MS45.1 hardware with its factory CJ120 wideband controllers. Source available under a noncommercial license.</p>
-<h3 id="en-home-s1" data-anchor="s1">New in versions 30 to 32</h3>
+<h3 id="en-home-s1" data-anchor="s1">New in versions 30 to 33</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr class="header">
@@ -1023,17 +1027,21 @@ sh tests/alle_tests.sh        # alle Tests, einzelne: sh tests/alle_tests.sh can
 <td>Blip requested over CAN can additionally be limited by engine speed; the 8HP template enters BMW's stock values</td>
 </tr>
 <tr class="even">
+<td><strong>33</strong></td>
+<td>8HP: the gearbox receives the real rev limit; the gear is taken from the gearbox's own gear display</td>
+</tr>
+<tr class="odd">
 <td><strong>31</strong></td>
 <td>Torque intervention for ZF 8HP: ignition by map on upshifts, remainder by injection cut or air path; throttle blip on downshifts; gear detection from the transmission speeds</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>30</strong></td>
 <td>8 gears: boost, rev limit and rev-match up to 8th gear, cruise control tested in 7th and 8th</td>
 </tr>
 </tbody>
 </table></div>
 <p>Model tested only. The air path needs torque-based load control (<code>mf_on</code>); the 8HP still lacks further messages. Details: <a href="https://github.com/DanielF1978/MS45.2/blob/main/CHANGELOG.md">changelog</a> (German), <a href="#bmw">8HP</a>.</p>
-<h2 id="en-home-s2" data-anchor="s2">Meet the tuner</h2><a href="#tuner"><img class="tuner-shot" src="assets/tuner-3d-en.png" alt="MS45.2 Tuner – 3D map"></a><p><a class="cta" href="#tuner">Screenshots & workflow →</a><a href="#ausprobieren">Try demo →</a></p><h2 id="en-home-s3" data-anchor="s3">Version 32 at a glance</h2><p class="facts"><span>521 settings</span><span>154 live values</span><span>27 firing orders</span><span>49 DTC</span><span>1232 reported checks</span></p><h2 id="en-home-s4" data-anchor="s4">Your next project</h2><p>Concepts for future experiments, not validated builds.</p><div class="projects"><a href="#bmw"><img src="assets/presentation/project-turbo.svg" alt="M54 turbo concept"><span>M54 turbo concept</span></a><a href="#frei"><img src="assets/presentation/project-swap.svg" alt="Custom engine swaps"><span>Custom engine swaps</span></a><a href="#funktionen"><img src="assets/presentation/project-race.svg" alt="Motorsport concepts"><span>Motorsport concepts</span></a><a href="#stand"><img src="assets/presentation/project-bench.svg" alt="Firmware & bench testing"><span>Firmware & bench testing</span></a></div><h2 id="en-home-s5" data-anchor="s5">Explore the firmware</h2><div class="features"><a href="#funktionen"><img src="assets/presentation/en/feature-trigger.svg" alt="trigger"></a><a href="#funktionen"><img src="assets/presentation/en/feature-boost.svg" alt="boost"></a><a href="#funktionen"><img src="assets/presentation/en/feature-launch.svg" alt="launch"></a><a href="#funktionen"><img src="assets/presentation/en/feature-flex.svg" alt="flex"></a><a href="#funktionen"><img src="assets/presentation/en/feature-can.svg" alt="can"></a><a href="#funktionen"><img src="assets/presentation/en/feature-tuning.svg" alt="tuning"></a></div><p><a href="#funktionen">All features →</a></p></article><article class="article" data-page="tuner" data-title="Tuner" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Tuner</div><h1>Tuner</h1><p align="center"><img src="assets/tuner-3d-en.png" alt="MS45.2 Tuner with ignition map in 3D, live values and graph log" width="100%"></p>
+<h2 id="en-home-s2" data-anchor="s2">Meet the tuner</h2><a href="#tuner"><img class="tuner-shot" src="assets/tuner-3d-en.png" alt="MS45.2 Tuner – 3D map"></a><p><a class="cta" href="#tuner">Screenshots & workflow →</a><a href="#ausprobieren">Try demo →</a></p><h2 id="en-home-s3" data-anchor="s3">Version 33 at a glance</h2><p class="facts"><span>521 settings</span><span>154 live values</span><span>27 firing orders</span><span>49 DTC</span><span>1232 reported checks</span></p><h2 id="en-home-s4" data-anchor="s4">Your next project</h2><p>Concepts for future experiments, not validated builds.</p><div class="projects"><a href="#bmw"><img src="assets/presentation/project-turbo.svg" alt="M54 turbo concept"><span>M54 turbo concept</span></a><a href="#frei"><img src="assets/presentation/project-swap.svg" alt="Custom engine swaps"><span>Custom engine swaps</span></a><a href="#funktionen"><img src="assets/presentation/project-race.svg" alt="Motorsport concepts"><span>Motorsport concepts</span></a><a href="#stand"><img src="assets/presentation/project-bench.svg" alt="Firmware & bench testing"><span>Firmware & bench testing</span></a></div><h2 id="en-home-s5" data-anchor="s5">Explore the firmware</h2><div class="features"><a href="#funktionen"><img src="assets/presentation/en/feature-trigger.svg" alt="trigger"></a><a href="#funktionen"><img src="assets/presentation/en/feature-boost.svg" alt="boost"></a><a href="#funktionen"><img src="assets/presentation/en/feature-launch.svg" alt="launch"></a><a href="#funktionen"><img src="assets/presentation/en/feature-flex.svg" alt="flex"></a><a href="#funktionen"><img src="assets/presentation/en/feature-can.svg" alt="can"></a><a href="#funktionen"><img src="assets/presentation/en/feature-tuning.svg" alt="tuning"></a></div><p><a href="#funktionen">All features →</a></p></article><article class="article" data-page="tuner" data-title="Tuner" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Tuner</div><h1>Tuner</h1><p align="center"><img src="assets/tuner-3d-en.png" alt="MS45.2 Tuner with ignition map in 3D, live values and graph log" width="100%"></p>
 
 <div class="table-wrap"><table>
 <tr>
@@ -1215,7 +1223,7 @@ sh tests/alle_tests.sh        # alle Tests, einzelne: sh tests/alle_tests.sh can
 </details>
 
 <p><sub>¹ Built in, but without its own test so far.</sub></p>
-</article><article class="article" data-page="stand" data-title="Development status" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Development status</div><h1>Development status</h1><p><strong>Current state: version 32 (v0.32.0), 1 January 2027.</strong> PowerPC build, full test suite on model and emulator, package integrity and Windows demo backend passed. <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">Download and checksums</a> · <a href="https://github.com/DanielF1978/MS45.2/blob/main/CHANGELOG.md">Changelog</a> (German).</p>
+</article><article class="article" data-page="stand" data-title="Development status" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Development status</div><h1>Development status</h1><p><strong>Current state: version 33 (v0.33.0), 1 January 2027.</strong> PowerPC build, full test suite on model and emulator, package integrity and Windows demo backend passed. <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Download and checksums</a> · <a href="https://github.com/DanielF1978/MS45.2/blob/main/CHANGELOG.md">Changelog</a> (German).</p>
 <p>Visual Windows acceptance and ECU/engine validation remain pending.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1333,11 +1341,11 @@ sh tests/alle_tests.sh        # alle Tests, einzelne: sh tests/alle_tests.sh can
 <li>Try the connection between tuner and ECU</li>
 <li>Tune all starting values on the engine</li>
 </ul>
-</article><article class="article" data-page="ausprobieren" data-title="Demo &amp; bench" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Demo &amp; bench</div><h1>Demo & bench</h1><p><strong>Without an ECU – start with the demo:</strong> Download <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">Windows package v0.32.0</a>, unpack all of it and double-click <code>Tuner_Demo_starten.bat</code>. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; visual acceptance and the ECU connection remain untested.</p>
+</article><article class="article" data-page="ausprobieren" data-title="Demo &amp; bench" hidden><div class="breadcrumb"><a href="#home">Wiki</a> / Demo &amp; bench</div><h1>Demo & bench</h1><p><strong>Without an ECU – start with the demo:</strong> Download <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Windows package v0.33.0</a>, unpack all of it and double-click <code>Tuner_Demo_starten.bat</code>. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; visual acceptance and the ECU connection remain untested.</p>
 <p><strong>On the bench,</strong> only with a spare ECU and a BDM adapter:</p>
 <ol type="1">
 <li>Back up external flash, MPC flash and EEPROM via BDM.</li>
-<li>Download <code>MS45.2_ImageBuilder_v0.32.0.html</code> from the <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">release files</a> (the checked-in HTML is only a disabled build template), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.</li>
+<li>Download <code>MS45.2_ImageBuilder_v0.33.0.html</code> from the <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">release files</a> (the checked-in HTML is only a disabled build template), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.</li>
 <li>Write the image via BDM. The first flash is not possible via K-Line.</li>
 <li>In the tuner, go through the assistant (<strong>F4</strong>) and then the checklist (<strong>F3</strong>).</li>
 </ol>
@@ -1388,11 +1396,11 @@ sh tests/alle_tests.sh        # alle Tests, einzelne: sh tests/alle_tests.sh can
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">Windows package v0.32.0</a></td>
+<td><a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Windows package v0.33.0</a></td>
 <td>Tuner for Windows, ready to run, brings its own Python</td>
 </tr>
 <tr class="even">
-<td><a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.32.0">ImageBuilder v0.32.0</a></td>
+<td><a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">ImageBuilder v0.33.0</a></td>
 <td>builds the flash image from your own dump, runs on your computer only</td>
 </tr>
 <tr class="odd">

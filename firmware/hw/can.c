@@ -180,7 +180,7 @@ __attribute__((noinline)) static void send(fw_t *fw, int i)
         }
         else if (ch == CH_COUNTER) x = c->counter[i] % ((s->ofs ? s->ofs : 255) + 1) * (s->mul > 0 ? s->mul : 1);
         else {
-            if (ch == CH_GATE || ch == CH_GATEUP || ch >= CH_TXEND || (ch > CH_GATEUP && ch < CH_EXT)) continue;
+            if (ch == CH_GATE || ch == CH_GATEUP || (ch >= CH_TXEND && ch != CH_NMAX) || (ch > CH_GATEUP && ch < CH_EXT)) continue;
             fw_wert(fw, ch, &x);
             x = (int16_t)x;
             if (ch >= CH_VKMH && ch < CH_TQO && x < 0) return;              /* keine gueltige Geschwindigkeit: nicht senden */
@@ -353,6 +353,7 @@ int fw_wert(const fw_t *f, unsigned ch, int32_t *x)
     case CH_PEDAL: v = e->cfg->etc_on ? f->etc.pedal : m->tps_pct * 10;      /* 0,1 %; mit Gaszug ist die Klappe das Pedal */
                    ok = e->cfg->etc_on ? !f->etc.fault : !(bad & (1 << AD_TPS)); break;
     case CH_TQ:    v = e->tq_nm; break;
+    case CH_NMAX:  v = drehzahlgrenze(e, f->etc.fault, f->hfm_fail); ok = 0; break;   /* 1/min */
     case CH_TQPCT: v = e->tq_pct; break;
     case CH_VKMH:  v = kmh; ok = v >= 0; break;
     /* ab hier nur fuer den CAN */
