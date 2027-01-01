@@ -16,7 +16,13 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 > [!WARNING]
 > **In development.** Everything here has been checked in a computer model and in an emulator, but never on an ECU, an engine or in a vehicle. Not for use on public roads. Please read [liability and use](HAFTUNG.md) first.
 
-## New in versions 30 to 32
+## What is MS45.2?
+
+The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
+
+MS45.2 is a project name, not a BMW or Siemens designation. Public project scope: original MS45.1 hardware with its factory CJ120 wideband controllers. Source available under a noncommercial license.
+
+### New in versions 30 to 32
 
 | Version | New |
 |---|---|
@@ -25,12 +31,6 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 | **30** | 8 gears: boost, rev limit and rev-match up to 8th gear, cruise control tested in 7th and 8th |
 
 Model tested only. The air path needs torque-based load control (`mf_on`); the 8HP still lacks further messages. Details: [changelog](CHANGELOG.md) (German), [8HP](docs/en/BMW.md).
-
-## What is MS45.2?
-
-The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
-
-MS45.2 is a project name, not a BMW or Siemens designation. Public project scope: original MS45.1 hardware with its factory CJ120 wideband controllers. Source available under a noncommercial license.
 
 ## Tuner
 

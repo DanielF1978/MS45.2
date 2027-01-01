@@ -16,7 +16,13 @@ Vom BMW M54 bis zum Einzylinder, auf einem gebrauchten Seriensteuergerät.
 > [!WARNING]
 > **Entwicklungsstand.** Alles hier ist im Rechenmodell und im Emulator geprüft, aber noch nie auf einem Steuergerät, an einem Motor oder im Fahrzeug. Nicht für den Straßenverkehr. Bitte zuerst [Haftung und Einsatz](HAFTUNG.md) lesen.
 
-## Neu in Version 30 bis 32
+## Was ist MS45.2?
+
+Die MS45.1 aus dem E46 bringt mit, was ein freies Steuergerät braucht: 32-Bit-Prozessor, je sechs Zünd- und Einspritzendstufen, Breitbandsonden, Klopfbaustein, E-Gas und zwei CAN-Busse. **MS45.2** ersetzt das BMW-Programm durch eine eigene, in C geschriebene Firmware. Eingestellt wird sie mit einem eigenen Programm am PC, ohne Programmierkenntnisse.
+
+MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfang: unveränderte MS45.1-Hardware mit serienmäßigen CJ120-Breitbandbausteinen. Der Quellcode steht unter einer nichtkommerziellen Lizenz.
+
+### Neu in Version 30 bis 32
 
 | Version | Neu |
 |---|---|
@@ -25,12 +31,6 @@ Vom BMW M54 bis zum Einzylinder, auf einem gebrauchten Seriensteuergerät.
 | **30** | 8 Gänge: Ladedruck, Drehzahlgrenze und Rev-Match bis zum 8. Gang, Tempomat in 7 und 8 getestet |
 
 Nur im Modell geprüft. Der Luftpfad braucht die momentengeführte Laststeuerung (`mf_on`); dem 8HP fehlen noch weitere Botschaften. Einzelheiten: [Änderungen](CHANGELOG.md), [8HP](docs/BMW.md).
-
-## Was ist MS45.2?
-
-Die MS45.1 aus dem E46 bringt mit, was ein freies Steuergerät braucht: 32-Bit-Prozessor, je sechs Zünd- und Einspritzendstufen, Breitbandsonden, Klopfbaustein, E-Gas und zwei CAN-Busse. **MS45.2** ersetzt das BMW-Programm durch eine eigene, in C geschriebene Firmware. Eingestellt wird sie mit einem eigenen Programm am PC, ohne Programmierkenntnisse.
-
-MS45.2 ist ein Projektname, keine Bezeichnung von BMW oder Siemens. Projektumfang: unveränderte MS45.1-Hardware mit serienmäßigen CJ120-Breitbandbausteinen. Der Quellcode steht unter einer nichtkommerziellen Lizenz.
 
 ## Tuner
 
