@@ -2079,5 +2079,9 @@ HELP = {
  "tq_adv_kf": {
   "t": "",
   "s": "ab Version 31: spaetester Zuendwinkel beim Momenteneingriff ueber Drehzahl und Last, (Grad + 16) * 4 wie tq_mbt"
+ },
+ "tq_up_lim": {
+  "t": "",
+  "s": "ab Version 32: Grenze des Zwischengas-Moments ueber CAN nach Drehzahl, Nm (zusaetzlich zu tq_up_nm, 250 = ohne)"
  }
 }

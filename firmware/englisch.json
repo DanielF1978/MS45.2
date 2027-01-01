@@ -822,6 +822,8 @@
 "Höchste Drehzahl. Darüber werden Kraftstoff oder Funken abgeschaltet.": "Highest engine speed. Above it fuel or sparks are cut.",
 "Höchste Zieldrehzahl": "Highest target rpm",
 "Höchster Saugrohrdruck": "Highest manifold pressure",
+"Zwischengas: Grenze nach Drehzahl": "Throttle blip: limit by engine speed",
+"Zusätzliche Grenze für das Zwischengas je Drehzahl. 250 Nm heißt ohne Wirkung. Die 8HP-Vorlage trägt die Serienwerte von BMW ein.": "Additional blip limit per engine speed. 250 Nm means no effect. The 8HP template enters BMW's stock values.",
 "Höchstes Moment beim Zwischengas": "Maximum torque during throttle blip",
 "Höchstgeschwindigkeit": "Top speed",
 "Höchstgeschwindigkeit. 0 = keine. Braucht ein Geschwindigkeitssignal.": "Top speed. 0 = none. Needs a speed signal.",

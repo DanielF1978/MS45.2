@@ -497,6 +497,8 @@ typedef struct {
     /* ab Version 31: spaetester Zuendwinkel beim Momenteneingriff ueber Drehzahl und Last, (Grad + 16) * 4 wie tq_mbt */
     uint8_t  tq_adv_on;
     kf_t     tq_adv_kf;
+    /* ab Version 32: Grenze des Zwischengas-Moments ueber CAN nach Drehzahl, Nm (zusaetzlich zu tq_up_nm, 250 = ohne) */
+    curve_t  tq_up_lim;
 } cfg_t;
 
 #define GAENGE 8

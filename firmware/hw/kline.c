@@ -24,7 +24,7 @@ static const struct { uint16_t off, len; } writable[] = {
     R(inj_flow, lam_fuel), R(tq_on, tq_map), F(nk_ctl), R(nk_pre_s, nk_target_mv), R(tq_up_on, tq_up_tps), R(tq_eta, tq_lam),
     R(gpo, tacho_ppr),
     F(sw_neu), R(tev_max, tev_kf), R(sl_last, kh_clt_max), R(ac_gas, ac_rpm_max), F(eb_ein), R(kk_inv, ll_lern),
-    R(gra_on, kat_mv), R(diag, wd_clt), R(mil_maske, zyl_zw), R(last2_mix, ve2), R(lam_v0, lam_v5), F(fq_ppkm), R(vvt_mehr, led_n), R(sm_on, rm_reserve), F(tq_up_nm), R(knk_kf, ron_tank_ds), R(gear_rpm78, rev_gang78), F(tq_adv_on), F(tq_adv_kf),
+    R(gra_on, kat_mv), R(diag, wd_clt), R(mil_maske, zyl_zw), R(last2_mix, ve2), R(lam_v0, lam_v5), F(fq_ppkm), R(vvt_mehr, led_n), R(sm_on, rm_reserve), F(tq_up_nm), R(knk_kf, ron_tank_ds), R(gear_rpm78, rev_gang78), F(tq_adv_on), F(tq_adv_kf), F(tq_up_lim),
 };
 
 static int may_write(unsigned off, unsigned n)
@@ -76,7 +76,7 @@ static const grenze_t grenzen[] = {
     E(warn_out, 0, OUT_N - 1), E(tacho_out, 0, OUT_X4_17), E(tacho_ppr, 0, 6),
     E(sys_fix, 0, 1), E(lam_fuel, 0, 1), E(tq_on, 0, 2), E(tq_req, 0, TQ_NM), E(tq_cut, 0, 2), E(tq_adv_on, 0, 1), E(nk_ctl, 0, 1),
     E(tq_max_nm, 0, 2000), E(tq_ret_max, 0, 400), E(tq_max_ms, 0, 5000), E(tq_up_on, 0, 2), E(tq_up_pedal, 0, 100),
-    E(tq_up_max_ms, 0, 1500), Y(tq_up_tps, 0, 40), E(nk_limit, 0, 60), E(nk_heat_mv, 0, 12000), E(nk_target_mv, 0, 900),
+    E(tq_up_max_ms, 0, 1500), Y(tq_up_tps, 0, 40), Y(tq_up_lim, 0, 250), E(nk_limit, 0, 60), E(nk_heat_mv, 0, 12000), E(nk_target_mv, 0, 900),
     Y(iat_adv, -300, 0), E(gear_tol, 0, 20), E(map2_boost, 0, 150), E(ff_boost, 0, 150), W(boost_gear, boost_gear[0], 0, 150),
     ZW(adv2), W(lam_map.v, lam_map.v[0][0], 100, 255), E(tc_on, 0, 1), E(tc_front, 0, 1), E(tc_ret_max, 0, 250), E(tc_cut_max, 0, 90), E(ff_src, 0, FF_AN2),
     E(ff_sub, 0, 100), Y(ff_fac, 90, 180), Y(ff_adv, 0, 80), Y(ff_crank, 0, 150), Y(ff_wue, 0, 80),

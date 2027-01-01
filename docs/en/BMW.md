@@ -55,5 +55,5 @@ Based on the logs and notes in [damienmaguire/8HP-TCU](https://github.com/damien
 | `0x3FD` (100 ms) | P, R, N, D display; a gear is only derived in D |
 
 - Upshift: ignition is retarded first, at most by "Max retard" and never later than the map "Latest ignition angle during intervention". Injection cut covers the remainder (sequential only, otherwise sparks are skipped). With torque-based load control (`mf_on`) the throttle also closes according to the slow value.
-- Downshift: throttle blip, limited by the blip torque limit. Needs electronic throttle.
+- Downshift: throttle blip, limited by the blip torque limit and additionally by the limit per engine speed (the template enters the stock values: 50 Nm up to 2000 rpm, 10 Nm at 6000 rpm). Needs electronic throttle.
 - Open: no real torque request has been logged yet, and `0x0B0` is only "likely" sent by the transmission. The unit of the output speed is unconfirmed. The transmission needs further messages (including the immobiliser response) and will probably not engage a gear without them.

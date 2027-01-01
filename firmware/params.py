@@ -479,6 +479,7 @@ mf_ki|3|Regler I|
 mf_max|3|Größtes Moment|%
 tq_up_on|2|Zwischengas|||o=aus,Moment in Nm,Zieldrehzahl (VW DSG)
 tq_up_nm|2|Höchstes Moment beim Zwischengas|Nm
+tq_up_lim|2|Zwischengas: Grenze nach Drehzahl|Nm|1|x=1/min:1
 tq_up_tps|2|Zwischengas: Moment → Klappe|%|1|x=% Moment:1
 tq_up_pedal|2|Nur bis Fahrpedal|%
 tq_up_max_ms|2|Längstens|s|0.001

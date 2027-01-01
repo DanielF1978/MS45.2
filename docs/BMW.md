@@ -63,5 +63,5 @@ Nach den Mitschnitten und der Beschreibung in [damienmaguire/8HP-TCU](https://gi
 | `0x3FD` (100 ms) | Anzeige P, R, N, D; ein Gang wird nur in D erkannt |
 
 - Hochschalten: Zuerst geht die Zündung zurück, höchstens um „Rücknahme max“ und nie später als das Kennfeld „Spätester Zündwinkel beim Eingriff“. Den Rest übernimmt die Einspritzausblendung (nur sequentiell, sonst fallen Funken aus). Mit „Momentengeführte Laststeuerung“ (`mf_on`) schließt zusätzlich die Drosselklappe nach dem langsamen Wert.
-- Runterschalten: Zwischengas, begrenzt durch „Höchstes Moment beim Zwischengas“. Braucht E-Gas.
+- Runterschalten: Zwischengas, begrenzt durch „Höchstes Moment beim Zwischengas“ und zusätzlich durch „Zwischengas: Grenze nach Drehzahl“ (die Vorlage trägt die Serienwerte ein: 50 Nm bis 2000/min, 10 Nm bei 6000/min). Braucht E-Gas.
 - Offen: Eine echte Momentenanforderung wurde noch nicht mitgeschnitten, die Botschaft `0x0B0` ist dem Getriebe nur „wahrscheinlich“ zugeordnet. Die Einheit der Abtriebsdrehzahl ist nicht bestätigt. Dem Getriebe fehlen weitere Botschaften (unter anderem die Antwort der Wegfahrsperre), ohne die es vermutlich keinen Gang einlegt.

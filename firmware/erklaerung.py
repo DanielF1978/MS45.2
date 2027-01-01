@@ -441,6 +441,7 @@ boost_gear|Ladedruck je Gang in Prozent des Überdrucks. Die erste Spalte gilt, 
 boost_gear78|Ladedruck im 7. und 8. Gang in Prozent des Überdrucks.
 tq_eff|Wie viel Moment übrig bleibt, wenn später als optimal gezündet wird.
 tq_map|Moment bei Grundzündwinkel in Prozent des Bezugsmoments. Nur bei Momentenschätzung „Kennfeld“.
+tq_up_lim|Zusätzliche Grenze für das Zwischengas je Drehzahl. 250 Nm heißt ohne Wirkung. Die 8HP-Vorlage trägt die Serienwerte von BMW ein.
 tq_up_tps|Wie weit die Klappe für das angeforderte Moment öffnet.
 tq_eta|Anteil der Kraftstoffenergie, der bei optimaler Zündung am Kolben ankommt. Nur für die Momentenschätzung.
 tq_mbt|Zündwinkel mit dem größten Moment. Nur für die Momentenschätzung, der Motor zündet nach dem Zündkennfeld.

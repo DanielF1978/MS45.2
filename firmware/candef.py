@@ -206,6 +206,16 @@ def _wert(ziel, name, wert=None):
         if wert is None: return getattr(ziel, name)
         setattr(ziel, name, wert)
 
+def _serienkurve(ziel):
+    """Zwischengas-Grenze nach Drehzahl auf die Serienwerte setzen, solange noch keine eigene eingetragen ist."""
+    geraet = hasattr(ziel, 'write')
+    y = ziel.get('tq_up_lim.y') if geraet else list(ziel.tq_up_lim.y)
+    if min(y) < 250: return
+    neu = sim.curve(sim.ZG_SERIE)
+    for teil in ('x', 'y'):
+        if geraet: ziel.set('tq_up_lim.' + teil, list(getattr(neu, teil)))
+        else: getattr(ziel.tq_up_lim, teil)[:] = list(getattr(neu, teil))
+
 def getriebe(ziel, name, bus=0):
     """Ersetzt die ganze CAN-Belegung durch die Vorlage und schaltet Momentenschaetzung bzw. -anforderung ein."""
     bau, req = GETRIEBE[name]
@@ -236,6 +246,7 @@ def getriebe(ziel, name, bus=0):
         cut = _wert(ziel, 'tq_cut')
         if not (cut[0] if isinstance(cut, list) else cut): _wert(ziel, 'tq_cut', 2)
         _wert(ziel, 'tq_adv_on', 1)
+        _serienkurve(ziel)
     # Konfigurationen der Version 25 haben hier 0 (keine Grenze)
     nm = _wert(ziel, 'tq_up_nm')
     if bau in (_bn6hp, _ssg, _dsg_pq35, _f8hp) and not (nm[0] if isinstance(nm, list) else nm): _wert(ziel, 'tq_up_nm', 50)

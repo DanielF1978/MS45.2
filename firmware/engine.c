@@ -387,6 +387,8 @@ IN_FLASH static unsigned tq_up(engine_t *e, const sensors_t *s, int cranking)
     e->blip_ms++;
     if (e->rm_dk || g->tq_up_on == 2) return e->rm_dk;
     if (g->tq_up_nm && req > g->tq_up_nm) req = g->tq_up_nm;
+    int lim = curve_get(&g->tq_up_lim, e->rpm);
+    if (lim < 250 && req > lim) req = lim < 0 ? 0 : lim;
     int pct = req * 100 / g->tq_max_nm, t = curve_get(&g->tq_up_tps, pct > 100 ? 100 : pct);
     return t < 0 ? 0 : t > 100 ? 100 : t;
 }

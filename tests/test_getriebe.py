@@ -114,6 +114,13 @@ check('8HP: wahlweise Funken auslassen: Einspritzung bleibt',z1<z0/2 and abs(i1-
 def spaet(k): k.tq_adv_kf=sim.mkkf(lambda r,l:(10+16)*4)
 cfg2,e2=seqstart(spaet); v,_=messen(cfg2,e2,art=2,luft=0,zuend=0)
 check('8HP: Kennfeld begrenzt den spaetesten Winkel auf 10 Grad',abs(v['adv_01']-100)<=10 and v['cuts']>5,'adv %d, ausgelassen %d'%(v['adv_01'],v['cuts']))
+# Zwischengas-Grenze nach Drehzahl (Serienwerte BMW)
+cfg=sim.config(); candef.getriebe(cfg,'8hp',0)
+kurve=lambda n: sim.L.curve_get(C.byref(cfg.tq_up_lim),n)
+sim.L.curve_get.restype=C.c_int16
+check('8HP: Vorlage traegt die Seriengrenze des Zwischengases ein',[kurve(n) for n in (1200,2000,3000,4000,5000,6000,6500)]==[50,50,40,30,20,10,10],str([kurve(n) for n in (1200,2000,3000,4000,5000,6000,6500)]))
+cfg=sim.config()
+check('Ab Werk begrenzt die Kennlinie nicht',list(cfg.tq_up_lim.y)==[250]*8)
 cfg,e=mit('8hp',warte=3500)
 v=eingriff(e,art=2,luft=0,zuend=0,falsch=True)
 check('8HP: falsche Pruefsumme wird verworfen, Eingriff endet',v['tq_ret_01']==0,'ret %d'%v['tq_ret_01'])
