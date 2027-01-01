@@ -11,7 +11,7 @@ Vom BMW M54 bis zum Einzylinder, auf einem gebrauchten Seriensteuergerät.
 <a href="#tuner">Tuner</a> · <a href="#funktionen">Funktionen</a> · <a href="#stand">Stand</a> · <a href="#ausprobieren">Ausprobieren</a> · <a href="#zwei-wege">Zwei Wege</a> · <a href="#fahrplan">Fahrplan</a> · <a href="#mitarbeiten">Mitarbeiten</a>
 </p>
 
-<p align="center"><img src="assets/zahlen.svg" alt="Version 32 in Zahlen: 1 bis 12 Zylinder, 521 Einstellungen, 154 Messwerte, 27 Zündfolgen, 49 Fehlercodes, 1235 bestandene Einzelprüfungen" width="100%"></p>
+<p align="center"><img src="assets/zahlen.svg" alt="Version 32 in Zahlen: 1 bis 12 Zylinder, 521 Einstellungen, 154 Messwerte, 27 Zündfolgen, 49 Fehlercodes, 1232 bestandene Einzelprüfungen" width="100%"></p>
 
 > [!WARNING]
 > **Entwicklungsstand.** Alles hier ist im Rechenmodell und im Emulator geprüft, aber noch nie auf einem Steuergerät, an einem Motor oder im Fahrzeug. Nicht für den Straßenverkehr. Bitte zuerst [Haftung und Einsatz](HAFTUNG.md) lesen.

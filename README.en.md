@@ -11,7 +11,7 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 <a href="#tuner">Tuner</a> · <a href="#features">Features</a> · <a href="#status">Status</a> · <a href="#try-it">Try it</a> · <a href="#two-paths">Two paths</a> · <a href="#roadmap">Roadmap</a> · <a href="#contributing">Contributing</a>
 </p>
 
-<p align="center"><img src="assets/zahlen-en.svg" alt="Version 32 in numbers: 1 to 12 cylinders, 521 settings, 154 live values, 27 firing orders, 49 fault codes, 1235 individual checks passed" width="100%"></p>
+<p align="center"><img src="assets/zahlen-en.svg" alt="Version 32 in numbers: 1 to 12 cylinders, 521 settings, 154 live values, 27 firing orders, 49 fault codes, 1232 individual checks passed" width="100%"></p>
 
 > [!WARNING]
 > **In development.** Everything here has been checked in a computer model and in an emulator, but never on an ECU, an engine or in a vehicle. Not for use on public roads. Please read [liability and use](HAFTUNG.md) first.
