@@ -63,5 +63,5 @@ jobs:
           if ((Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower() -ne ($line -split ' ')[0]) { throw 'Checksum mismatch' }
           Expand-Archive $zip.FullName -DestinationPath package
           Set-Location package
-          & ./python/python.exe -c "import serial, demo_sim, tune, tuner, grenzen; assert serial.__version__=='3.5'; e=tune.Ecu(demo_sim.SimEcu()); e.big=False; info=e.info(); assert info[1]==grenzen.VERSION==32; a=tuner.App(e,info,True); a.poll(); assert a.live; print('Actual packaged Windows runtime, DLLs and demo backend: OK')"
+          & ./python/python.exe -c "import serial, demo_sim, tune, tuner, grenzen; assert serial.__version__=='3.5'; e=tune.Ecu(demo_sim.SimEcu()); e.big=False; info=e.info(); assert info[1]==grenzen.VERSION==33; a=tuner.App(e,info,True); a.poll(); assert a.live; print('Actual packaged Windows runtime, DLLs and demo backend: OK')"
           if ($LASTEXITCODE -ne 0) { throw 'Windows smoke test failed' }
