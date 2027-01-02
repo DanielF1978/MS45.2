@@ -10,6 +10,7 @@ Firmware unverändert (Version 33).
 
 **Tuner (English):** new “CAN layout” view under “Device” (bytes and bits per message, scaling, value lists). The `6hp-bn2000` preset now matches a vehicle log in 0x130 and 0x0A8. After Ctrl+C, Windows no longer asks to terminate the batch job.
 - 0x43F (Automatik): die Ansicht zeigt jetzt auch die Felder laut ms4x.net, die die DME nicht liest (grau schraffiert), und die Werte für Gang und Momentenrücknahme.
+- Firmware: Rückwärtsgang bei CAN11H-Getrieben (0x43F, Wert 7 = R laut ms4x.net) zählt nicht mehr als 7. Gang; bei gemeldetem R wird auch kein Gang aus Drehzahl und Geschwindigkeit geschätzt. Neue BIN, Version bleibt 33. Nur in der Nachbildung geprüft.
 
 ## Tuner-Korrektur (02.01.2027)
 - Der M54B22 wird als 320i, 2,2 l angezeigt (bisher fälschlich 325i, 2,5 l) und steht im Assistenten zur Wahl, wenn eine passende Konfiguration vorliegt. Werte unverändert.

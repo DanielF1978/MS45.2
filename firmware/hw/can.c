@@ -241,6 +241,7 @@ __attribute__((noinline)) static void receive(fw_t *fw, int i)
         if (last >= len) continue;                           /* Botschaft zu kurz */
         int32_t x = take(d, s);
         if (s->fmt != CF_BIT) x = x * s->mul / (s->div ? s->div : 1) + s->ofs;
+        if (s->chan == CH_GEAR && s->fmt == CF_LO3 && f->id == 0x43F && x == 7) x = -2;   /* EGS1: 7 = R */
         if (s->chan == CH_TQRED || s->chan == CH_TQUP || s->chan == CH_TQAIR) {   /* -1 = keine Anforderung */
             int leer = (s->fmt == CF_U12 || s->fmt == CF_U12H) && (take(d, s) == 0x7FF || take(d, s) == -0x800);
             if (s->fmt == CF_R12 || s->fmt == CF_R12H) leer = take(d, s) == 0xFFF;   /* leer, gesperrt */

@@ -30,6 +30,8 @@ for name in ('gs20','gs860','6hp-can11h'):
 cfg,e=mit('gs20'); v=e.live(); nm=v['moment_nm']
 v=anf(e,0x43F,[3,0,0,0xFF,0,0,0,0])
 check('CAN11H: 0xFF = keine Anforderung, Gang 3 gelesen',v['tq_ret_01']==0 and v['gear']==3,'ret %d gang %d'%(v['tq_ret_01'],v['gear']))
+v=anf(e,0x43F,[7,0,0,0xFF,0,0,0,0])
+check('CAN11H: Gangwert 7 = R, kein Vorwaertsgang',v['gear']==-2 and v['gang']==0,'gear %d gang %d'%(v['gear'],v['gang']))
 roh=int(nm*0.7*256/300)
 v=anf(e,0x43F,[3,0,0,roh,0,0,0,0])
 check('CAN11H: Anforderung 70 % nimmt Zuendung zurueck',v['tq_ret_01']>0 and v['moment_nm']<=nm*0.75,'%d -> %d Nm, %d/10 Grad'%(nm,v['moment_nm'],v['tq_ret_01']))

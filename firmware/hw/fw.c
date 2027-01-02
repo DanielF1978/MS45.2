@@ -223,7 +223,7 @@ IN_FLASH static void switches(fw_t *f)
     unsigned ok = f->can.ext_valid;
 #define GOT(ch) (ok & (1u << ((ch) - CH_EXT)))
 #define VAL(ch) x[(ch) - CH_EXT]
-    f->s.gear_can = GOT(CH_GEAR) && VAL(CH_GEAR) > 0 ? VAL(CH_GEAR) : 0;
+    f->s.gear_can = !GOT(CH_GEAR) ? 0 : VAL(CH_GEAR) == -2 ? GANG_R : VAL(CH_GEAR) > 0 ? VAL(CH_GEAR) : 0;   /* -2 = R */
     f->s.egt_ok = GOT(CH_EGT) != 0; f->s.egt = VAL(CH_EGT);
     f->s.whl_ok = GOT(CH_WFL) && GOT(CH_WFR) && GOT(CH_WRL) && GOT(CH_WRR);
     for (int i = 0; i < 4; i++) f->s.whl[i] = x[CH_WFL - CH_EXT + i] < 0 ? 0 : x[CH_WFL - CH_EXT + i];

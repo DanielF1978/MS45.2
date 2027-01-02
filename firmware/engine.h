@@ -502,6 +502,7 @@ typedef struct {
     curve_t  tq_up_lim;
 } cfg_t;
 
+#define GANG_R 255      /* gear_can: Getriebe meldet Rueckwaertsgang (kein Vorwaertsgang, nichts aus v/n schaetzen) */
 #define GAENGE 8
 #define CAN_NSPEZ (CH_SPEZ_END - CH_TQAIR)
 static inline unsigned gang_rpm(const cfg_t *g, int i)  { return i < 6 ? g->gear_rpm[i] : g->gear_rpm78[i - 6]; }   /* i = Gang - 1 */
