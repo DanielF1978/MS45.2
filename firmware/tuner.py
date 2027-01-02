@@ -175,7 +175,7 @@ def ergaenze(b, erstes):
         sim.tq_vorgabe(c)
     sim.zg_vorgabe(c)
     return kodiere(cal.Cfg, dekodiere(cal.Cfg, bytes(c), 'little'), 'big')
-MOTOR = {2494: 'M54B25', 2979: 'M54B30'}
+MOTOR = {2171: 'M54B22', 2494: 'M54B25', 2979: 'M54B30'}
 
 
 def basis():

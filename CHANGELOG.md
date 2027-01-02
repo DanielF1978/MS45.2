@@ -2,6 +2,10 @@
 
 Motorfunktionen nur im Modell und im Emulator geprüft. **Version 21 bis 24 nicht benutzen:** Dort zählte die Luft des Leerlaufstellers zehnfach.
 
+## Tuner-Korrektur (02.01.2027)
+- Der M54B22 wird als 320i, 2,2 l angezeigt (bisher fälschlich 325i, 2,5 l) und steht im Assistenten zur Wahl, wenn eine passende Konfiguration vorliegt. Werte unverändert.
+- English: the M54B22 is now labelled 320i, 2.2 l (was wrongly shown as 325i, 2.5 l).
+
 ## Flasher 8.1 (02.01.2027)
 Firmware und Tuner unverändert (Version 33).
 - Bedienung per Doppelklick: COM-Port und Zustand werden selbst erkannt, Menü für Auslesen, Aufspielen und Rückweg.

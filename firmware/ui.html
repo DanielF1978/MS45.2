@@ -643,7 +643,7 @@ const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
 async function exportTune(){if(!online){msg('Keine Verbindung, nichts gespeichert');return}await reload();download(L('MS45X_Abstimmung_{0}.json',stamp()),JSON.stringify({format:'ms45x-tune',version:INFO.version,demo:INFO.demo,values:V}),'application/json')}
 function leaves(x,path,out){if(x!==null&&typeof x==='object')for(const k of Object.keys(x))leaves(x[k],[...path,Array.isArray(x)?+k:k],out);else out.push({p:path,v:x})}
 async function exportBin(){try{const h=(await post('bin',{values:V})).hex,a=E('a',{href:URL.createObjectURL(new Blob([new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)))])),download:L('MS45X_Abstimmung_{0}.bin',stamp())});document.body.append(a);a.click();a.remove()}catch(x){msg(x.message)}}
-const MOT={2494:'M54B25',2979:'M54B30'};
+const MOT={2171:'M54B22',2494:'M54B25',2979:'M54B30'};
 /* Ganze Motorkonfiguration: das Steuergeraet prueft sie, schaltet um und startet neu; danach stammt jeder Wert aus der Datei */
 let laedt=false,fertig='',zurListe=0;
 const ERSETZT='Alles im Steuergerät wird ersetzt, auch HFM-Kennlinie und Anschlussbelegung. Gelernte Werte und Fehlerspeicher werden gelöscht, danach startet das Steuergerät neu. Bricht das Laden ab, bleibt der bisherige Stand gültig.';
@@ -677,7 +677,7 @@ function gangDlg(){zu();const w=gaenge(V).map(x=>x/10),neu=[],auto=E('p',{class:
     setTimeout(schau,150)};schau()}
 async function motorDlg(){zu();try{REF=await get('/konfigs')}catch(e){REF=[]}await eigeneLesen();
   const r=ref();dlg('Motorkonfiguration laden',[E('p',{},r?L('Im Steuergerät: {0}{1}',r.motor,(P.some(p=>her(p)==='neu')?', von dir geändert.':', unverändert wie geliefert.')):'Im Steuergerät ist keine der mitgelieferten Konfigurationen.'),
-    E('div',{class:'cards'},...REF.map(k=>k.fehler?B('err',E('b',{},k.datei),k.fehler):E('button',{onclick:()=>pruefDlg({datei:k.datei},k.motor)},E('b',{},k.motor),k.motor==='M54B30'?'330i, 3,0 l':'325i, 2,5 l',E('br'),L('Version {0}, mit Serienwerten',INFO.version)))),
+    E('div',{class:'cards'},...REF.map(k=>k.fehler?B('err',E('b',{},k.datei),k.fehler):E('button',{onclick:()=>pruefDlg({datei:k.datei},k.motor)},E('b',{},k.motor),({M54B22:'320i, 2,2 l',M54B25:'325i, 2,5 l',M54B30:'330i, 3,0 l'})[k.motor]||'',E('br'),L('Version {0}, mit Serienwerten',INFO.version)))),
     REF.length?null:B('warn','Der Ordner „Konfigurationen“ liegt nicht neben dem Tuner. Du kannst die Datei selbst auswählen.'),
     EIG.length?E('div',{class:'chk eig'},E('h4',{},'Selbst gespeichert'),...EIG.map(m=>E('div',{class:'it'},m.fehler?E('div',{},m.name,E('div',{},E('small',{},m.fehler))):E('div',{},E('a',{onclick:()=>pruefDlg({format:'ms45x-tune',version:INFO.version,demo:m.demo,values:m.values},m.name)},m.name),E('small',{},'  '+tag(m.zeit)+(m.demo?U(', aus dem Demo-Modus'):'')))))):null,
     E('p',{},L('Auch andere Dateien (.json oder .bin) lassen sich laden, sie müssen zu Version {0} gehören.',INFO.version))],[['Abbrechen'],['Assistent …',()=>assiDlg()],['Eigene Datei wählen …',()=>$('kfile').click()]],1)}
@@ -947,7 +947,7 @@ function asZeig(){if(as.s===6){asEnde();return}
   const b=asB(),eigen=asEigen(),inhalt=[asKopf()],box=E('div',{class:'chk'});inhalt.push(box);
   if(as.s===0){const wahl=(k,t,h)=>E('button',{class:as.basis===k?'on':'','data-b':k,onclick:()=>{if(as.basis!==k){as.basis=k;vorgabe()}asZeig()}},E('b',{},t),h);
     box.append(E('p',{},'Womit fängst du an? Der Assistent fragt nur Grundsätzliches ab und ändert bis zum letzten Schritt nichts im Steuergerät.'),
-      E('div',{class:'cards zwei'},refM('M54B25')?wahl('M54B25','M54B25','325i, 2,5 l, mit Serienwerten'):null,refM('M54B30')?wahl('M54B30','M54B30','330i, 3,0 l, mit Serienwerten'):null,wahl('ist','Jetziger Stand','behält alles, was du schon gemessen und eingestellt hast'),wahl('eigen','Eigener Motor','1 bis 6, 8 oder 12 Zylinder, Auto oder Motorrad')));
+      E('div',{class:'cards zwei'},refM('M54B22')?wahl('M54B22','M54B22','320i, 2,2 l, mit Serienwerten'):null,refM('M54B25')?wahl('M54B25','M54B25','325i, 2,5 l, mit Serienwerten'):null,refM('M54B30')?wahl('M54B30','M54B30','330i, 3,0 l, mit Serienwerten'):null,wahl('ist','Jetziger Stand','behält alles, was du schon gemessen und eingestellt hast'),wahl('eigen','Eigener Motor','1 bis 6, 8 oder 12 Zylinder, Auto oder Motorrad')));
     if(!REF.some(r=>r.values))box.append(B('warn','Der Ordner „Konfigurationen“ liegt nicht neben dem Tuner, M54B25 und M54B30 fehlen deshalb.'));
     if(as.basis==='eigen'){const s=E('select',{'data-k':'vor'},E('option',{value:''},'keine, freie Eingabe')),gr=(t,l)=>{if(l.length)s.append(E('optgroup',{label:t},...l))},n=E('input',{'data-k':'name',maxlength:50,placeholder:'VW 2.0 16V ABF',value:as.name});n.style.cssText='width:100%;text-align:left';n.oninput=()=>as.name=n.value;
       gr('Selbst gespeichert, neueste zuerst',EIG.map(m=>{const o=E('option',{value:'e:'+m.datei},m.name+' · '+tag(m.zeit)+(m.fehler?U(' (passt nicht)'):''));o.disabled=!!m.fehler;return o}));gr('BMW-Serie',REF.filter(r=>r.values).map(r=>E('option',{value:r.motor},r.motor)));
