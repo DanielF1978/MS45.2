@@ -39,7 +39,7 @@ Before the first start: checklist with F3.
   fault memory are cleared.
 - If your VIN is in the configuration, it is also in every saved file.
 
-Please start the demo first. A Windows runtime test still needs confirmation; the ECU connection has not been tested. The package is unsigned. Verify its origin and integrity before execution; do not bypass security warnings for an untrusted download.
+Please start the demo first. A Windows runtime test still needs confirmation; the ECU connection has only been tested on a bench, without an engine. The package is unsigned. Verify its origin and integrity before execution; do not bypass security warnings for an untrusted download.
 
 Included: Python 3.12.16 (astral-sh/python-build-standalone), pyserial, plus
 winbuild\libfw.dll and libengine.dll (built for Windows under Linux).

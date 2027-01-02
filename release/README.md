@@ -1,6 +1,6 @@
 # Release preparation / Release-Vorbereitung
 
-**Source revision 33 — pre-release only. Not validated on hardware, not flash-ready.** Version 29 binaries are deliberately not included in this branch; the HTML image builder is a disabled source template until a successful PowerPC build. The official v29 screenshots and metrics describe the prior revision. No engine/controller hardware validation.
+**Source revision 33 — pre-release only. Installation, restore and tuner connection tried on one bench ECU; engine control never run on an engine or vehicle.** Version 29 binaries are deliberately not included in this branch; the HTML image builder is a disabled source template until a successful PowerPC build. The official v29 screenshots and metrics describe the prior revision. No engine/controller hardware validation.
 
 1. Linux/WSL prerequisites: GCC, Clang, LLD, LLVM, MinGW-w64 x86_64 GCC, Python 3 and Unicorn.
 2. Obtain the upstream Windows x86_64 CPython runtime archive (python-build-standalone) and pyserial 3.5 wheel from their official sources. Independently check the official checksums. Inspect the licenses of the exact selected versions.

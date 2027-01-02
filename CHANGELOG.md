@@ -1,8 +1,20 @@
 # Änderungen
 
-Alles nur im Modell und im Emulator geprüft. **Version 21 bis 24 nicht benutzen:** Dort zählte die Luft des Leerlaufstellers zehnfach.
+Motorfunktionen nur im Modell und im Emulator geprüft. **Version 21 bis 24 nicht benutzen:** Dort zählte die Luft des Leerlaufstellers zehnfach.
+
+## Flasher 8.1 (02.01.2027)
+Firmware und Tuner unverändert (Version 33).
+- Bedienung per Doppelklick: COM-Port und Zustand werden selbst erkannt, Menü für Auslesen, Aufspielen und Rückweg.
+- Die passende Sicherung wird anhand der Seriennummer gefunden; eine fremde Sicherung wird vor dem Löschen abgelehnt.
+- Schnelles Auslesen mit 125000 Baud: rund 5 statt 30 Minuten (`--langsam` erzwingt den alten Weg).
+- Windows geht während des Vorgangs nicht in den Ruhezustand; ein Klick ins Fenster hält das Programm nicht mehr an.
+- Am Steuergerät auf dem Tisch geprüft: Aufspielen, Rückweg, schnelles Lesen. Rettung nach Abbruch nur im Nachbau.
+
+**Flasher 8.1 (English):** double-click menu, automatic COM port and backup detection, serial number check, about 5 instead of 30 minutes for a full read. Firmware and tuner unchanged. Tried on a bench ECU only.
 
 ## Version 33 (01.01.2027)
+- Neu: [Flasher](flasher/README.md) zum Aufspielen und Zurückspielen per K-Line, ohne BDM.
+- Erstmals auf einem Steuergerät am Tisch: Aufspielen, Start, Tuner-Verbindung und Rückweg zu BMW.
 - ZF 8HP: 0x3F9 meldet die wirksame Drehzahlgrenze. Bisher stand dort fest 3550/min.
 - ZF 8HP: Gang aus der Ganganzeige in 0x3FD (nur in D); ohne Anzeige wie bisher aus Turbinen- und Abtriebsdrehzahl, 0x0BA hat weiter Vorrang.
 - Beides nach einer rekonstruierten DBC des Getriebesteuergeräts, nicht am Getriebe geprüft. Wer eine eigene 8HP-Einstellung weiterverwendet, setzt die Vorlage `8hp` neu.

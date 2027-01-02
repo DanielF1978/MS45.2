@@ -4,7 +4,7 @@ For owners keeping the original M54 and vehicle environment while calibrating th
 
 ## Start and recovery
 - Since v21 the standalone firmware replaces the BMW program; no dual boot or automatic fallback.
-- Initial installation via BDM only. Recovery via BDM, or via programming mode and K-Line (emulator only).
+- Installation and recovery via K-Line with the [flasher](../../flasher/README.en.md), tested on one ECU on the bench. BDM as a fallback.
 - M54B25/B30 calibrations are not included. The F4 assistant calculates initial values, not verified tunes.
 
 ## Vehicle integration

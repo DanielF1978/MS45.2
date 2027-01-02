@@ -6,7 +6,7 @@ Für alle, die den Serienmotor und das Fahrzeugumfeld behalten und die Steuerung
 
 ## Start und Rückweg
 - Auf dem Gerät läuft nur die eigene Software. Den früheren Doppelstart mit Wahlsignal gibt es seit Version 21 nicht mehr, ein automatisches Zurückfallen auf die BMW-Software also auch nicht.
-- Aufspielen nur per BDM. Zurück zu BMW per BDM oder, bisher nur im Emulator, über den Programmiermodus und K-Line.
+- Aufspielen und Rückweg per K-Line mit dem [Flasher](../flasher/README.md), auf einem Gerät am Tisch geprüft. BDM als Notfallweg.
 - Abstimmungen für M54B25 und M54B30 sind nicht enthalten, weil sie aus BMW-Kennfeldern abgeleitet wären. Der Assistent (F4) rechnet vorsichtige Startwerte, abgestimmt wird am Motor.
 
 ## Was der M54 mitbringt

@@ -14,11 +14,11 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 <p align="center"><img src="assets/zahlen-en.svg" alt="Version 33 in numbers: 1 to 12 cylinders, 521 settings, 154 live values, 27 firing orders, 49 fault codes, 1232 individual checks passed" width="100%"></p>
 
 > [!WARNING]
-> **In development.** Everything here has been checked in a computer model and in an emulator, but never on an ECU, an engine or in a vehicle. Not for use on public roads. Please read [liability and use](HAFTUNG.md) first.
+> **In development.** Installation via K-Line, the tuner connection and restoring have been tested on one ECU on the bench. Everything that controls an engine has only been checked in a computer model and an emulator, never on an engine or in a vehicle. Not for use on public roads. Please read [liability and use](HAFTUNG.md) first.
 
 ## What is MS45.2?
 
-> **Source revision 33 – pre-release, not validated on hardware.** [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0). Screenshots and some test metrics are from version 29.
+> **Source revision 33 – pre-release, tried on an ECU on the bench only, without an engine.** [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0). Screenshots and some test metrics are from version 29.
 
 The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
 
@@ -28,8 +28,8 @@ MS45.2 is a project name, not a BMW or Siemens designation. Public project scope
 
 | Version | New |
 |---|---|
-| **32** | Blip requested over CAN can additionally be limited by engine speed; the 8HP template enters BMW's stock values |
 | **33** | 8HP: the gearbox receives the real rev limit; the gear is taken from the gearbox's own gear display |
+| **32** | Blip requested over CAN can additionally be limited by engine speed; the 8HP template enters BMW's stock values |
 | **31** | Torque intervention for ZF 8HP: ignition by map on upshifts, remainder by injection cut or air path; throttle blip on downshifts; gear detection from the transmission speeds |
 | **30** | 8 gears: boost, rev limit and rev-match up to 8th gear, cruise control tested in 7th and 8th |
 
@@ -217,18 +217,20 @@ Model tested only. The air path needs torque-based load control (`mf_on`); the 8
 **Current state: version 33 (v0.33.0), 1 January 2027.** PowerPC build, full test suite on model and emulator, package integrity and Windows demo backend passed. [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) · [Changelog](CHANGELOG.md) (German).
 
 
-Visual Windows acceptance and ECU/engine validation remain pending.
+Tested on an ECU on the bench: tuner connection with live values (1 January 2027), installation and restoring via K-Line with [flasher 8.1](flasher/README.en.md) (2 January 2027). Engine validation remains pending.
 
 | Component | Implemented | Checked in simulation | On the ECU |
 |---|:---:|:---:|:---:|
 | Ignition, injection, trigger wheels | ✅ | ✅ Model and emulator | ⬜ |
-| Start without the BMW program, saving to flash | ✅ | ✅ Model and emulator | ⬜ |
+| Start without the BMW program | ✅ | ✅ Model and emulator | ✅ Bench |
+| Saving to flash | ✅ | ✅ Model and emulator | ⬜ |
+| Install and restore via K-Line | ✅ | ✅ Simulated ECU | ✅ Bench |
 | VANOS, e-throttle, lambda, knock, octane factor | ✅ | ✅ Model | ⬜ |
 | Rev-match, torque, cruise control | ✅ | ✅ Model | ⬜ |
 | Sport, boost, flex fuel | ✅ | ✅ Model | ⬜ |
 | CAN, cluster, gearbox | ✅ | ✅ Model | ⬜ |
 | Auxiliaries, protection, diagnosis, OBD | ✅ | ✅ Model | ⬜ |
-| MS45.2 Tuner | ✅ | ✅ Demo backend tested on Windows | ⬜ |
+| MS45.2 Tuner | ✅ | ✅ Demo backend tested on Windows | ✅ Connection, live values |
 
 **Model** means the firmware runs on a PC against a simulated engine. **Emulator** means the finished machine code runs in an emulated PowerPC processor.
 
@@ -250,27 +252,26 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 **Still open**
 
-- Visual Windows acceptance of the tuner
 - Measure the levels of the ignition and injection outputs, the crank edge and some pin assignments
 - Check e-throttle, VANOS, lambda and knock with real components
-- Try the connection between tuner and ECU
+- Check saving from the tuner and restarting on the ECU
 - Tune all starting values on the engine
 
 ## Try it
 
-**Without an ECU – start with the demo:** Download [Windows package v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; visual acceptance and the ECU connection remain untested.
+**Without an ECU – start with the demo:** Download [Windows package v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; the ECU connection has been tested on the bench.
 
-**On the bench,** only with a spare ECU and a BDM adapter:
+**On the bench,** only with a spare ECU and a K-Line adapter (program version 0044570LO02S):
 
-1. Back up external flash, MPC flash and EEPROM via BDM.
-2. Download `MS45.2_ImageBuilder_v0.33.0.html` from the [release files](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) (the checked-in HTML is only a disabled build template), open it in your browser and select your own dump (version 0044570LO02S). The page builds the image on your computer, nothing is uploaded.
-3. Write the image via BDM. The first flash is not possible via K-Line.
-4. In the tuner, go through the assistant (**F4**) and then the checklist (**F3**).
+1. Get the [flasher](flasher/README.en.md) and `MS45.2_standalone_V33.bin` from the [release files](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0).
+2. Double-click the flasher and choose **2**. It first backs up the whole ECU (about 5 minutes); keep those files.
+3. In the tuner, go through the assistant (**F4**) and then the checklist (**F3**).
+4. To go back to BMW, double-click the flasher and choose **3**; it finds the backup by itself. A BDM adapter as a fallback is recommended.
 
 > [!CAUTION]
 > Do not connect any ignition coils before the levels have been measured with an oscilloscope. With the wrong polarity they are permanently energised.
 
-In detail, with test plan and target values: [guide](docs/Anleitung.html) (German, download it and open it in your browser).
+In detail, with test plan and target values: [guide](docs/en/Guide.html) (download it and open it in your browser).
 
 ## Two paths
 
@@ -300,7 +301,7 @@ In detail, with test plan and target values: [guide](docs/Anleitung.html) (Germa
 | Folder | Contents |
 |---|---|
 | [Windows package v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) | Tuner for Windows, ready to run, brings its own Python |
-| [ImageBuilder v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) | builds the flash image from your own dump, runs on your computer only |
+| [Flasher](flasher/README.en.md) | installs MS45.2 via K-Line and restores BMW |
 | [`docs/`](docs/) | [Guide (German)](docs/Anleitung.html), [features](#features), [hardware](docs/en/Hardware.md), [comparison](docs/en/Vergleich.md) |
 | [`firmware/`](firmware/) | Source code of the firmware (C) and the tuner (Python) |
 | [`tests/`](tests/) | Checks against model and emulator |

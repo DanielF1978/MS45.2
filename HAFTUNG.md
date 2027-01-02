@@ -2,7 +2,7 @@
 
 **Deutsch**
 
-- Entwicklungsstand. Nichts hier ist je auf einem Steuergerät, an einem Motor oder in einem Fahrzeug gelaufen.
+- Entwicklungsstand. Auf einem Steuergerät am Tisch liefen bisher nur Aufspielen, Rückweg und Tuner-Verbindung. Nichts hier ist je an einem Motor oder in einem Fahrzeug gelaufen.
 - Kein Betrieb im Straßenverkehr. Ein Fahrzeug mit dieser Software hat keine Betriebserlaubnis. Abgasreinigung, Überwachung der Drosselklappe und Diagnose der Serie sind nicht gleichwertig ersetzt.
 - Gedacht für Werkbank, Forschung und Motorsport auf abgesperrtem Gelände, durch Leute mit Fachkenntnis.
 - Falsche Einstellungen können Motor, Steuergerät und Bauteile zerstören, Brände auslösen und Menschen verletzen.
@@ -12,7 +12,7 @@
 
 **English**
 
-- Work in progress. Nothing here has ever run on an ECU, an engine or in a vehicle.
+- Work in progress. So far only installation, restoring and the tuner connection have been tried on one ECU on the bench. Nothing here has ever run on an engine or in a vehicle.
 - Not for use on public roads. A vehicle running this software is not road legal. Emission control, throttle monitoring and diagnostics of the original ECU are not replaced on an equal level.
 - Intended for bench work, research and motorsport on closed courses, by people with the necessary skills.
 - Wrong settings can destroy the engine, the ECU and components, cause fires and injure people.
