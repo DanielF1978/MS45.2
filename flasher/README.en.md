@@ -1,4 +1,4 @@
-# MS45X_Standalone 8.2 – installing MS45.2 via K-Line
+# MS45X_Standalone 8.3 – installing MS45.2 via K-Line
 
 [Deutsch](README.md)
 
@@ -31,6 +31,15 @@ BMW backup from the first installation. Learned values and fault memory are clea
 can be loaded with `MS45X_Standalone.exe COM1 --config <file>.cfg`.
 
 So far **verified against the simulated ECU on a PC only**, not on hardware.
+
+## Installing an older version
+
+If older released BIN files are next to the program (e.g. in `aeltere_Versionen`), choice **4** appears. It writes one
+of them the same way an update does. Only files with a known checksum are accepted. This works as long as the running
+software still answers on the K-line or the ECU is in programming mode. If it does not answer at all, only BDM is left.
+
+**Interrupted update:** if MS45.2 is already in memory, **2** or **4** does not read the ECU again; it uses the BMW
+backup from the first installation and offers the last saved settings. Verified on the simulated ECU only.
 
 ## Duration
 

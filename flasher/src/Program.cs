@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 
 namespace MS45X_Standalone
@@ -24,7 +24,7 @@ namespace MS45X_Standalone
                 args = rest.ToArray();
             }
             Console.OutputEncoding = System.Text.Encoding.UTF8;
-            Console.WriteLine(L.T("MS45X_Standalone Version 8.2 (02.01.2027)", "MS45X_Standalone version 8.2 (02.01.2027)"));
+            Console.WriteLine(L.T("MS45X_Standalone Version 8.3 (02.01.2027)", "MS45X_Standalone version 8.3 (02.01.2027)"));
             Assistent.WindowsAbsichern();
             if (args.Length == 0)
                 return Assistent.Start();
@@ -220,7 +220,8 @@ namespace MS45X_Standalone
                         flash = kl.ReadMemory(KLine.AreaRomx, 0, 0xFFFFF, (done, total) =>
                             Console.Write($"\r  {done * 100 / total,3}%"));
                         Console.WriteLine();
-                        string flashPath = Path.Combine(outDir, schreiben ? L.T($"{ts}_vor_Installation_Flash.bin", $"{ts}_before_install_Flash.bin") : $"{ts}_Flash.bin");
+                        bool bmw = IstBmwAbbild(flash);
+                        string flashPath = Path.Combine(outDir, schreiben && bmw ? L.T($"{ts}_vor_Installation_Flash.bin", $"{ts}_before_install_Flash.bin") : $"{ts}_Flash.bin");
                         File.WriteAllBytes(flashPath, flash);
                         Console.WriteLine(L.T("  gespeichert: ", "  saved: ") + flashPath);
 
@@ -228,7 +229,7 @@ namespace MS45X_Standalone
                         mpc = kl.ReadMemory(KLine.AreaLar, 0, (uint)(KLine.InternLength - 1), (done, total) =>
                             Console.Write($"\r  {done * 100 / total,3}%"));
                         Console.WriteLine();
-                        string mpcPath = Path.Combine(outDir, schreiben ? L.T($"{ts}_vor_Installation_MPC.bin", $"{ts}_before_install_MPC.bin") : $"{ts}_MPC.bin");
+                        string mpcPath = Path.Combine(outDir, schreiben && bmw ? L.T($"{ts}_vor_Installation_MPC.bin", $"{ts}_before_install_MPC.bin") : $"{ts}_MPC.bin");
                         File.WriteAllBytes(mpcPath, mpc);
                         Console.WriteLine(L.T("  gespeichert: ", "  saved: ") + mpcPath);
                         Console.WriteLine(L.T($"  Lesezeit: {(int)uhr.Elapsed.TotalMinutes} min {uhr.Elapsed.Seconds} s", $"  Read time: {(int)uhr.Elapsed.TotalMinutes} min {uhr.Elapsed.Seconds} s"));
@@ -348,7 +349,7 @@ namespace MS45X_Standalone
         /// <summary>true, wenn der letzte Aufruf von Run bis zum Reset geschrieben hat.</summary>
         internal static bool Geschrieben;
 
-        const int HookOffset = 0x717B4;
+        internal const int HookOffset = 0x717B4;
         internal const int TeilLaenge = 396616;
         const string TeilSha256 = "09f9ced60716ea8bb73cbd3d7bc50eff03d7d5a6a91203b55625cc8824c58e32";
         internal const uint TeilStand = 2027010202;
@@ -383,12 +384,28 @@ namespace MS45X_Standalone
         static bool Ist(string s, string a, string b) =>
             string.Equals(s, a, StringComparison.OrdinalIgnoreCase) || string.Equals(s, b, StringComparison.OrdinalIgnoreCase);
 
-        internal static void PruefeTeil(byte[] teil)
+        /// <summary>Fruehere, ausgelieferte Ausgaben: duerfen zum Zuruecksetzen auf einen aelteren Stand geschrieben werden.</summary>
+        static readonly string[][] Aeltere =
+        {
+            new[] { "396616", "096ae65c3950c383c05aeaa7f5301c502ecabb55556f629eeb2643b4002539ca", "v0.33.0, 02.01.2027" },
+            new[] { "396504", "33a1ed68a9bd0f92eb23b3e3761b9511dd70007e4c999740273e3d1d1c289468", "erste Ausgabe / first build, 02.01.2027" },
+        };
+
+        /// <summary>Bekannte MS45.2-Datei? "" = die aktuelle dieses Pakets, sonst Bezeichnung der aelteren, null = unbekannt.</summary>
+        internal static string Ausgabe(byte[] teil)
         {
             string sha;
             using (var s = System.Security.Cryptography.SHA256.Create())
                 sha = BitConverter.ToString(s.ComputeHash(teil)).Replace("-", "").ToLowerInvariant();
-            if (teil.Length != TeilLaenge || sha != TeilSha256)
+            if (teil.Length == TeilLaenge && sha == TeilSha256) return "";
+            foreach (string[] a in Aeltere)
+                if (teil.Length.ToString() == a[0] && sha == a[1]) return a[2];
+            return null;
+        }
+
+        internal static void PruefeTeil(byte[] teil)
+        {
+            if (Ausgabe(teil) == null)
                 throw new InvalidOperationException(L.T("Das ist nicht die gepruefte MS45.2-Datei (Laenge oder SHA-256 passt nicht).", "This is not the verified MS45.2 file (length or SHA-256 mismatch)."));
         }
 
@@ -403,6 +420,9 @@ namespace MS45X_Standalone
             string stand = System.Text.Encoding.ASCII.GetString(flash, 0x6031C, 12);
             if (stand != "0044570LO02S")
                 throw new InvalidOperationException(L.T("Programmstand ist nicht 0044570LO02S.", "Program version is not 0044570LO02S."));
+            if (!IstBmwAbbild(flash))
+                throw new InvalidOperationException(L.T("Diese Datei enthaelt schon MS45.2 und ist KEINE BMW-Sicherung. Bitte die Sicherung von der ersten Installation nehmen.",
+                                                        "This file already contains MS45.2 and is NOT a BMW backup. Please use the backup from the first installation."));
         }
 
         /// <summary>Seriennummer (9 Zeichen, wie SID 1A 89) aus einem 1-MB-Abbild; null = nicht vorhanden.

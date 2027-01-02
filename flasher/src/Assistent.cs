@@ -71,23 +71,37 @@ namespace MS45X_Standalone
                 Console.WriteLine(L.T("  2 = MS45.2 aufspielen (liest vorher automatisch eine Sicherung)", "  2 = Install MS45.2 (reads a backup first)"));
             }
             Console.WriteLine(L.T("  3 = Zurueck zu BMW (Sicherung wird automatisch gesucht)", "  3 = Back to BMW (backup is found automatically)"));
+            var aeltere = AeltereDateien();
+            if (aeltere.Count > 0)
+                Console.WriteLine(L.T("  4 = Aeltere MS45.2-Version aufspielen (falls ein Update Probleme macht)", "  4 = Install an older MS45.2 version (if an update causes trouble)"));
             Console.WriteLine(L.T("  0 = Beenden", "  0 = Quit"));
             string wahl = Frage(L.T("Auswahl: ", "Choice: "));
             string sicherung = Path.Combine(Ordner, L.T("Sicherung", "backup"));
 
             if (wahl == "1" && z == Zustand.Bmw)
                 return Program.Run(new[] { port, "--lesen", "--out", sicherung });
-            if (wahl == "2" && z != Zustand.Nichts)
+            if (wahl == "2" || wahl == "4" && aeltere.Count > 0)
             {
-                string bin = FindeMs452();
+                string bin;
+                if (wahl == "4")
+                {
+                    for (int i = 0; i < aeltere.Count; i++)
+                        Console.WriteLine($"  {i + 1} = {aeltere[i].Value}  ({Path.GetFileName(aeltere[i].Key)})");
+                    int n;
+                    if (!int.TryParse(Frage(L.T("Welche Version (0 = abbrechen): ", "Which version (0 = cancel): ")), out n) || n < 1 || n > aeltere.Count)
+                        return 1;
+                    bin = aeltere[n - 1].Key;
+                }
+                else
+                    bin = FindeMs452();
                 if (bin == null)
                 {
-                    Console.WriteLine(L.T("MS45.2_standalone_V33.bin fehlt. Bitte neben diese Datei legen: ", "MS45.2_standalone_V33.bin is missing. Please put it next to this program: ") + Ordner);
+                    Console.WriteLine(L.T("MS45.2_standalone_V33.bin fehlt oder ist nicht die aus diesem Paket. Bitte neben diese Datei legen: ", "MS45.2_standalone_V33.bin is missing or not the one from this package. Please put it next to this program: ") + Ordner);
                     return 2;
                 }
                 if (z == Zustand.Ms452)
                     return Update.Ablauf(port, bin, sicherung);
-                return Program.Run(new[] { port, "--ms45.2", bin, "--out", sicherung });
+                return AusBmwStellung(port, bin, sicherung);
             }
             if (wahl == "3")
                 return Zurueck(port, sicherung);
@@ -144,9 +158,32 @@ namespace MS45X_Standalone
         static string FindeMs452()
         {
             foreach (string f in Dateien(Ordner, "*.bin", 2))
-                if (new FileInfo(f).Length == Program.TeilLaenge)
+                if (Kennung(f) == "")
                     return f;
             return null;
+        }
+
+        static string Kennung(string f)
+        {
+            try
+            {
+                long n = new FileInfo(f).Length;
+                return n > 300000 && n < 520000 ? Program.Ausgabe(File.ReadAllBytes(f)) : null;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return null; }
+        }
+
+        /// <summary>Aeltere, bekannte MS45.2-Dateien im Programmordner (je Ausgabe einmal).</summary>
+        static List<KeyValuePair<string, string>> AeltereDateien()
+        {
+            var l = new List<KeyValuePair<string, string>>();
+            foreach (string f in Dateien(Ordner, "*.bin", 2))
+            {
+                string k = Kennung(f);
+                if (!string.IsNullOrEmpty(k) && l.All(x => x.Value != k))
+                    l.Add(new KeyValuePair<string, string>(f, k));
+            }
+            return l;
         }
 
         static IEnumerable<string> Dateien(string ordner, string muster, int tiefe)
@@ -207,6 +244,44 @@ namespace MS45X_Standalone
                 }
             }
             return flashPfad;
+        }
+
+        /// <summary>BMW-Software oder Programmiermodus. Liegt schon MS45.2 im Speicher (abgebrochenes Update),
+        /// wird mit der vorhandenen BMW-Sicherung geschrieben statt neu zu lesen.</summary>
+        static int AusBmwStellung(string port, string bin, string sicherung)
+        {
+            Directory.CreateDirectory(sicherung);
+            string seriennummer = null;
+            using (var kl = new KLine(port, Path.Combine(sicherung, "ms45x_assistent_log.txt")))
+            {
+                Program.InDenProgrammiermodus(kl);
+                byte[] h = kl.ReadMemory(KLine.AreaRomx, Program.HookOffset, Program.HookOffset + 3);
+                if (!(h[0] == 0x38 && h[1] == 0 && h[2] == 0 && h[3] == 0))
+                    seriennummer = kl.Seriennummer();
+            }
+            if (seriennummer == null)
+                return Program.Run(new[] { port, "--ms45.2", bin, "--out", sicherung });
+
+            Console.WriteLine();
+            Console.WriteLine(L.T("Auf dem Geraet liegt schon MS45.2 (z. B. Update unterbrochen). Es wird nicht neu gelesen.",
+                                  "The ECU already holds MS45.2 (e.g. an interrupted update). No new read is needed."));
+            string flash = SicherungWaehlen(seriennummer);
+            if (flash == null)
+                return 1;
+            int rc = Program.Run(new[] { port, "--update", bin, "--flash-backup", flash, "--mpc-backup", MpcZu(flash), "--out", sicherung });
+            if (!Program.Geschrieben || rc != 0)
+                return rc;
+
+            string cfg = Dateien(sicherung, "*.cfg", 0).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+            if (cfg == null)
+                return rc;
+            Console.WriteLine();
+            Console.WriteLine(L.T("Zuletzt gesicherte Einstellungen: ", "Last saved settings: ") + Path.GetFileName(cfg) +
+                L.T(" vom ", " dated ") + File.GetLastWriteTime(cfg).ToString("dd.MM.yyyy HH:mm"));
+            string a = Frage(L.T("Diese wieder laden? [ja/nein]: ", "Restore them? [yes/no]: ")).Trim().ToLowerInvariant();
+            if (a != "ja" && a != "j" && a != "yes" && a != "y")
+                return rc;
+            return Update.KonfigZurueck(port, cfg, Path.Combine(sicherung, "ms45x_assistent_log.txt"));
         }
 
         static int Zurueck(string port, string sicherung)

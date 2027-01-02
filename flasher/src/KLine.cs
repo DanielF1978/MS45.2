@@ -58,7 +58,7 @@ namespace MS45X_Standalone
             port.Open();
             if (logPath != null)
             {
-                log = new StreamWriter(logPath, false) { AutoFlush = true };
+                log = new StreamWriter(logPath, true) { AutoFlush = true };
                 log.WriteLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {comPort} {baud} 8E1");
             }
         }

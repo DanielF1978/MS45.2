@@ -1,4 +1,4 @@
-# MS45X_Standalone 8.2 – MS45.2 über K-Line aufspielen
+# MS45X_Standalone 8.3 – MS45.2 über K-Line aufspielen
 
 [English](README.en.md)
 
@@ -31,6 +31,16 @@ zurückladen und vergleichen. Dafür braucht es die BMW-Sicherung vom ersten Auf
 werden dabei gelöscht. Nicht geladene Einstellungen spielt `MS45X_Standalone.exe COM1 --konfig <Datei>.cfg` nach.
 
 Bisher **nur gegen den Steuergeräte-Nachbau am PC geprüft**, nicht am Gerät.
+
+## Ältere Version aufspielen
+
+Liegen ältere, ausgelieferte BIN-Dateien neben dem Programm (z. B. im Ordner `aeltere_Versionen`), erscheint die
+Wahl **4**. Sie schreibt eine davon, auf demselben Weg wie ein Update. Nur Dateien mit bekannter Prüfsumme werden
+angenommen. Das hilft, solange die laufende Software noch auf der K-Line antwortet oder das Gerät im
+Programmiermodus ist. Antwortet sie gar nicht mehr, bleibt BDM.
+
+**Unterbrochenes Update:** Liegt schon MS45.2 im Speicher, liest **2** bzw. **4** nicht neu aus, sondern nimmt die
+BMW-Sicherung vom ersten Aufspielen und bietet die zuletzt gesicherten Einstellungen an. Nur im Nachbau geprüft.
 
 ## Dauer
 
