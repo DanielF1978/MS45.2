@@ -18,7 +18,7 @@ Vom BMW M54 bis zum Einzylinder, auf einem gebrauchten Seriensteuergerät.
 
 ## Was ist MS45.2?
 
-> **Quellstand 33 – Vorabversion, am Steuergerät nur auf dem Tisch erprobt, ohne Motor.** [Download und Prüfsummen](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0). Screenshots und einige Prüfwerte stammen von Version 29.
+> **Quellstand 33 – Vorabversion, am Steuergerät nur auf dem Tisch erprobt, ohne Motor.** [Download und Prüfsummen](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1). Screenshots und einige Prüfwerte stammen von Version 29.
 
 Die MS45.1 aus dem E46 bringt mit, was ein freies Steuergerät braucht: 32-Bit-Prozessor, je sechs Zünd- und Einspritzendstufen, Breitbandsonden, Klopfbaustein, E-Gas und zwei CAN-Busse. **MS45.2** ersetzt das BMW-Programm durch eine eigene, in C geschriebene Firmware. Eingestellt wird sie mit einem eigenen Programm am PC, ohne Programmierkenntnisse.
 
@@ -214,10 +214,10 @@ Nur im Modell geprüft. Der Luftpfad braucht die momentengeführte Laststeuerung
 
 ## Stand
 
-**Aktueller Stand: Version 33 (v0.33.0), 01.01.2027.** PowerPC-Build, Gesamttest im Modell und Emulator, Paketprüfung und Windows-Demo-Backend bestanden. [Download und Prüfsummen](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) · [Änderungen](CHANGELOG.md).
+**Aktueller Stand: Version 33 (v0.33.0), 01.01.2027.** PowerPC-Build, Gesamttest im Modell und Emulator, Paketprüfung und Windows-Demo-Backend bestanden. [Download und Prüfsummen](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1) · [Änderungen](CHANGELOG.md).
 
 
-Am Steuergerät auf dem Tisch geprüft: Tuner-Verbindung mit Live-Werten (01.01.2027), Aufspielen und Rückweg per K-Line mit [Flasher 8.1](flasher/README.md) (02.01.2027). Erprobung am Motor steht noch aus.
+Am Steuergerät auf dem Tisch geprüft: Tuner-Verbindung mit Live-Werten (01.01.2027), Aufspielen, Rückweg, Update und Zurückstufen per K-Line mit [Flasher 8.3](flasher/README.md) (02.01.2027). Erprobung am Motor steht noch aus.
 
 | Baustein | Umgesetzt | Simuliert geprüft | Am Steuergerät |
 |---|:---:|:---:|:---:|
@@ -259,11 +259,11 @@ Anteil richtig gesetzter Zündfunken, ohne Synchronisationsverlust. Die Speicher
 
 ## Ausprobieren
 
-**Ohne Steuergerät – zuerst die Demo:** [Windows-Paket v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Das Windows-Demo-Backend ist automatisiert geprüft; die Verbindung zum Steuergerät ist auf dem Tisch geprüft.
+**Ohne Steuergerät – zuerst die Demo:** [Windows-Paket v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1) herunterladen, ganz entpacken und `Tuner_Demo_starten.bat` doppelklicken. Der Tuner läuft dann gegen einen gerechneten Motor. Das Windows-Demo-Backend ist automatisiert geprüft; die Verbindung zum Steuergerät ist auf dem Tisch geprüft.
 
 **Auf der Werkbank,** nur mit Ersatzgerät und K-Line-Adapter (Programmstand 0044570LO02S):
 
-1. [Flasher](flasher/README.md) und `MS45.2_standalone_V33.bin` aus den [Release-Dateien](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) laden.
+1. [Flasher](flasher/README.md) und `MS45.2_standalone_V33.bin` aus den [Release-Dateien](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1) laden.
 2. Flasher doppelklicken und **2** wählen. Vorher wird das ganze Gerät gesichert (rund 5 Minuten), die Dateien aufheben.
 3. Im Tuner den Assistenten (**F4**) und danach die Checkliste (**F3**) durchgehen.
 4. Zurück zu BMW: Flasher doppelklicken und **3** wählen, die Sicherung wird selbst gefunden. Ein BDM-Adapter als Notfallweg ist empfohlen.
@@ -300,7 +300,7 @@ Ausführlich, mit Prüfplan und Sollwerten: [Anleitung](docs/Anleitung.html) (he
 
 | Ordner | Inhalt |
 |---|---|
-| [Windows-Paket v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) | Tuner für Windows, startfertig, mit eigenem Python |
+| [Windows-Paket v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1) | Tuner für Windows, startfertig, mit eigenem Python |
 | [Flasher](flasher/README.md) | spielt MS45.2 per K-Line auf und stellt BMW wieder her |
 | [`docs/`](docs/) | [Anleitung](docs/Anleitung.html), [Funktionen](docs/Funktionen.md), [Hardware](docs/Hardware.md), [Vergleich](docs/Vergleich.md) |
 | [`firmware/`](firmware/) | Quellcode der Firmware (C) und des Tuners (Python) |

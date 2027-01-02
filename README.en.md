@@ -18,7 +18,7 @@ From the BMW M54 down to a single cylinder, on a used production ECU.
 
 ## What is MS45.2?
 
-> **Source revision 33 – pre-release, tried on an ECU on the bench only, without an engine.** [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0). Screenshots and some test metrics are from version 29.
+> **Source revision 33 – pre-release, tried on an ECU on the bench only, without an engine.** [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1). Screenshots and some test metrics are from version 29.
 
 The MS45.1 from the E46 already has what a configurable engine controller needs: a 32-bit processor, six ignition and six injection drivers, wideband sensors, a knock chip, electronic throttle and two CAN buses. **MS45.2** replaces the BMW program with its own firmware written in C. You set it up with its own PC program, no programming skills needed.
 
@@ -214,10 +214,10 @@ Model tested only. The air path needs torque-based load control (`mf_on`); the 8
 
 ## Status
 
-**Current state: version 33 (v0.33.0), 1 January 2027.** PowerPC build, full test suite on model and emulator, package integrity and Windows demo backend passed. [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) · [Changelog](CHANGELOG.md) (German).
+**Current state: version 33 (v0.33.0), 1 January 2027.** PowerPC build, full test suite on model and emulator, package integrity and Windows demo backend passed. [Download and checksums](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1) · [Changelog](CHANGELOG.md) (German).
 
 
-Tested on an ECU on the bench: tuner connection with live values (1 January 2027), installation and restoring via K-Line with [flasher 8.1](flasher/README.en.md) (2 January 2027). Engine validation remains pending.
+Tested on an ECU on the bench: tuner connection with live values (1 January 2027), installation, restoring, update and downgrade via K-Line with [flasher 8.3](flasher/README.en.md) (2 January 2027). Engine validation remains pending.
 
 | Component | Implemented | Checked in simulation | On the ECU |
 |---|:---:|:---:|:---:|
@@ -259,11 +259,11 @@ Share of correctly placed sparks, without loss of sync. Memory timings are assum
 
 ## Try it
 
-**Without an ECU – start with the demo:** Download [Windows package v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; the ECU connection has been tested on the bench.
+**Without an ECU – start with the demo:** Download [Windows package v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1), unpack all of it and double-click `Tuner_Demo_starten.bat`. The tuner then runs against a simulated engine. The Windows demo backend passed automated testing; the ECU connection has been tested on the bench.
 
 **On the bench,** only with a spare ECU and a K-Line adapter (program version 0044570LO02S):
 
-1. Get the [flasher](flasher/README.en.md) and `MS45.2_standalone_V33.bin` from the [release files](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0).
+1. Get the [flasher](flasher/README.en.md) and `MS45.2_standalone_V33.bin` from the [release files](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1).
 2. Double-click the flasher and choose **2**. It first backs up the whole ECU (about 5 minutes); keep those files.
 3. In the tuner, go through the assistant (**F4**) and then the checklist (**F3**).
 4. To go back to BMW, double-click the flasher and choose **3**; it finds the backup by itself. A BDM adapter as a fallback is recommended.
@@ -300,7 +300,7 @@ In detail, with test plan and target values: [guide](docs/en/Guide.html) (downlo
 
 | Folder | Contents |
 |---|---|
-| [Windows package v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) | Tuner for Windows, ready to run, brings its own Python |
+| [Windows package v0.33.0](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1) | Tuner for Windows, ready to run, brings its own Python |
 | [Flasher](flasher/README.en.md) | installs MS45.2 via K-Line and restores BMW |
 | [`docs/`](docs/) | [Guide (German)](docs/Anleitung.html), [features](#features), [hardware](docs/en/Hardware.md), [comparison](docs/en/Vergleich.md) |
 | [`firmware/`](firmware/) | Source code of the firmware (C) and the tuner (Python) |

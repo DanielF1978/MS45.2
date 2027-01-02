@@ -9,7 +9,7 @@ A single Windows executable, no Ediabas, no Python. German on German Windows, En
 
 ## Usage
 
-1. Put `MS45X_Standalone.exe` and `MS45.2_standalone_V33.bin` from the [release files](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) in one folder.
+1. Put `MS45X_Standalone.exe` and `MS45.2_standalone_V33.bin` from the [release files](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1) in one folder.
 2. Connect the K-Line cable, power the ECU with 12 V, ignition on. Close other diagnostic programs.
 3. Double-click the program and choose a number: **1** read only, **2** install MS45.2, **3** back to BMW.
 4. It asks for `yes` before writing. Do not disconnect power or cable after that.
@@ -30,7 +30,7 @@ going back to BMW: it saves your settings (`..._settings_V33.cfg`), writes, rest
 BMW backup from the first installation. Learned values and fault memory are cleared. Settings that were not restored
 can be loaded with `MS45X_Standalone.exe COM1 --config <file>.cfg`.
 
-So far **verified against the simulated ECU on a PC only**, not on hardware.
+Tested on an ECU on the bench (2 January 2027, version 8.3).
 
 ## Installing an older version
 
@@ -59,8 +59,8 @@ MS45X_Standalone.exe COM1 --restore --flash-backup <..._Flash.bin> --mpc-backup 
 
 ## What has been tested on an ECU
 
-On one ECU on the bench, no actuators (2 January 2027, version 8.1): installation and restoring the BMW program, both
-directions, and the fast read. **Only tested against a simulated ECU on a PC:** recovery after an interrupted write,
+On one ECU on the bench, no actuators (2 January 2027): installation and restoring the BMW program, the fast read,
+update and downgrade (version 8.3). **Only tested against a simulated ECU on a PC:** recovery after an interrupted write,
 the fallback to slow reading and the error cases (foreign backup, missing file). K-Line adapters other than the one
 on the bench have not been tried.
 

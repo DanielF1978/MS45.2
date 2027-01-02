@@ -51,13 +51,13 @@ figure{margin:16px 0}img{max-width:100%;height:auto;border-radius:8px;border:1px
 <div class="tw"><table class=""><thead><tr><th>Zeichen</th><th>Bedeutung</th></tr></thead><tbody><tr><td><span class="m s" title="Datenblatt: aus einem veröffentlichten Bosch-Datenblatt gerechnet">Datenblatt</span></td><td>Aus einem veröffentlichten Bosch-Datenblatt gerechnet.</td></tr><tr><td><span class="m a" title="Abgeleitet: aus Programmcode, Rechnung oder Emulator gefolgert, nie gemessen">abgeleitet</span></td><td>Aus Analyse, Rechnung oder Emulator gefolgert. Kann am Gerät anders sein.</td></tr><tr><td><span class="m v" title="Vorschlag: vorsichtiger Startwert, kein BMW-Wert">Vorschlag</span></td><td>Vorsichtiger Startwert, kein BMW-Wert. Darfst du anpassen.</td></tr></tbody></table></div>
 <p>Haken und Messwerte auf dieser Seite merkt sich dein Browser auf diesem PC. Unten links kannst du sie als Datei speichern oder die Seite mit deinen Werten drucken.</p>
 </section><section id="flash"><h2><i>2</i>Aufbau und Flashen</h2>
-<p class="gross">Aufgespielt wird über das K-Line-Kabel mit <code>MS45X_Standalone.exe</code> (Version 8.1). Doppelklick, Zahl eintippen, mit <code>ja</code> bestätigen. Ein BDM-Adapter ist dafür nicht nötig.</p>
+<p class="gross">Aufgespielt wird über das K-Line-Kabel mit <code>MS45X_Standalone.exe</code> (Version 8.3). Doppelklick, Zahl eintippen, mit <code>ja</code> bestätigen. Ein BDM-Adapter ist dafür nicht nötig.</p>
 <h3>Was du brauchst</h3>
 <ul>
 <li>MS45.1 als Ersatzgerät, Programmstand <code>0044570LO02S</code> (325i, 325Ci).</li>
 <li>Labornetzteil 12 V mit Strombegrenzung</li>
 <li>K-Line-Kabel (USB) und ein Windows-PC (Windows 10 oder 11)</li>
-<li>Aus dem <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">Release auf GitHub</a>: <code>MS45X_Standalone.exe</code>, <code>MS45.2_standalone_V33.bin</code> und <code>MS45.2_Tuner_v0.33.0_Windows.zip</code></li>
+<li>Aus dem <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1">Release auf GitHub</a>: <code>MS45X_Standalone.exe</code>, <code>MS45.2_standalone_V33.bin</code> und <code>MS45.2_Tuner_v0.33.0_Windows.zip</code></li>
 <li>Empfohlen als Notfallweg: ein BDM-Adapter</li>
 </ul>
 <h3>Schritt 1: Dateien ablegen</h3>
@@ -80,6 +80,10 @@ figure{margin:16px 0}img{max-width:100%;height:auto;border-radius:8px;border:1px
 </ul>
 <label class="h"><input type="checkbox" data-k="hF5"><span>Die Meldung „Fertig“ ist erschienen.</span></label>
 <label class="h"><input type="checkbox" data-k="hF6"><span>Die Dateien <code>…_vor_Installation_Flash.bin</code> (1.048.576 Byte) und <code>…_vor_Installation_MPC.bin</code> (458.752 Byte) an einen zweiten Ort kopieren. <b>Nicht weitergeben:</b> Sie enthalten BMW-Programm und Gerätedaten.</span></label>
+<h3>Aktualisieren (Menü 2, wenn MS45.2 schon läuft)</h3>
+<p>Das Programm zeigt den Stand auf dem Gerät und den Stand des Pakets. Mit <code>2</code> sichert es deine Einstellungen, schreibt die neue Software, lädt die Einstellungen zurück und vergleicht sie. Nötig ist die BMW-Sicherung vom ersten Aufspielen. <b>Lernwerte und Fehlerspeicher werden dabei gelöscht.</b></p>
+<h3>Ältere Version (Menü 4)</h3>
+<p>Macht ein Update Probleme: die ältere <code>.bin</code> aus dem Release neben das Programm legen, dann erscheint <code>4</code>. Das geht, solange die laufende Software noch über K-Line antwortet oder das Gerät im Programmiermodus ist, sonst bleibt BDM.</p>
 <h3>Zurück zu BMW (Menü 3)</h3>
 <p>Programm doppelklicken und <code>3</code> wählen. Es sucht im eigenen Ordner die Sicherung, deren Seriennummer zu diesem Steuergerät passt, und fragt vor dem Schreiben nach <code>ja</code>. Liegt die Sicherung woanders, ihren Ordner in den Programmordner kopieren oder die <code>…_Flash.bin</code> ins Fenster ziehen, wenn das Programm danach fragt (die <code>…_MPC.bin</code> muss daneben liegen). Danach kann INPA das Gerät wieder identifizieren.</p>
 <h3>Wenn etwas abbricht</h3>

@@ -51,13 +51,13 @@ figure{margin:16px 0}img{max-width:100%;height:auto;border-radius:8px;border:1px
 <div class="tw"><table class=""><thead><tr><th>Marker</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="m s" title="Data sheet: calculated from a published Bosch data sheet">data sheet</span></td><td>Calculated from a published Bosch data sheet.</td></tr><tr><td><span class="m a" title="Derived: concluded from program code, calculation or emulator, never measured">derived</span></td><td>Concluded from analysis, calculation or emulator. May differ on the real ECU.</td></tr><tr><td><span class="m v" title="Suggestion: cautious starting value, not a BMW value">suggestion</span></td><td>Cautious starting value, not a BMW value. You may adjust it.</td></tr></tbody></table></div>
 <p>Your browser remembers ticks and measurements on this PC. At the bottom left you can save them as a file or print the page with your values.</p>
 </section><section id="flash"><h2><i>2</i>Setup and flashing</h2>
-<p class="gross">Installation is done over the K-Line cable with <code>MS45X_Standalone.exe</code> (version 8.1). Double-click, type a number, confirm with <code>yes</code>. No BDM adapter is needed.</p>
+<p class="gross">Installation is done over the K-Line cable with <code>MS45X_Standalone.exe</code> (version 8.3). Double-click, type a number, confirm with <code>yes</code>. No BDM adapter is needed.</p>
 <h3>What you need</h3>
 <ul>
 <li>An MS45.1 as a spare ECU, program version <code>0044570LO02S</code> (325i, 325Ci).</li>
 <li>12 V bench power supply with current limit</li>
 <li>K-Line cable (USB) and a Windows PC (Windows 10 or 11)</li>
-<li>From the <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0">release on GitHub</a>: <code>MS45X_Standalone.exe</code>, <code>MS45.2_standalone_V33.bin</code> and <code>MS45.2_Tuner_v0.33.0_Windows.zip</code></li>
+<li>From the <a href="https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1">release on GitHub</a>: <code>MS45X_Standalone.exe</code>, <code>MS45.2_standalone_V33.bin</code> and <code>MS45.2_Tuner_v0.33.0_Windows.zip</code></li>
 <li>Recommended as an emergency route: a BDM adapter</li>
 </ul>
 <h3>Step 1: Put the files in place</h3>
@@ -80,6 +80,10 @@ figure{margin:16px 0}img{max-width:100%;height:auto;border-radius:8px;border:1px
 </ul>
 <label class="h"><input type="checkbox" data-k="hF5"><span>The message “Done” has appeared.</span></label>
 <label class="h"><input type="checkbox" data-k="hF6"><span>Copy the files <code>…_before_install_Flash.bin</code> (1,048,576 bytes) and <code>…_before_install_MPC.bin</code> (458,752 bytes) to a second place. <b>Do not share them:</b> they contain the BMW program and ECU data.</span></label>
+<h3>Updating (menu 2 while MS45.2 is running)</h3>
+<p>The program shows the build on the ECU and the build of the package. <code>2</code> saves your settings, writes the new software, restores the settings and verifies them. It needs the BMW backup from the first installation. <b>Learned values and fault memory are cleared.</b></p>
+<h3>Older version (menu 4)</h3>
+<p>If an update causes trouble, put the older <code>.bin</code> from the release next to the program; <code>4</code> then appears. This works while the running software still answers on the K-line or the ECU is in programming mode, otherwise only BDM is left.</p>
 <h3>Back to BMW (menu 3)</h3>
 <p>Double-click the program and choose <code>3</code>. It searches its own folder for the backup whose serial number matches this ECU and asks for <code>yes</code> before writing. If the backup is somewhere else, copy its folder into the program folder, or drag the <code>…_Flash.bin</code> into the window when asked (the <code>…_MPC.bin</code> must be next to it). Afterwards INPA can identify the ECU again.</p>
 <h3>If something is interrupted</h3>

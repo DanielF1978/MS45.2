@@ -9,7 +9,7 @@ Eine einzelne Windows-Datei, ohne Ediabas und ohne Python. Deutsch bei deutschem
 
 ## Benutzen
 
-1. `MS45X_Standalone.exe` und `MS45.2_standalone_V33.bin` aus den [Release-Dateien](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) in einen Ordner legen.
+1. `MS45X_Standalone.exe` und `MS45.2_standalone_V33.bin` aus den [Release-Dateien](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.1) in einen Ordner legen.
 2. K-Line-Kabel anstecken, Steuergerät mit 12 V versorgen, Zündung ein. Andere Diagnoseprogramme schließen.
 3. Programm doppelklicken und eine Zahl wählen: **1** nur auslesen, **2** MS45.2 aufspielen oder aktualisieren, **3** zurück zu BMW.
 4. Vor dem Schreiben wird nach `ja` gefragt. Danach Strom und Kabel nicht trennen.
@@ -30,7 +30,7 @@ aktualisiert ohne Umweg über BMW: Einstellungen sichern (`..._Einstellungen_V33
 zurückladen und vergleichen. Dafür braucht es die BMW-Sicherung vom ersten Aufspielen. Lernwerte und Fehlerspeicher
 werden dabei gelöscht. Nicht geladene Einstellungen spielt `MS45X_Standalone.exe COM1 --konfig <Datei>.cfg` nach.
 
-Bisher **nur gegen den Steuergeräte-Nachbau am PC geprüft**, nicht am Gerät.
+Am Steuergerät auf dem Tisch geprüft (02.01.2027, Version 8.3).
 
 ## Ältere Version aufspielen
 
@@ -60,8 +60,8 @@ MS45X_Standalone.exe COM1 --zurueck --flash-backup <..._Flash.bin> --mpc-backup 
 
 ## Was am Steuergerät geprüft ist
 
-Auf einem Steuergerät am Tisch, ohne Aktoren (02.01.2027, Version 8.1): Aufspielen und Rückweg zu BMW, beide
-Richtungen, und das schnelle Auslesen. **Nur gegen einen Steuergeräte-Nachbau am PC geprüft:** Rettung nach einem
+Auf einem Steuergerät am Tisch, ohne Aktoren (02.01.2027): Aufspielen und Rückweg zu BMW, schnelles Auslesen,
+Update und Zurückstufen (Version 8.3). **Nur gegen einen Steuergeräte-Nachbau am PC geprüft:** Rettung nach einem
 abgebrochenen Schreiben, Rückfall auf langsames Lesen und die Fehlerfälle (fremde Sicherung, fehlende Datei).
 Andere K-Line-Adapter als der eine am Tisch sind nicht erprobt.
 
