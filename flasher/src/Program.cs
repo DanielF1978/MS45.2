@@ -24,7 +24,7 @@ namespace MS45X_Standalone
                 args = rest.ToArray();
             }
             Console.OutputEncoding = System.Text.Encoding.UTF8;
-            Console.WriteLine(L.T("MS45X_Standalone Version 8.1 (02.01.2027)", "MS45X_Standalone version 8.1 (02.01.2027)"));
+            Console.WriteLine(L.T("MS45X_Standalone Version 8.2 (02.01.2027)", "MS45X_Standalone version 8.2 (02.01.2027)"));
             Assistent.WindowsAbsichern();
             if (args.Length == 0)
                 return Assistent.Start();
@@ -55,7 +55,9 @@ namespace MS45X_Standalone
             string comPort = args[0];
             bool nurIdent = false;
             bool selbsttest = false;
-            bool zurueck = false, lesen = false, langsam = false;
+            bool zurueck = false, lesen = false, langsam = false, update = false;
+            string konfigDatei = null;
+            Geschrieben = false;
             string abbildPfad = null;
             string outDir = Directory.GetCurrentDirectory();
             string vorhandenerFlashBackup = null, vorhandenerMpcBackup = null;
@@ -73,6 +75,10 @@ namespace MS45X_Standalone
                     langsam = true;
                 else if (string.Equals(args[i], "--ms45.2", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                     abbildPfad = args[++i];
+                else if (string.Equals(args[i], "--update", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                { abbildPfad = args[++i]; update = true; }
+                else if (Ist(args[i], "--konfig", "--config") && i + 1 < args.Length)
+                    konfigDatei = args[++i];
                 else if (string.Equals(args[i], "--out", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                     outDir = args[++i];
                 else if (string.Equals(args[i], "--flash-backup", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
@@ -86,15 +92,29 @@ namespace MS45X_Standalone
                 }
             }
             Directory.CreateDirectory(outDir);
+            if (konfigDatei != null)
+            {
+                if (args.Length > 5 || abbildPfad != null || zurueck || lesen || nurIdent || selbsttest)
+                {
+                    Console.WriteLine(L.T("ABGEBROCHEN: --konfig steht allein.", "ABORTED: --config is used on its own."));
+                    return 2;
+                }
+                return Update.KonfigZurueck(comPort, konfigDatei, Path.Combine(outDir, "ms45x_log.txt"));
+            }
             bool schreiben = selbsttest || abbildPfad != null || zurueck;
             if ((selbsttest ? 1 : 0) + (abbildPfad != null ? 1 : 0) + (zurueck ? 1 : 0) + (lesen ? 1 : 0) + (nurIdent ? 1 : 0) != 1)
             {
-                Console.WriteLine(L.T("ABGEBROCHEN: Genau eines angeben: --ms45.2, --zurueck, --lesen, --nur-ident oder --selbsttest.", "ABORTED: give exactly one of --ms45.2, --restore, --read, --ident or --selftest."));
+                Console.WriteLine(L.T("ABGEBROCHEN: Genau eines angeben: --ms45.2, --update, --zurueck, --lesen, --nur-ident oder --selbsttest.", "ABORTED: give exactly one of --ms45.2, --update, --restore, --read, --ident or --selftest."));
                 return 2;
             }
             if (zurueck && (vorhandenerFlashBackup == null || vorhandenerMpcBackup == null))
             {
                 Console.WriteLine(L.T("ABGEBROCHEN: --zurueck braucht --flash-backup und --mpc-backup (die beim Aufspielen gespeicherten Dateien).", "ABORTED: --restore needs --flash-backup and --mpc-backup (the files saved during installation)."));
+                return 2;
+            }
+            if (update && (vorhandenerFlashBackup == null || vorhandenerMpcBackup == null))
+            {
+                Console.WriteLine(L.T("ABGEBROCHEN: --update braucht --flash-backup und --mpc-backup (die beim Aufspielen gespeicherten Dateien).", "ABORTED: --update needs --flash-backup and --mpc-backup (the files saved during installation)."));
                 return 2;
             }
             bool vorhanden = vorhandenerFlashBackup != null || vorhandenerMpcBackup != null;
@@ -148,7 +168,7 @@ namespace MS45X_Standalone
                 {
                     string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss");
                     byte[] flash, mpc;
-                    if (zurueck)
+                    if (zurueck || update)
                     {
                         InDenProgrammiermodus(kl);
                         flash = flashSicherung;
@@ -300,10 +320,11 @@ namespace MS45X_Standalone
                         return 2;
                     }
                     kl.Reset();
+                    Geschrieben = true;
                     Console.WriteLine();
                     Console.WriteLine(L.T("Fertig. Geschrieben und das Steuergeraet wurde zurueckgesetzt.", "Done. Written, and the ECU has been reset."));
-                    if (abbildPfad != null)
-                        PruefeStartMs452(kl);
+                    if (abbildPfad != null && !PruefeStartMs452(kl))
+                        return 2;
                 }
                 return 0;
             }
@@ -324,9 +345,13 @@ namespace MS45X_Standalone
             }
         }
 
+        /// <summary>true, wenn der letzte Aufruf von Run bis zum Reset geschrieben hat.</summary>
+        internal static bool Geschrieben;
+
         const int HookOffset = 0x717B4;
-        internal const int TeilLaenge = 396504;
-        const string TeilSha256 = "33a1ed68a9bd0f92eb23b3e3761b9511dd70007e4c999740273e3d1d1c289468";
+        internal const int TeilLaenge = 396616;
+        const string TeilSha256 = "09f9ced60716ea8bb73cbd3d7bc50eff03d7d5a6a91203b55625cc8824c58e32";
+        internal const uint TeilStand = 2027010202;
         static string Rettung => L.T("Zuendung 10 s aus und wieder an. Ohne gueltiges Programm bleibt der Startcode im\n" +
             "Programmiermodus; dann mit --zurueck und den ..._vor_Installation_... Dateien BMW zurueckschreiben.\n" +
             "(Im Emulator geprueft, nicht am Geraet. Letzter Ausweg: BDM.)",
@@ -358,7 +383,7 @@ namespace MS45X_Standalone
         static bool Ist(string s, string a, string b) =>
             string.Equals(s, a, StringComparison.OrdinalIgnoreCase) || string.Equals(s, b, StringComparison.OrdinalIgnoreCase);
 
-        static void PruefeTeil(byte[] teil)
+        internal static void PruefeTeil(byte[] teil)
         {
             string sha;
             using (var s = System.Security.Cryptography.SHA256.Create())
@@ -461,7 +486,7 @@ namespace MS45X_Standalone
         }
 
         /// <summary>Nach dem Neustart: meldet sich MS45.2?</summary>
-        static void PruefeStartMs452(KLine kl)
+        static bool PruefeStartMs452(KLine kl)
         {
             Console.WriteLine();
             Console.WriteLine(L.T("== Laeuft MS45.2? (38400 Baud) ==", "== Is MS45.2 running? (38400 baud) =="));
@@ -473,8 +498,9 @@ namespace MS45X_Standalone
                 string name = r.Length >= 10 ? System.Text.Encoding.ASCII.GetString(r, 2, 8) : "";
                 if (name == "MS45FW01")
                 {
-                    Console.WriteLine(L.T($"  JA: {name}, Version {r[10]}.", $"  YES: {name}, version {r[10]}."));
-                    return;
+                    uint stand = Update.Stand(kl);
+                    Console.WriteLine(L.T($"  JA: {name}, Version {r[10]}, Stand {Update.StandText(stand)}.", $"  YES: {name}, version {r[10]}, build {Update.StandText(stand)}."));
+                    return true;
                 }
                 Console.WriteLine(L.T("  Unerwartete Antwort: ", "  Unexpected response: ") + BitConverter.ToString(r));
             }
@@ -483,6 +509,7 @@ namespace MS45X_Standalone
                 Console.WriteLine(L.T("  Keine Antwort: ", "  No response: ") + ex.Message);
             }
             Console.WriteLine(L.T("  Zuendung 10 s aus und wieder an, dann --zurueck versuchen.", "  Ignition off for 10 s, then on again, then try --restore."));
+            return false;
         }
     }
 }

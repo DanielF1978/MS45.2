@@ -4,7 +4,7 @@ Grundeinstellung gegen genau die Grenzen des Steuergeraets. Rueckgabe 0 = alles 
 
 Aufruf im Ordner firmware/:  PYTHONPATH=. python3 werkzeug/pruefe_build.py
 """
-import ctypes, os, re, sys, base64, subprocess
+import ctypes, os, re, sys, base64, subprocess, hashlib
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(HIER)
@@ -60,6 +60,13 @@ else: H('HTML-Seite oder standalone.bin fehlt, Einbettung nicht geprueft')
 print('== Versionen ==')
 klv = int(re.search(r'#define KL_VERSION (\d+)', open('hw/kline.h').read()).group(1))
 P(True, 'KL_VERSION (Firmware) = %d' % klv)
+# Der Flasher nimmt nur genau diese BIN an: Laenge, Pruefsumme und Ausgabestand muessen mitgezogen werden.
+cs = open('../flasher/src/Program.cs', encoding='utf-8-sig').read()
+cst = lambda n: re.search(n + r'\s*=\s*"?([0-9a-f]+)"?;', cs).group(1)
+roh = open(BIN, 'rb').read(); sha = hashlib.sha256(roh).hexdigest()
+P(int(cst('TeilLaenge')) == len(roh) and cst('TeilSha256') == sha, 'Flasher passt zur BIN (%d Byte, %s...)' % (len(roh), sha[:8]))
+stand = re.search(r'#define KL_STAND (\d+)u', open('hw/kline.h').read()).group(1)
+P(cst('TeilStand') == stand, 'Ausgabestand in Flasher und Firmware gleich (%s)' % stand)
 
 print('== Grundeinstellung ==')
 L = ctypes.CDLL('./hw/libfw.so')

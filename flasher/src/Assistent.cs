@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Ports;
@@ -55,6 +55,16 @@ namespace MS45X_Standalone
                 ? L.T($"Gefunden an {port}: MS45.2 (eigene Software)", $"Found on {port}: MS45.2 (own software)")
                 : L.T($"Gefunden an {port}: BMW-Software oder Programmiermodus", $"Found on {port}: BMW software or programming mode"));
             Console.WriteLine();
+            if (z == Zustand.Ms452)
+            {
+                Console.WriteLine(L.T("  Stand auf dem Geraet:  ", "  Build on the ECU:       ") + Update.StandText(standGeraet));
+                Console.WriteLine(L.T("  Stand dieses Pakets:   ", "  Build of this package:  ") + Update.StandText(Program.TeilStand));
+                Console.WriteLine(standGeraet == Program.TeilStand ? L.T("  Das Geraet ist aktuell.", "  The ECU is up to date.")
+                    : standGeraet > Program.TeilStand ? L.T("  Das Geraet ist NEUER als dieses Paket. Bitte das aktuelle Paket laden.", "  The ECU is NEWER than this package. Please download the current one.")
+                    : L.T("  Es gibt ein Update.", "  An update is available."));
+                Console.WriteLine();
+                Console.WriteLine(L.T("  2 = MS45.2 aktualisieren (Einstellungen werden gesichert und wieder geladen)", "  2 = Update MS45.2 (settings are saved and restored)"));
+            }
             if (z == Zustand.Bmw)
             {
                 Console.WriteLine(L.T("  1 = Nur auslesen (Sicherung), nichts wird veraendert", "  1 = Read only (backup), nothing is changed"));
@@ -67,7 +77,7 @@ namespace MS45X_Standalone
 
             if (wahl == "1" && z == Zustand.Bmw)
                 return Program.Run(new[] { port, "--lesen", "--out", sicherung });
-            if (wahl == "2" && z == Zustand.Bmw)
+            if (wahl == "2" && z != Zustand.Nichts)
             {
                 string bin = FindeMs452();
                 if (bin == null)
@@ -75,6 +85,8 @@ namespace MS45X_Standalone
                     Console.WriteLine(L.T("MS45.2_standalone_V33.bin fehlt. Bitte neben diese Datei legen: ", "MS45.2_standalone_V33.bin is missing. Please put it next to this program: ") + Ordner);
                     return 2;
                 }
+                if (z == Zustand.Ms452)
+                    return Update.Ablauf(port, bin, sicherung);
                 return Program.Run(new[] { port, "--ms45.2", bin, "--out", sicherung });
             }
             if (wahl == "3")
@@ -88,6 +100,8 @@ namespace MS45X_Standalone
             string s = Console.ReadLine();
             return s == null ? "0" : s.Trim();
         }
+
+        static uint standGeraet;
 
         static Zustand Suche(out string port)
         {
@@ -111,6 +125,7 @@ namespace MS45X_Standalone
                         if (r != null && r.Length >= 10 && System.Text.Encoding.ASCII.GetString(r, 2, 8) == "MS45FW01")
                         {
                             port = p;
+                            standGeraet = Update.Stand(kl);
                             return Zustand.Ms452;
                         }
                     }
@@ -165,20 +180,12 @@ namespace MS45X_Standalone
             return treffer.OrderByDescending(File.GetLastWriteTimeUtc).ToList();
         }
 
-        static string MpcZu(string flashPfad) =>
+        internal static string MpcZu(string flashPfad) =>
             flashPfad.Substring(0, flashPfad.Length - "Flash.bin".Length) + "MPC.bin";
 
-        static int Zurueck(string port, string sicherung)
+        /// <summary>Passende BMW-Sicherung suchen, sonst erfragen; null = abgebrochen.</summary>
+        internal static string SicherungWaehlen(string seriennummer)
         {
-            Directory.CreateDirectory(sicherung);
-            string seriennummer;
-            using (var kl = new KLine(port, Path.Combine(sicherung, "ms45x_assistent_log.txt")))
-            {
-                Program.InDenProgrammiermodus(kl);
-                seriennummer = kl.Seriennummer();
-            }
-            Console.WriteLine();
-            Console.WriteLine(L.T("Seriennummer des Steuergeraets: ", "ECU serial number: ") + seriennummer);
             List<string> treffer = Sicherungen(seriennummer);
             string flashPfad;
             if (treffer.Count > 0)
@@ -196,9 +203,26 @@ namespace MS45X_Standalone
                 if (flashPfad == "0" || !flashPfad.EndsWith("Flash.bin", StringComparison.OrdinalIgnoreCase) || !File.Exists(flashPfad) || !File.Exists(MpcZu(flashPfad)))
                 {
                     Console.WriteLine(L.T("Nichts geschrieben. Zuendung 10 s aus und wieder an.", "Nothing written. Ignition off for 10 s, then on again."));
-                    return 1;
+                    return null;
                 }
             }
+            return flashPfad;
+        }
+
+        static int Zurueck(string port, string sicherung)
+        {
+            Directory.CreateDirectory(sicherung);
+            string seriennummer;
+            using (var kl = new KLine(port, Path.Combine(sicherung, "ms45x_assistent_log.txt")))
+            {
+                Program.InDenProgrammiermodus(kl);
+                seriennummer = kl.Seriennummer();
+            }
+            Console.WriteLine();
+            Console.WriteLine(L.T("Seriennummer des Steuergeraets: ", "ECU serial number: ") + seriennummer);
+            string flashPfad = SicherungWaehlen(seriennummer);
+            if (flashPfad == null)
+                return 1;
             return Program.Run(new[] { port, "--zurueck", "--flash-backup", flashPfad, "--mpc-backup", MpcZu(flashPfad), "--out", sicherung });
         }
 

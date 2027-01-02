@@ -18,6 +18,7 @@
 #define KL_MAX  255                    /* groesste Datenlaenge */
 #define KL_UPMAX 128                   /* Block beim Laden einer ganzen Konfiguration */
 #define KL_WMAX 72                     /* groesster Schreibblock */
+#define KL_STAND 2027010202u           /* Ausgabestand JJJJMMTTnn, bei jeder neuen BIN erhoehen (auch in flasher/src/Program.cs) */
 #define KL_VERSION 33                  /* bei jeder Aenderung an cfg_t erhoehen */
 #define KL_LIVE 253                     /* Laenge des Live-Blocks */
 

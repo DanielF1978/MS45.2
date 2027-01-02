@@ -1,4 +1,4 @@
-# MS45X_Standalone 8.1 – MS45.2 über K-Line aufspielen
+# MS45X_Standalone 8.2 – MS45.2 über K-Line aufspielen
 
 [English](README.en.md)
 
@@ -11,7 +11,7 @@ Eine einzelne Windows-Datei, ohne Ediabas und ohne Python. Deutsch bei deutschem
 
 1. `MS45X_Standalone.exe` und `MS45.2_standalone_V33.bin` aus den [Release-Dateien](https://github.com/DanielF1978/MS45.2/releases/tag/v0.33.0) in einen Ordner legen.
 2. K-Line-Kabel anstecken, Steuergerät mit 12 V versorgen, Zündung ein. Andere Diagnoseprogramme schließen.
-3. Programm doppelklicken und eine Zahl wählen: **1** nur auslesen, **2** MS45.2 aufspielen, **3** zurück zu BMW.
+3. Programm doppelklicken und eine Zahl wählen: **1** nur auslesen, **2** MS45.2 aufspielen oder aktualisieren, **3** zurück zu BMW.
 4. Vor dem Schreiben wird nach `ja` gefragt. Danach Strom und Kabel nicht trennen.
 
 COM-Port und Zustand des Geräts erkennt das Programm selbst. Vor dem Aufspielen liest es das ganze Gerät aus und
@@ -22,6 +22,15 @@ Seriennummer; passt sie nicht zum Gerät, bricht es vor dem Löschen ab.
 Gerätedaten. Auch `ms45x_log.txt` enthält Gerätedaten.
 
 Ausführlich mit Bildschirmmeldungen: [Anleitung, Kapitel 2](../docs/Anleitung.html) (herunterladen und im Browser öffnen).
+
+## MS45.2 aktualisieren
+
+Läuft auf dem Gerät schon MS45.2, zeigt das Programm den Stand auf dem Gerät und den Stand der BIN an. **2**
+aktualisiert ohne Umweg über BMW: Einstellungen sichern (`..._Einstellungen_V33.cfg`), schreiben, Einstellungen
+zurückladen und vergleichen. Dafür braucht es die BMW-Sicherung vom ersten Aufspielen. Lernwerte und Fehlerspeicher
+werden dabei gelöscht. Nicht geladene Einstellungen spielt `MS45X_Standalone.exe COM1 --konfig <Datei>.cfg` nach.
+
+Bisher **nur gegen den Steuergeräte-Nachbau am PC geprüft**, nicht am Gerät.
 
 ## Dauer
 

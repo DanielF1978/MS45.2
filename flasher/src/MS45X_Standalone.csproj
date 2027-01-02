@@ -38,6 +38,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="Update.cs" />
     <Compile Include="Assistent.cs" />
     <Compile Include="KLine.cs" />
     <Compile Include="Lang.cs" />

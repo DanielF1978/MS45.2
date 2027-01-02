@@ -450,6 +450,10 @@ static unsigned handle(kline_t *k, fw_t *f, unsigned len, uint32_t now)
         d[10] = KL_VERSION; put16(d + 11, sizeof(cfg_t));
         return 13;
     }
+    if (sid == 0x1A && len == 2 && d[1] == 0x81) {                  /* Ausgabestand; eigene Abfrage, die Kennung oben bleibt gleich lang (ADX) */
+        d[0] = 0x5A; put16(d + 2, KL_STAND >> 16); put16(d + 4, KL_STAND & 0xFFFF);
+        return 6;
+    }
 #if FEAT_BMW_DIAG
     if (sid == 0x21 && len == 2 && d[1] == 0xF0 && k->dyn_n) { d[0] = 0x61; return 2 + kl_dyn_read(k, d + 2); }
     if (sid == 0x21 && len == 2 && d[1] == 0x01) { d[0] = 0x61; return 2 + kl_id21_01(d + 2); }     /* wie das Original */

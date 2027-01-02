@@ -1,4 +1,4 @@
-# MS45X_Standalone 8.1 – installing MS45.2 via K-Line
+# MS45X_Standalone 8.2 – installing MS45.2 via K-Line
 
 [Deutsch](README.md)
 
@@ -22,6 +22,15 @@ does not belong to the ECU is rejected before anything is erased.
 `ms45x_log.txt` contains ECU data as well.
 
 Step by step with screen messages: [guide, chapter 2](../docs/en/Guide.html) (download it and open it in your browser).
+
+## Updating MS45.2
+
+If MS45.2 is already running, the program shows the build on the ECU and the build of the BIN. **2** updates without
+going back to BMW: it saves your settings (`..._settings_V33.cfg`), writes, restores and verifies them. It needs the
+BMW backup from the first installation. Learned values and fault memory are cleared. Settings that were not restored
+can be loaded with `MS45X_Standalone.exe COM1 --config <file>.cfg`.
+
+So far **verified against the simulated ECU on a PC only**, not on hardware.
 
 ## Duration
 
