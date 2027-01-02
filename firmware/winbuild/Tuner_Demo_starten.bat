@@ -2,8 +2,7 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 if not exist python\python.exe goto fehlt
-python\python.exe tuner.py --demo --fenster %*
-pause >nul
+start "MS45.2 Tuner" python\python.exe tuner.py --demo --fenster %*
 exit /b
 :fehlt
 echo Bitte zuerst das ganze ZIP entpacken, dann diese Datei im entpackten Ordner starten.

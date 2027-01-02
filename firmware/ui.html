@@ -73,6 +73,9 @@ canvas{display:block;width:100%}
 dialog{background:#2b2c30;color:var(--txt);border:1px solid #666;max-width:560px}
 dialog td{padding:2px 10px}
 dialog::backdrop{background:#0009}dialog h3{margin:0 0 10px;font-size:18px}dialog p{line-height:1.45;margin:8px 0}dialog.wide{max-width:760px;width:760px}dialog.wide:has(.schritte){max-width:850px;width:850px}
+.canb{width:100%;border-collapse:collapse;table-layout:fixed}.canb th:first-child{width:46px}.canb th,.canb td{border:1px solid #555;padding:5px 2px;text-align:center;font-size:12px;overflow:hidden;line-height:1.25}.canb th{color:var(--dim);font-weight:400}
+.a-wert{background:#2f5d2a}.a-moment{background:#7a5310}.a-pruef{background:#7b3327}.a-fest{background:#1f4a73}.a-frei{background:#5a3d7a}
+.canbl{margin-top:10px;width:100%}.canbl td{vertical-align:top}.canbv{display:flex;flex-wrap:wrap;gap:4px 14px}.canbv b{color:var(--txt);font-weight:600}.canbl i,.canbf i{display:inline-block;width:12px;height:12px;border-radius:2px}.canbf{display:flex;flex-wrap:wrap;gap:14px}.canbf i{margin-right:5px;vertical-align:-2px}.canbw{display:flex;flex-wrap:wrap;gap:4px}dialog .canbw button{padding:3px 8px}.canbw .on{background:var(--blue);color:#fff}
 dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}dialog button{padding:5px 14px}dialog label{display:flex;gap:8px;align-items:center;margin:8px 0}
 dialog a,.note a{color:#6cb6ff;cursor:pointer;text-decoration:underline}
 .prim{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -201,6 +204,31 @@ function getrDlg(){zu();if(!INFO.getriebe?.length||!V.canf){msg('Noch keine Date
       z('Bezugsmoment',E('b',{},V.tq_max_nm+' Nm'),E('span',{},'Größtes Moment deines Motors. Daraus rechnet die Vorlage. ',E('a',{onclick:()=>{zu();if(level<3)setLevel(3);openItem('tq_max_nm')}},'Ändern'))),info),E('p',{},E('b',{},'Zündung an, Motor aus.')),sl],
     [['Abbrechen'],['Übernehmen',()=>{if(!erg)return;const w={...structuredClone(V),...erg.werte};if(c.checked)w.can_on=w.can_on.map((x,i)=>erg.busse.includes(i)?1:x);
       ladeKonfig({format:'ms45x-tune',version:INFO.version,values:w},sc.checked,'Die Getriebevorlage ist geladen und dauerhaft gespeichert.')},1]],1);neu()}
+/* CAN-Belegung: nur Anzeige. Welches Bit was traegt, rechnet tuner.py (can_belegung) aus der eingerichteten Konfiguration. */
+let canbW=0;
+const CANB_ART={wert:'Messwert, Status',moment:'Moment',pruef:'Prüfsumme, Zähler',fest:'fester Wert',frei:'Freigabe'},CANB_RANG=['wert','moment','pruef','frei','fest'];
+const canbOrt=bits=>{const by=[...new Set(bits.map(x=>x>>3))].sort((a,b)=>a-b);if(by.length>1)return L('Byte {0} bis {1}',by[0],by.at(-1));
+  const i=bits.map(x=>x&7).sort((a,b)=>a-b);return i.length===8?L('Byte {0}',by[0]):i.length===1?L('Byte {0}, Bit {1}',by[0],i[0]):L('Byte {0}, Bit {1} bis {2}',by[0],i[0],i.at(-1))};
+function canbRaster(f){const zelle=Array.from({length:64},()=>[]);
+  [...f.signale].sort((a,b)=>CANB_RANG.indexOf(a.art)-CANB_RANG.indexOf(b.art)).forEach(s=>s.bits.forEach(x=>zelle[x].push(s)));
+  const t=E('table',{class:'canb'},E('tr',{},E('th',{},'Byte'),...[7,6,5,4,3,2,1,0].map(i=>E('th',{},L('Bit {0}',i)))));
+  for(let by=0;by<f.dlc;by++){const tr=E('tr',{},E('th',{},String(by)));let i=7;
+    const kurz=s=>s.art==='fest'&&s.regel.length?U(s.regel[0]).replace(/^.* /,''):U(s.name||s.chan),namen=z=>[...new Set(z.map(kurz))].join(' / ');
+    while(i>=0){const z=zelle[by*8+i],k=namen(z);let n=1;while(i-n>=0&&namen(zelle[by*8+i-n])===k&&zelle[by*8+i-n][0]?.art===z[0]?.art)n++;
+      const leer=f.ff&&!zelle.slice(by*8,by*8+8).some(x=>x.length)?'FF':'';
+      tr.append(E('td',{colspan:n,class:z.length?'a-'+z[0].art:'',title:z.length?k+': '+canbOrt(z[0].bits):'frei'},z.length?k:leer));i-=n}
+    t.append(tr)}
+  return t}
+async function canbDlg(){zu();if(!V.canf){msg('Noch keine Daten vom Steuergerät');return}const e=await post('canbelegung',{version:INFO.version,values:V});if(!e)return;const B_=e.botschaften;
+  if(!B_.length){dlg('CAN-Belegung',[E('p',{},'Keine CAN-Botschaft eingerichtet. Eine Vorlage gibt es unter „Gerät“, „Getriebe am CAN“.')],[['Schließen']]);return}
+  canbW=Math.min(canbW,B_.length-1);const inhalt=E('div',{}),wahl=E('div',{class:'canbw'});
+  const zeig=()=>{const f=B_[canbW];[...wahl.children].forEach((k,i)=>k.className=i===canbW?'on':'');inhalt.textContent='';
+    inhalt.append(E('p',{},L('{0} · CAN {1} · {2} Byte',f.rx?'empfangen':L('senden alle {0} ms',f.ms),'AB'[f.bus],f.dlc)),canbRaster(f),
+      E('table',{class:'canbl'},...[...f.signale].sort((a,b)=>Math.min(...a.bits)-Math.min(...b.bits)).map(s=>E('tr',{},E('td',{},E('i',{class:'a-'+s.art,title:CANB_ART[s.art]})),
+        E('td',{},E('b',{},s.name||s.chan)),E('td',{},canbOrt(s.bits)),E('td',{class:'dim'},s.regel.map(U).join(', '),s.werte.length?E('div',{class:'canbv'},...s.werte.map(([r,t])=>E('span',{},E('b',{},r),' = ',t))):'')))))};
+  wahl.append(...B_.map((f,i)=>E('button',{onclick:()=>{canbW=i;zeig()}},'0x'+f.id)));
+  dlg('CAN-Belegung',[wahl,inhalt,E('p',{class:'canbf'},...Object.entries(CANB_ART).map(([k,t])=>E('span',{},E('i',{class:'a-'+k}),t))),
+    E('p',{class:'dim'},'Zeigt die eingerichtete Belegung, nicht die Bytes, die gerade auf dem Bus laufen. Byte und Bit zählen ab 0.')],[['Schließen']],1);zeig()}
 /* Startwerte (Anschluesse, Geberrad, Polung ...) nimmt das Steuergeraet nur mit einer ganzen Konfiguration und Neustart an */
 let pend={},REF=[];
 const pendN=()=>Object.keys(pend).length,pendHat=n=>Object.values(pend).some(w=>w.p[0]===n);
@@ -256,7 +284,7 @@ const MENU={
  Datei:[['Abstimmung als Datei speichern','Strg+S',()=>exportTune()],['Abstimmung als Speicherbild (.bin) speichern','',()=>exportBin()],['Motor merken (als Vorlage) …','',()=>merkDlg()],['Motor einrichten (Assistent) …','F4',()=>assiDlg()],['Motorkonfiguration laden (M54B25, M54B30, Datei) …','Strg+O',()=>motorDlg()],['Nur abweichende Werte aus Datei übernehmen …','',()=>$('file').click()],['Messwerte als CSV exportieren','',()=>exportCsv()]],
  Bearbeiten:[['Rückgängig','Strg+Z',()=>doUndo(undo,redo)],['Wiederholen','Strg+Y',()=>doUndo(redo,undo)],['Interpolieren','I',()=>interpolate()],['Glätten','S',()=>smooth()]],
  Ansicht:[['Kennfeld als Tabelle','',()=>setView('tab')],['Kennfeld in 3D','',()=>setView('3d')],['Tabelle und 3D','',()=>setView('both')],['Kennfeld-Achsen tauschen','',()=>{swap=!swap;store.set('achsen',swap);render()}],['Graph-Log ein/aus','F6',()=>toggleGraph()]],
- 'Gerät':[['Übersetzung je Gang messen …','',()=>gangDlg()],['Getriebe am CAN …','',()=>getrDlg()],['Neu aus dem Steuergerät lesen','F5',()=>reload()],['Ins Steuergerät speichern','F2',()=>save()],['Gespeichertes verwerfen','',()=>discard()],['Autotune ein/aus','',()=>autotune()],['Startwerte übernehmen …','',()=>startDlg()],['Fehlerspeicher …','',()=>fehlerDlg()],['Klopfwerte …','',()=>klopfDlg()],['Gelernte Werte löschen …','',()=>lernDlg()],['Programmiermodus starten (Rückweg zu BMW) …','',()=>progmodus()]],
+ 'Gerät':[['Übersetzung je Gang messen …','',()=>gangDlg()],['Getriebe am CAN …','',()=>getrDlg()],['CAN-Belegung anzeigen …','',()=>canbDlg()],['Neu aus dem Steuergerät lesen','F5',()=>reload()],['Ins Steuergerät speichern','F2',()=>save()],['Gespeichertes verwerfen','',()=>discard()],['Autotune ein/aus','',()=>autotune()],['Startwerte übernehmen …','',()=>startDlg()],['Fehlerspeicher …','',()=>fehlerDlg()],['Klopfwerte …','',()=>klopfDlg()],['Gelernte Werte löschen …','',()=>lernDlg()],['Programmiermodus starten (Rückweg zu BMW) …','',()=>progmodus()]],
  Hilfe:[['Vor dem ersten Start (Checkliste)','F3',()=>checkDlg()],['Woher kommen die Werte?','',()=>herDlg()],['Neu seit Version 20','',()=>neuDlg()],['Tasten und Bedienung','F1',()=>keys()]]};
 function menue(){document.querySelectorAll('#menu .m').forEach(e=>e.remove());for(const[n,items]of Object.entries(MENU))$('menu').append(E('div',{class:'m'},E('span',{},n),E('ul',{},...items.map(([t,k,f])=>E('li',{onclick:f},t,E('small',{},k))))))}
 function toolbar(){const t=$('tool');t.textContent='';

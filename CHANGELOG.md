@@ -2,6 +2,14 @@
 
 Motorfunktionen nur im Modell und im Emulator geprüft. **Version 21 bis 24 nicht benutzen:** Dort zählte die Luft des Leerlaufstellers zehnfach.
 
+## Tuner: CAN-Belegung (02.01.2027)
+Firmware unverändert (Version 33).
+- Neu unter „Gerät“: „CAN-Belegung anzeigen“. Je Botschaft ein Raster aus Byte und Bit, dazu Umrechnung und Wertelisten. Nur Anzeige.
+- Vorlage `6hp-bn2000` an ein Fahrzeuglog (335i, 6HP) angeglichen: 0x130 Byte 0 = 0x45 (beim Start 0x55, noch in keinem Log gesehen), 0x0A8 Byte 5 und 6 = 0x0F. Weiterhin an keinem Getriebe geprüft.
+- Windows: Nach Strg+C fragt das Fenster nicht mehr „Batchvorgang abbrechen (J/N)?“, eine Taste schließt es.
+
+**Tuner (English):** new “CAN layout” view under “Device” (bytes and bits per message, scaling, value lists). The `6hp-bn2000` preset now matches a vehicle log in 0x130 and 0x0A8. After Ctrl+C, Windows no longer asks to terminate the batch job.
+
 ## Tuner-Korrektur (02.01.2027)
 - Der M54B22 wird als 320i, 2,2 l angezeigt (bisher fälschlich 325i, 2,5 l) und steht im Assistenten zur Wahl, wenn eine passende Konfiguration vorliegt. Werte unverändert.
 - English: the M54B22 is now labelled 320i, 2.2 l (was wrongly shown as 325i, 2.5 l).

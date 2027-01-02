@@ -186,7 +186,7 @@ check('ohne Geschwindigkeit kein 0x1A0 und kein 0x0CE',not von(0x1A0) and not vo
 d=[bytes(x.d[:x.dlc]) for x in von(0x130)]
 def ck130(x):
     s=0x130+sum(x[:4])+(x[4]&15); s=((s>>8)+s)&255; return ((s>>4)+s)&15
-check('0x130 Klemmenstatus: 5 Byte, Klemme R+15, Pruefsumme, Alive',len(d)>=5 and all(len(x)==5 and x[0]==5 and x[1:4]==bytes(3) and x[4]>>4==ck130(x) and x[4]&15<=14 for x in d) and all(((q[4]&15)-(p[4]&15))%15==1 for p,q in zip(d,d[1:])),d[-1].hex())
+check('0x130 Klemmenstatus: 5 Byte, Klemme R+15, Pruefsumme, Alive',len(d)>=5 and all(len(x)==5 and x[0]==0x45 and x[1:4]==bytes(3) and x[4]>>4==ck130(x) and x[4]&15<=14 for x in d) and all(((q[4]&15)-(p[4]&15))%15==1 for p,q in zip(d,d[1:])),d[-1].hex())
 b=last(0x3B4); v=e.live(); u=(b[0]|(b[1]&15)<<8)*0.015
 check('0x3B4 Bordnetzspannung, Rest wie Serie',abs(u-13.8)<=1.5 and b[1]>>4==15 and b[2]==0 and b[3:]==b'\xff'*5,'%s  %.2f V'%(b.hex(),u))
 fahr(e,100)

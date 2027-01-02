@@ -9,6 +9,23 @@ Danach http://127.0.0.1:8765 im Browser oeffnen. Der Server hoert nur auf diesem
 """
 import argparse, atexit, ctypes as C, glob, json, os, re, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+def _fenster_warten():
+    try:
+        import msvcrt
+        msvcrt.getwch()
+    except ImportError:
+        try:
+            input()
+        except (EOFError, KeyboardInterrupt):
+            pass
+
+
+# Die Startdateien oeffnen ein eigenes Fenster und beenden sich sofort (sonst fragt Windows nach Strg+C "Batchvorgang
+# abbrechen?" in der Systemsprache). Deshalb haelt das Programm sein Fenster selbst offen, auch nach einem Fehler beim Start.
+if __name__ == '__main__' and '--fenster' in sys.argv:
+    atexit.register(_fenster_warten)
 if '--demo' in sys.argv:
     import demo_sim                 # baut libengine.so/libfw.so bei Bedarf, vor "import cal" noetig
 import cal, sim, candef, tune, params, grenzen, hfm_kennlinien, sprache
@@ -278,6 +295,145 @@ GETRIEBE = {
 
 def getriebe_liste():
     return [{'k': k, 'name': GETRIEBE.get(k, (k, ''))[0], 'text': GETRIEBE.get(k, (k, ''))[1]} for k in sorted(candef.GETRIEBE, key=lambda k: (list(GETRIEBE) + [k]).index(k))]
+
+
+# Anzeige "CAN-Belegung": welches Bit traegt was. Die Formeln folgen hw/can.c (put, take, send, receive).
+CAN_NAMEN = dict(const='Konstante', rpm='Drehzahl', map='Saugrohrdruck', tps='Drosselklappe', clt='Wassertemperatur', iat='Ansauglufttemperatur', vbat='Bordspannung',
+    adv='Zündwinkel', pw='Einspritzzeit', duty='Düsenauslastung', lam1='Lambda 1', lam2='Lambda 2', kgh='Luftmasse', load='Last', boost='Ladedruckventil',
+    pedal='Fahrpedal', knock='Klopfrücknahme', flags='Zustandsbits', error='Fehler vorhanden', tq='Motormoment', tqpct='Moment in Prozent', run='Motor läuft',
+    brake='Bremse', counter='Botschaftszähler', checksum='Prüfsumme', gate='Freigabe Rücknahme', gateup='Freigabe Zwischengas', vss='Geschwindigkeit',
+    wfl='Rad vorn links', wfr='Rad vorn rechts', wrl='Rad hinten links', wrr='Rad hinten rechts', gear='Gang', egt='Abgastemperatur', oilt='Öltemperatur',
+    oilp='Öldruck', eth='Ethanolanteil', switch='Schalter', tqred='Momentenrücknahme', aux1='Zusatzwert 1', aux2='Zusatzwert 2', aux3='Zusatzwert 3',
+    tqup='Zwischengas-Anforderung', wahl='Wählhebel', wprog='Fahrprogramm', tqk='Kupplungsmoment', tqv='Verlustmoment', klst='Klemmenstatus',
+    fahrt='Fahrtrichtung', vkmh='Fahrzeuggeschwindigkeit', wsfl='Rad vorn links', wsfr='Rad vorn rechts', wsrl='Rad hinten links', wsrr='Rad hinten rechts',
+    anzg='Ganganzeige', anz='Anzeige', anzp='Programmanzeige', led='Warmlaufanzeige', mil='Motorkontrollleuchte', ac='Klimakompressor', gra='Tempomat',
+    kl61='Generator lädt', tqwun='Wunschmoment', tqo='Moment ohne Eingriff', tqi='Indiziertes Moment', tqio='Indiziertes Moment ohne Eingriff',
+    tqair='Momentenanforderung Luft', nturb='Turbinendrehzahl', nabtr='Abtriebsdrehzahl', nganz='Angezeigter Gang', nmax='Drehzahlgrenze')
+CAN_EINHEIT = dict(candef.EINHEIT, vss='km/h', wsfl='km/h', wsfr='km/h', wsrl='km/h', wsrr='km/h', vkmh='km/h', tqk='Nm', tqv='Nm', tqo='Nm', tqi='Nm',
+    tqio='Nm', tqwun='Nm', tqred='Nm', tqup='Nm', tqair='Nm', nturb='1/min', nabtr='1/min', nmax='1/min', pedal='0,1 %')
+CAN_MERKER = dict(run=(0, 1), brake=(0, 1), error=(0, 1), mil=(0, 1), ac=(0, 1), kl61=(0, 1), fahrt=(1, 2), klst=(0x05, 0x15))
+
+
+def _can_bits(fmt, pos):
+    """Belegte Bits, Bit = Byte * 8 + Bitnummer."""
+    if fmt == 'bit':
+        return [pos] if pos < 64 else []
+    byte = lambda p, von=0, bis=8: [p * 8 + i for i in range(von, bis)] if p < 8 else []
+    if fmt in ('u8', 's8'):
+        return byte(pos)
+    if fmt.startswith('lo'):
+        return byte(pos, 0, int(fmt[2:]))
+    if pos > 6:
+        return []
+    if fmt in ('u12', 'r12'):
+        return byte(pos) + byte(pos + 1, 0, 4)
+    if fmt in ('u12h', 'r12h'):
+        return byte(pos, 4) + byte(pos + 1)
+    return byte(pos) + byte(pos + 1)
+
+
+def _can_werte(chan, fmt, mul, div, ofs, rx, cid):
+    """Bedeutung der Rohwerte auf dem Bus, nur wo die Firmware sie so auswertet oder sendet (can.c anzeige, serie.c, fw.c)."""
+    if chan == 'gear' and rx and mul == div:
+        r = [['%d' % (1 - ofs), '1. Gang'], ['%d' % (2 - ofs), '2. Gang usw.']]
+        if -2 - ofs >= 0:
+            r.insert(0, ['%d' % (-2 - ofs), 'R'])
+        if cid == 0x0BA and ofs == -4:
+            r.insert(1, ['3', 'kein Gang (so im Log bei Hebel P)'])
+        return r
+    if mul != div or ofs and chan not in ('klst', 'fahrt'):
+        return []
+    if rx and chan == 'wahl' and cid == 0x1D2:
+        return [['0xE1', 'P'], ['0xD2', 'R'], ['0xB4', 'N'], ['0x78', 'D']]
+    if rx and chan == 'wahl' and cid == 0x3FD:
+        return [['0x80–0x9F', 'D']]
+    if rx and chan == 'wprog':
+        return [['0', 'Normal'], ['1', 'Sport'], ['2', 'Manuell']]
+    if rx:
+        return []
+    if chan == 'anzg':
+        return [['0', 'kein Gang'], ['1–6', 'Gang']]
+    if chan == 'anz':
+        return [['8', 'P'], ['7', 'R'], ['6', 'N'], ['5', 'D'], ['1–4, 9, 10', 'Gang 1 bis 6 im manuellen Modus']]
+    if chan == 'anzp':
+        return [['0x00', 'Normal'], ['0x20', 'Manuell'], ['0x40', 'Sport']]
+    return []
+
+
+def _can_signal(s, rx, cid):
+    chan = {v: k for k, v in candef.GROESSEN.items()}.get(s['chan'], str(s['chan']))
+    fmt = {v: k for k, v in candef.FORMATE.items()}.get(s['fmt'], 'u8')
+    mul, div, ofs, pos = s['mul'], s['div'] or 1, s['ofs'], s['pos']
+    bits, art, regel = _can_bits(fmt, pos), 'wert', []
+    werte = _can_werte(chan, fmt, mul, div, s['ofs'], rx, cid)
+    maske = lambda werte: [pos * 8 + i for i in range(8) if any(w >> i & 1 for w in werte) and pos < 8]
+    if chan == 'const':
+        art = 'fest'
+        regel = [LS('fester Wert {0}', '0x%02X' % (ofs & 0xFFFF))]
+        if s['div'] > 1:
+            regel = [LS('wechselt reihum, hier {0} von {1}: {2}', str(mul + 1), str(s['div']), '0x%02X' % (ofs & 0xFF))]
+    elif chan == 'checksum':
+        art = 'pruef'
+        if mul == 5:
+            bits = bits[4:]
+    elif chan == 'counter':
+        art = 'pruef'
+        if rx:
+            bits = maske([mul])
+        else:
+            bits = maske([n * (mul if mul > 0 else 1) for n in range((ofs or 255) + 1)])
+            regel = [LS('zählt 0 bis {0}', str(ofs or 255))]
+    elif chan in ('gate', 'gateup'):
+        art = 'frei'
+        bits = maske([mul])
+        regel = [LS('gültig, wenn (Byte & {0}) ungleich {1}' if fmt == 's8' else 'gültig, wenn (Byte & {0}) gleich {1}', '0x%02X' % (mul & 0xFF), '0x%02X' % (ofs & 0xFF))]
+    else:
+        if chan.startswith('tq'):
+            art = 'moment'
+        if rx:
+            if fmt != 'bit':
+                f = 'Rohwert' + ('' if mul == div else ' × %d' % mul if div == 1 else ' × %d / %d' % (mul, div)) + ('' if not ofs else ' %s %d' % ('+' if ofs > 0 else '−', abs(ofs)))
+                regel = [LS('Wert = {0}', LS(f.replace('Rohwert', '{0}', 1), 'Rohwert'))]
+        else:
+            if fmt == 'u8' and chan in CAN_MERKER:
+                roh = [int((w + ofs) * mul / div) for w in CAN_MERKER[chan]]
+                if chan != 'klst':
+                    bits = maske(roh)
+                texte = dict(klst=('Klemme R + 15', 'beim Start (+ Klemme 50)'), fahrt=('vorwärts', 'rückwärts')).get(chan)
+                if texte:
+                    werte = [['0x%02X' % (r & 0xFF), x] for r, x in zip(roh, texte)]
+                else:
+                    regel = [LS('sendet {0} oder {1}', '0x%02X' % (roh[0] & 0xFF), '0x%02X' % (roh[1] & 0xFF))]
+            else:
+                f = '{0}' if not ofs else '({0} %s %d)' % ('+' if ofs > 0 else '−', abs(ofs))
+                f += '' if mul == div else ' × %d' % mul if div == 1 else ' × %d / %d' % (mul, div)
+                regel = [LS('Rohwert = {0}', LS(f, 'Wert'))]
+        if chan in CAN_EINHEIT:
+            regel.append(LS('Wert in {0}', CAN_EINHEIT[chan]))
+    return {'name': CAN_NAMEN.get(chan, ''), 'chan': chan, 'art': art, 'bits': bits, 'regel': regel, 'werte': werte}
+
+
+def LS(*a):
+    """Text mit Luecken, den die Oberflaeche uebersetzt (wie LS in ui.html)."""
+    return '\u0001' + json.dumps(a)
+
+
+def can_belegung(w):
+    aus = []
+    for i, f in enumerate(w['canf']):
+        if not f['dir']:
+            continue
+        rx = f['dir'] == 2
+        sig = []
+        for s in (_can_signal(s, rx, f['id_ext'] << 16 | f['id']) for s in w['cans'] if s['frame'] == i and s['chan']):
+            alt = next((x for x in sig if (x['chan'], x['regel']) == (s['chan'], s['regel']) and len(s['bits']) == 1 and all(b >> 3 == s['bits'][0] >> 3 for b in x['bits'])), None)
+            if alt:                                          # mehrere einzelne Bits derselben Groesse: eine Zeile
+                alt['bits'] = sorted(set(alt['bits'] + s['bits']))
+            else:
+                sig.append(s)
+        aus.append({'id': '%03X' % (f['id_ext'] << 16 | f['id']), 'rx': rx, 'bus': f['bus'], 'ms': f['ms'], 'dlc': min(f['dlc'], 8),
+                    'ff': bool(f['flags'] & 2) and not rx, 'signale': [s for s in sig if s['bits']]})
+    return aus
 
 
 class AutoTune:
@@ -618,6 +774,8 @@ class App:
             return self.pruefe(d)
         if what == 'getriebe':
             return self.getriebe(d)
+        if what == 'canbelegung':
+            return {'botschaften': can_belegung(self.lies(d))}
         if what == 'merken':
             return self.merken(d)
         if what == 'bin':
