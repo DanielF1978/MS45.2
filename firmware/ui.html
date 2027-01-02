@@ -74,7 +74,7 @@ dialog{background:#2b2c30;color:var(--txt);border:1px solid #666;max-width:560px
 dialog td{padding:2px 10px}
 dialog::backdrop{background:#0009}dialog h3{margin:0 0 10px;font-size:18px}dialog p{line-height:1.45;margin:8px 0}dialog.wide{max-width:760px;width:760px}dialog.wide:has(.schritte){max-width:850px;width:850px}
 .canb{width:100%;border-collapse:collapse;table-layout:fixed}.canb th:first-child{width:46px}.canb th,.canb td{border:1px solid #555;padding:5px 2px;text-align:center;font-size:12px;overflow:hidden;line-height:1.25}.canb th{color:var(--dim);font-weight:400}
-.a-wert{background:#2f5d2a}.a-moment{background:#7a5310}.a-pruef{background:#7b3327}.a-fest{background:#1f4a73}.a-frei{background:#5a3d7a}
+.a-wert{background:#2f5d2a}.a-moment{background:#7a5310}.a-pruef{background:#7b3327}.a-fest{background:#1f4a73}.a-frei{background:#5a3d7a}.a-doku{background:repeating-linear-gradient(45deg,#4a4b50 0 6px,#3c3d42 6px 12px)}
 .canbl{margin-top:10px;width:100%}.canbl td{vertical-align:top}.canbv{display:flex;flex-wrap:wrap;gap:4px 14px}.canbv b{color:var(--txt);font-weight:600}.canbl i,.canbf i{display:inline-block;width:12px;height:12px;border-radius:2px}.canbf{display:flex;flex-wrap:wrap;gap:14px}.canbf i{margin-right:5px;vertical-align:-2px}.canbw{display:flex;flex-wrap:wrap;gap:4px}dialog .canbw button{padding:3px 8px}.canbw .on{background:var(--blue);color:#fff}
 dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}dialog button{padding:5px 14px}dialog label{display:flex;gap:8px;align-items:center;margin:8px 0}
 dialog a,.note a{color:#6cb6ff;cursor:pointer;text-decoration:underline}
@@ -206,7 +206,7 @@ function getrDlg(){zu();if(!INFO.getriebe?.length||!V.canf){msg('Noch keine Date
       ladeKonfig({format:'ms45x-tune',version:INFO.version,values:w},sc.checked,'Die Getriebevorlage ist geladen und dauerhaft gespeichert.')},1]],1);neu()}
 /* CAN-Belegung: nur Anzeige. Welches Bit was traegt, rechnet tuner.py (can_belegung) aus der eingerichteten Konfiguration. */
 let canbW=0;
-const CANB_ART={wert:'Messwert, Status',moment:'Moment',pruef:'Prüfsumme, Zähler',fest:'fester Wert',frei:'Freigabe'},CANB_RANG=['wert','moment','pruef','frei','fest'];
+const CANB_ART={wert:'Messwert, Status',moment:'Moment',pruef:'Prüfsumme, Zähler',fest:'fester Wert',frei:'Freigabe',doku:'laut ms4x.net vorhanden, von der DME nicht benutzt'},CANB_RANG=['wert','moment','pruef','frei','fest','doku'];
 const canbOrt=bits=>{const by=[...new Set(bits.map(x=>x>>3))].sort((a,b)=>a-b);if(by.length>1)return L('Byte {0} bis {1}',by[0],by.at(-1));
   const i=bits.map(x=>x&7).sort((a,b)=>a-b);return i.length===8?L('Byte {0}',by[0]):i.length===1?L('Byte {0}, Bit {1}',by[0],i[0]):L('Byte {0}, Bit {1} bis {2}',by[0],i[0],i.at(-1))};
 function canbRaster(f){const zelle=Array.from({length:64},()=>[]);

@@ -418,6 +418,23 @@ def LS(*a):
     return '\u0001' + json.dumps(a)
 
 
+# 0x43F der Automatik (EGS1): was laut ms4x.net noch in der Botschaft steht und die DME nicht liest. Nicht am Fahrzeug geprueft.
+# (Byte, erstes Bit, Anzahl Bits, Name, Werte)
+EGS1_DOKU = (
+    (0, 3, 1, 'Schaltvorgang läuft', []), (0, 4, 1, 'Abgasrelevanter Fehler', []), (0, 5, 1, 'Getriebeschutz', []),
+    (0, 6, 2, 'Wandlerkupplung', [['0', 'offen'], ['1', 'geregelt'], ['2', 'geschlossen']]),
+    (1, 0, 4, 'Wählhebelanzeige', [['8', 'P'], ['7', 'R'], ['6', 'N'], ['5', 'D'], ['1–4, 9, 10', 'Gang 1 bis 6 im manuellen Modus']]),
+    (1, 4, 4, 'Status Kontrollleuchte', []),
+    (2, 0, 2, 'SMG-Wählhebel', []),
+    (2, 5, 3, 'Fahrprogramm', [['0', 'Economy'], ['1', 'Manuell'], ['2', 'Sport'], ['4', 'Automatik']]),
+    (4, 0, 8, 'Abtriebsdrehzahl', []),
+    (5, 0, 2, 'Störungsanzeige', []), (5, 2, 1, 'Steuergerätetyp (EGS oder SMG)', []), (5, 3, 1, 'Schalter Getriebeöl-Thermostat', []),
+    (5, 4, 1, 'Getriebeöl zu heiß', []),
+    (5, 6, 10, 'Triebstrang-Verstärkung', []),
+    (7, 0, 8, 'Wandler-Momentaufnahme', []),
+)
+
+
 def can_belegung(w):
     aus = []
     for i, f in enumerate(w['canf']):
@@ -431,6 +448,17 @@ def can_belegung(w):
                 alt['bits'] = sorted(set(alt['bits'] + s['bits']))
             else:
                 sig.append(s)
+        if rx and f['id'] == 0x43F and not f['id_ext'] and any(s['chan'] == 'tqred' and s['bits'] == list(range(24, 32)) for s in sig):
+            for s in sig:
+                if s['chan'] == 'gear' and s['bits'] == [0, 1, 2]:
+                    s['werte'] = [['0', 'N'], ['1–6', '1. bis 6. Gang'], ['7', 'R']]
+                if s['chan'] == 'tqred':
+                    s['werte'] = [['0xFF', 'keine Rücknahme'], ['0x00', 'volle Rücknahme']]
+            belegt = {b for s in sig for b in s['bits']}
+            for byte, von, n, name, werte in EGS1_DOKU:
+                bits = list(range(byte * 8 + von, byte * 8 + von + n))
+                if not belegt & set(bits) and bits[-1] < min(f['dlc'], 8) * 8:
+                    sig.append({'name': name, 'chan': '', 'art': 'doku', 'bits': bits, 'regel': [], 'werte': werte})
         aus.append({'id': '%03X' % (f['id_ext'] << 16 | f['id']), 'rx': rx, 'bus': f['bus'], 'ms': f['ms'], 'dlc': min(f['dlc'], 8),
                     'ff': bool(f['flags'] & 2) and not rx, 'signale': [s for s in sig if s['bits']]})
     return aus

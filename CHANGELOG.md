@@ -9,6 +9,7 @@ Firmware unverändert (Version 33).
 - Windows: Nach Strg+C fragt das Fenster nicht mehr „Batchvorgang abbrechen (J/N)?“, eine Taste schließt es.
 
 **Tuner (English):** new “CAN layout” view under “Device” (bytes and bits per message, scaling, value lists). The `6hp-bn2000` preset now matches a vehicle log in 0x130 and 0x0A8. After Ctrl+C, Windows no longer asks to terminate the batch job.
+- 0x43F (Automatik): die Ansicht zeigt jetzt auch die Felder laut ms4x.net, die die DME nicht liest (grau schraffiert), und die Werte für Gang und Momentenrücknahme.
 
 ## Tuner-Korrektur (02.01.2027)
 - Der M54B22 wird als 320i, 2,2 l angezeigt (bisher fälschlich 325i, 2,5 l) und steht im Assistenten zur Wahl, wenn eine passende Konfiguration vorliegt. Werte unverändert.
